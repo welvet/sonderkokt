@@ -28,7 +28,8 @@ test('nobody dies of illness, hunger or the cells without a warning', () => {
 });
 test('a plan made for a day is settled, and everyone alive in it has a line about it', () => {
   for (const w of all) for (const t of (w.bonds || []).filter(t => t.k === 'pact')) { assert.ok(t.shut, `${w.seed} pact of day ${t.day}, due ${t.due}`);
-    for (const id of [t.a, t.b]) { const p = w.people[id]; if (p.dead && p.dead <= t.due || p.gone && p.gone < t.due) continue; assert.ok(p.diary.some(d => d.day >= t.due && d.day <= t.due + 4 && d.by === 'bonds/pact-day' && d.weight >= 2), `${w.seed} ${p.name} due ${t.due}`); } }
+    for (const id of [t.a, t.b]) { const p = w.people[id]; const left = p.dead || p.gone; // whoever has left by then is excused, but not the one who was waiting for them
+      assert.ok(left && left <= t.on || p.diary.some(d => d.day >= t.due && d.day <= t.due + 4 && d.by === 'bonds/pact-day' && d.weight >= 2), `${w.seed} ${p.name} due ${t.due}`); } }
 });
 test('a guard pays for a bold public act', () => { const paid = all.flatMap(w => w.ev.filter(e => ['armband', 'reprimand'].includes(e.type))); assert.ok(paid.length > 0); for (const e of paid) assert.ok(e.causes.length); });
 test('claims are whole, and every lie has a reason', () => {
