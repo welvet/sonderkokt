@@ -126,3 +126,26 @@ No gain over round 4; the differences are within what three readers can tell. Ro
 
 **Method:** the reader sees two people without knowing who is related to whom. The player does see that. Next round, hand over the family ties as the card shows them, and do not compare "can follow" directly with rounds 3 to 5.
 <!-- lead -->
+
+## Round 6, 30 December: somebody wants something
+
+Random people from three new runs. New in the method: a note at the top gives family ties, ages and jobs, as the card does. So "can follow" cannot be compared directly with rounds 3 to 5, and the note may have helped the other scores too.
+
+| | can follow | care | sound like people | originality | read on |
+|---|---|---|---|---|---|
+| Milan and Rosa | 5 | 6 | 7 | 7 | 6 |
+| Janek and Gregor | 5 | 7 | 7 | 6 | 6 |
+| Marta and Ulla | 6 | 7 | 8 | 6 | 7 |
+| **Average** | **5.3** | **6.7** | **7.3** | **6.3** | **6.3** |
+| Round 5 | 4.7 | 6.0 | 7.0 | 6.0 | 5.7 |
+
+Three readers a round, so a step of half a point is a hint, not proof.
+
+**Works:** a want that runs through the month: Milan hiding that he cannot read, Marta standing up in the queue, Gregor's letter about blankets.
+
+**Missing, in all three:**
+- The best thread is dropped before it pays off: Elke after day 8, Milan's signature after day 17, Wanda's fate before Janek mourns.
+- Lines that point at something nobody has named: "You never skip one.", "There's no note.", "You'll look after it, won't you?", "I'll say it if you won't.", "Five of us. Count.", "That wasn't wear."
+- Side people with one line and no part: Casimir, Sergei, Emil, Bruno.
+- Gaps: Marta is not heard between day 18 and day 27, then is ill.
+<!-- lead -->
