@@ -1,7 +1,7 @@
 // node tools/build.js [page] [output]    Puts the page and everything it imports into one HTML file that opens with a double click.
 // A page opened from a file may not load modules, so they are joined into one script. Every module keeps a scope of its own; what it
 // exports is handed to whoever imports it. Anything this cannot do stops the build with a reason.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'; import { resolve, dirname, relative, sep } from 'node:path'; import { fileURLToPath } from 'node:url'; import vm from 'node:vm';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'; import { resolve, dirname, relative, sep } from 'node:path'; import { fileURLToPath } from 'node:url'; import vm from 'node:vm';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url))), short = f => relative(ROOT, f).split(sep).join('/');
 const stop = (f, m) => { throw new Error(`${f ? short(f) + ': ' : ''}${m}`); };
 
@@ -21,6 +21,7 @@ export function scan(file, s, word) {
     else { i++; token(c); if (stack.length === 0 && (c === ',' || c === ';')) word(c, i - 1, 0, ''); } }
   if (stack.length) stop(file, `"${stack.at(-1)}" is never closed`); return cut;
 }
+const MIME = { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml' };
 const pairs = t => t.split(',').map(x => x.trim()).filter(Boolean).map(x => { const [a, b] = x.split(/\s+as\s+/); return [a, b ?? a]; }), ID = '[\\w$\\u0080-\\uffff]+';
 
 function parse(file, source) {
@@ -60,29 +61,34 @@ export function bundle(entry, map = {}, virtual = {}) {
   const key = k => JSON.stringify(k), obj = L => `{ ${L.map(([a, b]) => `${key(a)}: ${b}`).join(', ')} }`;
   const parts = order.map(m => { const taken = new Set(), locals = []; for (const x of m.imports) for (const n of [...x.names.map(n => n[1]), ...(x.all ? [x.all] : [])]) { if (taken.has(n)) stop(m.file, `imports two things called "${n}"`); taken.add(n); locals.push(n); }
     const id = f => mods.get(f).id, own = [...m.exports].filter(([, a]) => a), early = own.filter(([, a]) => m.functions.has(a)), late = own.filter(([, a]) => !m.functions.has(a)), head = [];
-    if (locals.length) head.push(`let ${locals.join(', ')};`); for (const x of m.imports) if (x.names.length || x.all) head.push(`$on(${id(x.file)}, $x => { ${x.names.map(([a, b]) => `${b} = $x[${key(a)}];`).join(' ')}${x.all ? ` ${x.all} = $x;` : ''} });`);
-    for (const x of m.from) head.push(`$on(${id(x.file)}, $x => $give(${m.id}, ${obj(x.names.map(([a, b]) => [b, a === '*' ? '$x' : `$x[${key(a)}]`]))}));`); for (const s of m.stars) head.push(`$on(${id(s)}, $x => { const { default: $_, ...$r } = $x; $give(${m.id}, $r); });`);
+    if (locals.length) head.push(`let ${locals.join(', ')};`); for (const x of m.imports) if (x.names.length || x.all) head.push(`$on(${id(x.file)}, $x => { ${x.names.map(([a, b]) => `${b} = $x[${key(a)}];`).join(' ')}${x.all ? ` ${x.all} = $all($x);` : ''} });`);
+    for (const x of m.from) head.push(`$on(${id(x.file)}, $x => $give(${m.id}, ${obj(x.names.map(([a, b]) => [b, a === '*' ? '$all($x)' : `$x[${key(a)}]`]))}));`); for (const s of m.stars) head.push(`$on(${id(s)}, $x => { const { default: $_, ...$r } = $x; $give(${m.id}, $r); });`);
     if (early.length) head.push(`$give(${m.id}, ${obj(early)});`);
     const code = `// ${short(m.file)}\n$mods.push(function* () {\n${head.join('\n')}\nyield;\n${m.code}\n${late.length ? `;$give(${m.id}, ${obj(late)});\n` : ''}});`;
     try { new vm.Script(`'use strict'; const $mods = [];\n${code}`); } catch (e) { stop(m.file, `after joining: ${e.message}. Two things in this file may have the same name`); } return code; });
   const js = `'use strict';\n(() => {\nconst $mods = [], $out = Array.from({ length: ${order.length} }, () => ({ x: {}, on: [] }));
+// Browsers list what "import * as" gives in alphabetical order, and code may rely on it.
+const $all = x => Object.freeze(Object.assign(Object.create(null), Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]]))));
 const $on = (i, f) => { $out[i].on.push(f); f($out[i].x); }, $give = (i, o) => { let n = 0; for (const k in o) if (o[k] !== undefined && $out[i].x[k] !== o[k]) { $out[i].x[k] = o[k]; n++; } if (n) for (const f of $out[i].on) f($out[i].x); };
 ${parts.join('\n')}\nconst $run = $mods.map(m => m()); for (const r of $run) r.next(); for (const r of $run) r.next();\n})();`;
   return { js: js.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--'), files: order.map(m => short(m.file)) };
 }
 
 export function page(file) {
-  let html = readFileSync(file, 'utf8'), files = []; const dir = dirname(file), attr = (t, k) => t.match(new RegExp(`\\b${k}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`))?.slice(1).find(x => x !== undefined), map = {}, scripts = [];
-  const three = () => { const f = resolve(ROOT, 'node_modules/three/LICENSE'); return existsSync(f) ? `<!--\nthree.js\n${readFileSync(f, 'utf8').trim().replace(/--/g, '- -')}\n-->\n` : stop(f, 'the licence of three.js is missing'); };
+  let html = readFileSync(file, 'utf8'), files = []; const dir = dirname(file), attr = (t, k) => t.match(new RegExp(`\\b${k}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`))?.slice(1).find(x => x !== undefined), map = {}, scripts = [], fonts = new Set();
+  const three = () => { const f = resolve(ROOT, 'node_modules/three/LICENSE'); return existsSync(f) ? `<!--\nthree.js\n${readFileSync(f, 'utf8').trim().replace(/--+/g, m => m.split('').join(' '))}\n-->\n` : stop(f, 'the licence of three.js is missing'); };
   const local = u => resolve(u.startsWith('/') ? ROOT : dir, u.replace(/^\//, ''));
   html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (_, a, body) => { const type = attr(a, 'type'), src = attr(a, 'src');
     if (type === 'importmap') { for (const [k, v] of Object.entries(JSON.parse(body).imports)) map[k] = local(v); return ''; } if (type !== 'module') stop(file, 'has a script that is not a module'); if (src && /^[a-z]+:/i.test(src)) stop(file, `loads ${src} from elsewhere`);
     scripts.push(src ? { file: local(src) } : { file: resolve(dir, '$page.js'), body }); return '\u0000'; });
   if (scripts.length !== 1) stop(file, `has ${scripts.length} module scripts, and needs exactly one`);
-  html = html.replace(/<link\b[^>]*>/gi, t => { const href = attr(t, 'href') ?? ''; if (href.startsWith('data:')) return t; if (attr(t, 'rel') !== 'stylesheet') stop(file, `links to ${href}`); const f = local(href); if (!existsSync(f)) stop(file, `links to ${href}, which does not exist`); const css = readFileSync(f, 'utf8'); if (/@import|url\(\s*(?!['"]?(?:data:|#))/.test(css)) stop(f, 'loads another file'); files.push(short(f)); return `<style>\n${css}\n</style>`; });
+  html = html.replace(/<link\b[^>]*>/gi, t => { const href = attr(t, 'href') ?? ''; if (href.startsWith('data:')) return t; if (attr(t, 'rel') !== 'stylesheet') stop(file, `links to ${href}`); const f = local(href); if (!existsSync(f)) stop(file, `links to ${href}, which does not exist`); if (/@import/.test(readFileSync(f, 'utf8'))) stop(f, 'uses @import'); files.push(short(f));
+    const css = readFileSync(f, 'utf8').replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (t, _, u) => { if (/^(data:|#)/.test(u)) return t; const g = resolve(dirname(f), u), kind = MIME[u.split('.').pop()]; if (/^[a-z]+:|^\/\//i.test(u) || !kind) stop(f, `loads ${u}, which cannot be put into the page`); if (!existsSync(g)) stop(f, `loads ${u}, which does not exist`); files.push(short(g)); if (kind.startsWith('font')) fonts.add(dirname(g)); return `url(data:${kind};base64,${readFileSync(g).toString('base64')})`; }); return `<style>\n${css}\n</style>`; });
   const other = html.match(/<[^>]*\b(?:src|srcset)\s*=\s*["']?(?!data:)[^>]*>/i); if (other) stop(file, `loads something else: ${other[0].slice(0, 80)}`);
   const s = scripts[0], b = bundle(s.file, map, s.body !== undefined ? { [s.file]: s.body } : {}); if (!existsSync(s.file) && s.body === undefined) stop(file, 'its script does not exist');
   html = html.replace('\u0000', () => `<script>\n${b.js}\n</script>`); if (b.files.some(f => f.includes('three'))) html = html.replace(/(<!doctype[^>]*>\s*)/i, (_, d) => d + three());
+  // A font travels with its licence.
+  for (const d of fonts) { const L = readdirSync(d).filter(x => /licen[cs]e|\bofl\b/i.test(x)); if (!L.length) stop(d, 'has fonts and no licence file'); html = html.replace(/(<!doctype[^>]*>\s*)/i, (_, t) => `${t}<!--\n${L.map(x => readFileSync(resolve(d, x), 'utf8').trim().replace(/--+/g, m => m.split('').join(' '))).join('\n\n')}\n-->\n`); }
   if (/\bfile:\/\/|[A-Z]:[\\/]Users[\\/]|\/home\/\w+\//.test(html)) stop(file, 'a path of this computer ended up in the page'); return { html, files: [...files, ...b.files] };
 }
 

@@ -1,4 +1,4 @@
-import { SITES, AREAS, LETTERS, PUMP, FEEDER, QUEUE } from '../art/layout.js';
+import { SITES, AREAS, BENCHES, LETTERS, PUMP, FEEDER, QUEUE } from '../art/layout.js';
 import { BLOCKS } from '../src/map.js';
 // Where people stand, sit and lie in each place. Positions belong to the building, so a building that moves takes them along.
 // A spot is { x, y, z, ry, pose, room, via }: via are the steps from the last free ground to the spot, with their heights.
@@ -40,8 +40,8 @@ export function makeSpots(ground) {
     if (INSIDE[kind]) { for (const [k, list] of Object.entries(INSIDE[kind])) L[k] = list.map(a => spot(kind, a, null)); const r = ground.rects[kind], pad = 0.35; L.stand = ground.scatter([r[0] + pad, r[1] + pad, r[2] - pad, r[3] - pad], 0.72, kind, kind.length, 24).map(([x, z], i) => spot(null, [x, z, i * 2.4], null, { y: FLOOR })); const [dx, dz] = { farm: [0, 3.9], power: [2.2, 5], workshop: [1, 4.5], depot: [-0.9, 4], kitchen: [3.6, 2.6], clinic: [2.6, 3.8], hall: [1.6, 3.7], police: [0, 3.6] }[kind], c = out(kind, dx, dz); L.front = ground.scatter([c[0] - 1.8, c[1] - 0.6, c[0] + 1.8, c[1] + 1.3], 0.75, null, 5, 14).map(([x, z]) => spot(null, [x, z, SITES[kind][2] + (x - c[0]) * -0.3])); return L; }
     if (kind === 'stairs') { const [x, z, r] = out('block-' + v, 4.6, 1.7); L.stand = ground.scatter([x - 1, z - 0.9, x + 1, z + 0.9], 0.6, null, 3).map(a => spot(null, [...a, r])); return L; }
     const r = AREAS[place] || AREAS[kind]; L.stand = ground.scatter(r, kind === 'square' ? 1.5 : 0.95, null, place.length * 7).map(([x, z], i) => spot(null, [x, z, i * 2.4])); L.work = L.stand;
-    if (kind === 'square') L.seat = [[-1.7, 5.32], [-0.7, 5.32], [-6.1, 5.32], [-5.1, 5.32]].map(a => spot(null, [...a, P, 'sit', 0.48])); if (kind === 'fields') L.work = [spot(null, FEEDER), ...ground.scatter(r, 0.9, null, 9, 12).map(([x, z], i) => spot(null, [x, z, i % 2 ? P : 0]))];
-    if (kind.startsWith('yard')) { const s = { A: [-14.1, 1.4], B: [-14.1, 7.9] }[v]; if (s) L.seat = [spot(null, [s[0], s[1] - 0.35, Q, 'sit', 0.48]), spot(null, [s[0], s[1] + 0.35, Q, 'sit', 0.48])]; } return L;
+    if (kind === 'square') L.seat = BENCHES.flatMap(([x, z]) => [-0.5, 0.5].map(d => spot(null, [x + d, z - 0.08, P, 'sit', 0.48]))); if (kind === 'fields') L.work = [spot(null, FEEDER), ...ground.scatter(r, 0.9, null, 9, 12).map(([x, z], i) => spot(null, [x, z, i % 2 ? P : 0]))];
+    if (kind.startsWith('yard')) { if (v < 'C') L.seat = [1.55, 2.25].map(x => { const [a, b, r] = out('block-' + v, x, 4.68); return spot(null, [a, b, r, 'sit', 0.48]); }); } return L;
   }
   const pump = [spot(null, PUMP), ...ground.scatter([PUMP[0] - 2.6, PUMP[1] - 0.2, PUMP[0] - 0.7, PUMP[1] + 1.8], 0.7, null, 2, 8).map(([x, z]) => spot(null, [x, z, Q]))];
   const at = (id, x, z, ry) => spot(id, [x, z, ry]);

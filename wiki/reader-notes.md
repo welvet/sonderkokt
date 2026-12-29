@@ -54,3 +54,26 @@ Four other lives and four other readers, so small differences mean little. Shape
 - **A big act without consequence:** a guard reads the true harvest aloud and is still trusted.
 - **Quiet lives** are fragments: three beats in thirty days.
 <!-- lead -->
+
+## Round 3, 29 December: only the spoken lines
+
+Three random people from new runs, each with the person they speak with most, straight from the game. Readers were told that it is a story told only through overheard lines.
+
+| | can follow | care | sound like people | originality | read on |
+|---|---|---|---|---|---|
+| Otto and Vera | 4 | 6 | 8 | 6 | 6 |
+| Henrik and Wanda | 4 | 5 | 7 | 6 | 5 |
+| Teodor and Boris | 4 | 5 | 7 | 6 | 5 |
+| **Average** | **4.0** | **5.3** | **7.3** | **6.0** | **5.3** |
+
+**Works:** plain, short, evasive speech. Readers worked out a dead father from a washed shirt and a cup, an affair from "Pick, Henrik.", and a beating from "The stairs."
+
+**All three said:** finish what you start. Threads open and few of them close or cost anything. Too many names and stray props (glove, ash, medal, shovel, coal). The month stops instead of ending.
+
+**Also**
+- Plant the cause before the consequence: Hanne needs a line with Henrik before he drops her.
+- A line whose "it" or "she" was never set up says nothing.
+- Interchangeable voices.
+- "Who did that to your face?" two days after he had looked at her injuries.
+- Wrong mouth: a medal "years ago" from a man of 26; a workshop foreman aged 16.
+<!-- lead -->
