@@ -15,16 +15,39 @@ localStorage.x = JSON.stringify(g.save());  const h = restore(JSON.parse(localSt
 The day has five parts: `morning, work, evening, night, sleep`. `play()` calculates one part at once. The screen then takes as long as it likes to show it. Whatever the player orders meanwhile is done at the start of the next part.
 
 ## What `play()` returns
-`{ day, part, stays, scenes, dark, lines, sheet, letters, urgent, reports, over }`. After the end it returns null.
+`{ day, part, stays, scenes, signs, dark, lines, sheet, letters, urgent, reports, over }`. After the end it returns null.
 - `stays`: `{ person, place, doing, with }`, one per living person.
 - `scenes`: `{ id, place, people, kind, weight }`, strongest first.
+- `signs`: what the screen should show instead of saying it, see below.
 - `dark`: blocks without light.
 - `lines`: what people say out loud: `{ who, to, text, place, scene }`.
 - `sheet`: the signed lines of the morning report, only in the morning: `{ who, text }`.
 - `letters`: what arrived on paper: `{ who, text }`, where `who` is `'capital'` or `'office'`.
 - `urgent`: choices that came up in this part (none on most days).
-- `reports`: what the office is told now: `{ day, part, text, place, person, by }`. `by` is the id of whoever signed it, or null.
+- `reports`: what nobody could see, or what needs an order: `{ day, part, kind, text, place, person, people, by }`. At most three, never two of a `kind` (except `answer`, the reply to an order). Most come in the morning, 15 to 30 a run. `people` holds every id the text is about, `person` the first of them. `by` is the id of whoever signed it, or null.
 - `over`: null, or why the run has ended.
+
+### Signs
+`{ kind, place, people, level, fresh }`. The list is complete for this part of the day: show what is in it and forget the rest. `place` is a place id. `people` are ids, empty for things. `fresh` is true in the part in which it happened, so that is the moment for an animation; afterwards show the state that is left.
+
+| kind | place | level | lasts |
+|---|---|---|---|
+| `loud` | queue | 1 one, 2 a few, 3 five or more people shouting | this part |
+| `strike` | their post | 1 a few, 2 half of the crew, 3 most of it | this part |
+| `crowd` | square | how many nights in a row the square has been full, 1 to 4 | evening to sleep |
+| `arrest` | where it happened | 1 | this part |
+| `hurt` | where it happened, then wherever they are | 2 hurt now, 1 bandage | four days |
+| `ill` | wherever they are | 1 coughing, 2 in bed | while ill |
+| `dead` | where it happened, then their home | 2 stretcher, 1 dark window | two days |
+| `depot` | depot | crates in sight, 0 none to 5 full | always |
+| `fuel` | power | the heap, 0 none to 5 full | always |
+| `power` | power | 0 out, 1 flickers, 2 steady | always |
+| `levy` | gate | carts loaded today, 0 none to 4 all | work to sleep |
+| `broken` | power | 1, the turbine is wrecked | three days |
+| `breakin` | where it happened | 1 | this part |
+| `rot` | fields | 1 | while it lasts |
+
+These are true, while `numbers` are what somebody claims: the crates in the depot can disagree with the clerk. A death that was hidden from the office has no sign.
 
 `doing` and `kind` are what an eye would see, never what it means. A thief is somebody who carries something. The lists are fixed:
 - `doing`: `wake water work idle learn play rest talk queue eat sleep guard ill mourn held strike post speak arrest release question questioned search carry visit busy`
@@ -87,3 +110,17 @@ The browser cannot list a folder, so `src/packs.js` names every rule file. Run `
 ## Build
 
 `node tools/build.js` joins `play/index.html` and all it imports into `build/sonderkokt.html`, which opens with a double click. It stops with a reason if something cannot be joined.
+
+## Between runs
+
+`g.memory()` gives the lines this run and earlier ones have used: an array of at most 1,500 short texts, about 60 KB. When a run ends, keep it (for example `localStorage['district-memory'] = JSON.stringify(g.memory())`), and start the next run with `newGame(seed, { memory })`. The voices then avoid what the player has heard before. `save()` contains the memory the run began with, so `restore(save)` needs nothing else. Without a memory everything works as before.
+
+## Proposal: signs (design, for "places")
+Wiki seen-not-read. The screen needs what an eye could see, in a form without text. Suggested: `play()` returns `signs: [{ kind, place, person, amount, day }]`, one entry per thing that is visible during this part, for as long as it lasts (not only on the day it starts).
+- `person`: id or null. `place`: as in `stays`, or `block-A` for a whole block. `amount`: 0 to 1, or null. `day`: when it began.
+- About a person, repeated while true: `loud` (in the queue or square), `hurt`, `ill`, `beaten`, `dead` (only in the part the body is found or carried out).
+- About a place, repeated while true: `stock` at `depot` (true share of a full store, not the reported number), `fuel` at `power` (true share), `dark` at a block, `strike` at a post, `levy` at `gate` (share of the crates loaded today), `broken` (door or machine), `burnt`, `buried` at `grate` or wherever the dead are put.
+- `stock`, `fuel` and `levy` are the truth, so the map can contradict the number somebody signed. The player then notices a lie by looking.
+- Signs belong to the part in which they can be seen, never earlier. No reasons and no names of causes.
+The screen works without `signs`; what is missing is simply not drawn. Rename or cut as you like and note it here. I build strikes, arrests, scenes and dark blocks from what exists already.
+<!-- design -->

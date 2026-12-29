@@ -87,7 +87,7 @@ export default [
 
   // Two children, one thick end of the loaf.
   { kind: 'event', id: 'favourite', scope: 'group', group: 'household', once: true, chance: (w, g, ms) => scarce(w) && parentOfTwo(w, ms) ? 0.06 : 0,
-    run: (w, g, ms) => { const p = parentOfTwo(w, ms); if (!p) return; const ks = others(w, p).filter(q => p.ties[q.id]?.kind === 'child').sort((a, b) => warm(p, b) + 0.8 * b.s.illness - warm(p, a) - 0.8 * a.s.illness), a = ks[0], b = ks.at(-1), sick = a.s.illness > 0.35;
+    run: (w, g, ms) => { const p = parentOfTwo(w, ms); if (!p) return; const ks = others(w, p).filter(q => p.ties[q.id]?.kind === 'child').sort((a, b) => (warm(p, b) + 0.8 * b.s.illness) - (warm(p, a) + 0.8 * a.s.illness)), a = ks[0], b = ks.at(-1), sick = a.s.illness > 0.35;
       const e = event(w, 'favour', { actor: p.id, target: b.id, causes: causeIds(p, 'hunger', 1), label: `the thicker slice that went to ${a.name}`, did: n => `fed ${a.name} before ${n}` }); push(a, 'hunger', -0.2, e.id); push(b, 'hunger', 0.15, e.id); push(b, 'anger', sick ? 0.12 : 0.35, e.id); warmer(b, p, sick ? -0.08 : -0.3); warmer(b, a, -0.2); push(p, 'shame', 0.15, e.id); p.favoured = { a: a.id, b: b.id, ev: e.id }; push(b, 'efficacy', 0.1, e.id);
       say(w, p, `Cut the bread unevenly and gave the thick end to ${a.name}${sick ? ', who was ill' : ''}. ${b.name} watched the knife.`, e.id, 3); say(w, b, `${Call(w, b, p)} gave the thicker slice to ${a.name}${sick ? ', because of the cough' : ''}. ${b.name} had been keeping count.`, e.id, 3); } },
 

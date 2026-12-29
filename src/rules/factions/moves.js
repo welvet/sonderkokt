@@ -1,3 +1,4 @@
+import { pow } from '../../kernel/exact.js';
 import { FACTIONS, P, he, his, him, Cap, say, event, push, tie, clamp, call, fac, The, own, here, chief, ok, adult, warm, most, cool, need, quit, free, names } from './_lib.js';
 import { move } from './_move.js';
 import { attach, learn, loss, eff, phrase, causeIds, witnesses, fit } from '../../api.js';
@@ -18,7 +19,7 @@ export default [
   // --- The Ledger: a sealed place lives on what it can make. Without the quota there is no fuel.
   move({ id: 'ledger-drive', place: 'power', f: 'ledger', does: 'Run the plant and workshop by the printed schedule for four days. More goods and warmth now; the schedule is slightly wrong and gets worse.', cooldown: 7,
     can: w => w.day > 2 && (w.levyMiss > 0.05 || w.power < 0.8 || w.goods < 14),
-    run: (w, F, ms, l, x, r) => { const err = w.facError = Math.min(0.6, 0.03 * 1.11 ** w.day); // small, unnoticed, compounding
+    run: (w, F, ms, l, x, r) => { const err = w.facError = Math.min(0.6, 0.03 * pow(1.11, w.day)); // small, unnoticed, compounding
       const e = mv(w, 'drive', 'ledger', l, { label: 'the printed schedule', did: () => 'posted the printed schedule' }); for (const g of ['power', 'workshop']) attach(w, 'post:' + g, 'fac-schedule', { cause: e.id }); w.condition = clamp(w.condition - 0.25 * err);
       say(w, l, `Put the printed schedule up at the plant and had everyone work to it. When each shift did its own sums, ${he(l)} said, there had been nine answers and no heat.`, e.id, 3);
       const crew = free(w).filter(p => p.post === 'power'), k = knower(w);

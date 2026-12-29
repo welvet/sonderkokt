@@ -44,7 +44,9 @@ export function unled(w, o) {
     if (s === 4) { U.ev = event(w, 'nobody-there', { pub: true, label: 'the office where nobody answers', did: () => '' }).id; tell(w, 'Nobody has heard from you. People ask if you are still there.', { by: boss(w, 'police')?.id ?? null }); }
     U.plan = s > 4 ? ROUND[(s - 5) % ROUND.length] : null;
     if (s > 4) { w.grip *= 0.85; for (const p of atLiberty(w)) { push(p, 'trust', -0.04, U.ev); push(p, 'grievance', 0.02 * (0.3 + 0.7 * p.s.blame), U.ev); push(p, 'hope', -0.03, U.ev); } } }
-  const d = U.plan && DECIDE[U.plan]; if (!d || d.part !== w.part) return; const n = U.n[U.plan] ?? 0, x = d.run(w, n); if (!x) return; U.n[U.plan] = n + 1; const [by, text, place, q] = x; U.held.push(by.id); push(by, 'standing', 0.15, U.ev); tell(w, text, { by: by.id, place, person: q?.id ?? null });
+  const d = U.plan && DECIDE[U.plan]; if (!d || d.part !== w.part) return; const n = U.n[U.plan] ?? 0, x = d.run(w, n); if (!x) return; U.n[U.plan] = n + 1; const [by, text, place, q] = x; U.held.push(by.id); push(by, 'standing', 0.15, U.ev); 
+  // The first arrest, the first long shift and every new rule are signed for. After that people see it happen.
+  tell(w, text, { by: by.id, place, person: q?.id ?? null, seen: (['guard', 'foreman'].includes(U.plan) && n > 0) || (U.plan === 'clerk' && n > 3) });
 }
 // After four days with next to nothing on the carts, they take two people instead, out of the cells if there are any. Three times. Then they send somebody to sit in the office.
 export function debt(w) {
@@ -52,10 +54,10 @@ export function debt(w) {
   while (Q.length < 2) { const from = H.filter(p => !Q.includes(p)), q = from[0] ?? most(A.filter(p => !Q.includes(p)), p => p.s.file + 0.5 * r()); if (!q) break; Q.push(q); } if (!Q.length) return;
   w.debts = (w.debts ?? 0) + 1; w.unpaid = 1; w.levyMiss *= 0.5; const g = boss(w, 'police'), cells = Q.every(p => p.held);
   for (const q of Q) { const e = event(w, 'transfer', { target: q.id, about: q.id, pub: true, label: `${q.name} being sent for`, mine: 'being sent for', fate: 'was sent for', did: n => `sent ${n} away` }); say(w, q, `Was asked for a coat size, and then for nothing else.`, e.id, 5); q.held = false; q.gone = w.day; loss(w, e, q, 0.65, { office: true }); }
-  tell(w, `No crates, so they took ${Q.map(q => q.name).join(' and ')}.${cells ? ' Out of the cells.' : ''} They counted twice.`, { by: g?.id ?? null, person: Q[0].id, place: 'gate' });
+  tell(w, `No crates, so they took ${Q.map(q => q.name).join(' and ')}.${cells ? ' Out of the cells.' : ''} They counted twice.`, { by: g?.id ?? null, person: Q[0].id, people: Q.map(q => q.id), place: 'gate' });
 }
 // How many evenings in a row far more people have stood up than there are guards to stand in front of them.
 export function crowd(w) {
   if (w.part !== 'evening') return; const n = atLiberty(w).filter(p => adult(p) && p.open && p.s.grievance + 0.6 * p.s.militancy + 0.3 * p.s.anger - 0.45 * p.s.fear > 0.45).length, g = atLiberty(w).filter(p => p.post === 'police').length;
-  const was = w.crowded ?? 0; w.crowded = n >= 13 && n >= 6.5 * g ? was + 1 : 0; if (w.crowded === 1) tell(w, `About ${Math.round(n / 5) * 5} people in the square. They do not go home.`, { place: 'square', by: boss(w, 'police')?.id ?? null });
+  const was = w.crowded ?? 0; w.crowded = n >= 13 && n >= 6.5 * g ? was + 1 : 0; if (w.crowded === 1) tell(w, `About ${Math.round(n / 5) * 5} people in the square. They do not go home.`, { seen: true, place: 'square', by: boss(w, 'police')?.id ?? null });
 }

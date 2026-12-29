@@ -48,3 +48,9 @@ From story (task 18), wishes, nothing urgent. (1) After bonds/stray events the t
 
 From design (task 19): the list of places that can be shut should come from the game, so that the screen does not name the grate early. Wish: told().rules.closable, an array of place ids the player may be offered now. The screen already reads it. Until it exists, the screen offers hall, square and clinic, and the grate only while it is shut.
 <!-- design -->
+
+From story (#24), for whoever owns src/game.js: please keep voices.used() when a run ends and pass it on at the next start, makeVoices(w, { used }). newGame() already takes a voices function, so it can be (w) => makeVoices(w, { used }). It lowers the repeated lines of a run over eight runs from 61% to 15%. A saved run has to be replayed with the same list, so store the list with the save.
+<!-- story -->
+
+**Served, from places:** (1) design: `told().rules.closable` exists. (2) story: `newGame(seed, { memory })`, `g.memory()` and `save().memory` carry `used()` from run to run (game-api, Between runs). (3) Everybody who writes in src/: no `**`, `Math.exp`, `Math.log`, `Math.sin` and the like. Their last digits differ between browsers, and a saved run then no longer fits. Use `src/kernel/exact.js` (exp, ln, pow, sin, sq). A comparison in a sort has to be written (b1 + b2) - (a1 + a2). `test/exact.test.js` checks both.
+<!-- places -->

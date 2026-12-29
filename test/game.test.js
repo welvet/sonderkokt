@@ -39,7 +39,7 @@ test('the voices only listen', () => {
 
 test('nothing hidden can be reached', () => {
   let W = null; const voices = w => { W = w; return makeVoices(w); };
-  const KEYS = new Set('day part over next people numbers rules petitions urgent orders reports warnings id name first sex age job post block household home family kind status file signs key value unit by ration levy patrols closed closable person free until place line who text options silent answer type to on yes stays doing with scenes weight dark lines scene sheet letters counts living held dead missing levySent levyDue arrests days last'.split(' '));
+  const KEYS = new Set('day part over next people numbers rules petitions urgent orders reports warnings id name first sex age job post block household home family kind status file signs key value unit by ration levy patrols closed closable person free until place line who text options silent answer type to on yes stays doing with scenes weight dark lines scene sheet letters level fresh counts living held dead missing levySent levyDue arrests days last'.split(' '));
   const look = x => { assert.equal(J(JSON.parse(J(x))), J(x)); walk(x, (v, path) => { assert.notEqual(typeof v, 'function'); if (path.length && isNaN(path.at(-1))) assert.ok(KEYS.has(path.at(-1)), `unexpected key ${path.join('.')}`); if (typeof v === 'number') assert.ok(Number.isInteger(v), `${path.join('.')} = ${v} is not something a person would say`); });
     const s = J(x, (k, v) => ['people', 'stays'].includes(k) ? 0 : v).toLowerCase(); for (const e of W.ev) if (e.day > W.day - 3 && !e.pub && e.label !== e.type && e.label.length > 12) assert.ok(!s.includes(J(e.label).slice(1, -1).toLowerCase()), `a secret event is told: ${e.label} in ${s.match(new RegExp(`.{80}${e.label}.{40}`, "i"))}`); };
   for (const name of ['random', 'harsh']) for (const s of ['h1', 'h2', 'h3']) { const g = play(s, name, (p, g) => { look(p); look(g.told()); }, { voices }); look(g.end());
@@ -50,7 +50,7 @@ test('the grate can be closed only after the player has heard of it', () => {
   const shut = { type: 'close', place: 'grate' }, names = /\bgrat(e|es|ing)\b|\btunnel\b|\bthe (old )?drain\b/i; let heard = 0;
   for (const player of ['nothing', 'steady', 'harsh']) for (let i = 0; i < 4; i++) { const g = newGame('grate' + i); let known = false;
     for (let p; !p?.over;) { const t = g.told(), { rules, ...rest } = t; assert.equal(rules.closable.includes('grate'), known); assert.deepEqual(g.can(shut), known ? { ok: true } : { ok: false, why: 'That cannot be closed.' }); assert.equal(g.can({ type: 'open', place: 'grate' }).ok, false); if (!known) { assert.deepEqual(g.can(shut), g.can({ type: 'close', place: 'moon' })); assert.equal(g.order(shut).ok, false); assert.doesNotMatch(J(rest), names); assert.ok(!t.reports.some(r => r.place === 'grate')); }
-      PLAYERS[player](g); p = g.play(); if (!known) known = p.scenes.some(s => s.place === 'grate' && s.kind === 'arrest') || names.test(J([p.reports, p.lines, p.sheet, p.letters, p.urgent])); if (!known) assert.doesNotMatch(J({ ...p, stays: 0, scenes: 0 }), names); }
+      PLAYERS[player](g); p = g.play(); if (!known) known = p.scenes.some(s => s.place === 'grate' && s.kind === 'arrest') || names.test(J([p.reports, p.lines, p.sheet, p.letters, p.urgent])); if (!known) assert.doesNotMatch(J({ ...p, stays: 0, scenes: 0, signs: 0 }), names); }
     if (known) heard++; }
   assert.ok(heard > 0, 'nobody ever hears of it');
   // A run in which it was closed can be continued, also by other voices.

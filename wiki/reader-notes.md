@@ -103,3 +103,26 @@ Same method and questions as round 3, new runs, new readers.
 - Stray lines: glove, chair, key, driver, Greta, Nils.
 - The same lines turn up in different runs: the form, upside down, hated snow, did the stairs, went without a coat, "They said, who?"
 <!-- lead -->
+
+## Round 5, 29 December: absence, no labels, one hidden thread
+
+| | can follow | care | sound like people | originality | read on |
+|---|---|---|---|---|---|
+| Walter and Claus | 4 | 6 | 7 | 6 | 6 |
+| Yuri and Walter | 4 | 5 | 7 | 6 | 5 |
+| Emil and Urban | 6 | 7 | 7 | 6 | 6 |
+| **Average** | **4.7** | **6.0** | **7.0** | **6.0** | **5.7** |
+| Round 4 | 5.0 | 6.0 | 7.0 | 6.3 | 6.0 |
+
+No gain over round 4; the differences are within what three readers can tell. Round 4 and 5 are both a little better than round 3.
+
+**Works:** absence through objects ("They called Dad's name for bread. I nearly answered."), arrests seen from the kitchen, "You're not getting thinner, Walter."
+
+**All three said the same thing, and it is not about wording:** people only undergo and remember. Nobody wants something, decides something, and gets or loses it.
+- Emil: "Give him something to want or decide after the death." Four versions of one grief.
+- Yuri: "Pay off the betrayal": who gave the name, or what he gave to get out.
+- Walter: show what he was asked, what he got for it, and Claus finding out.
+- Too many names; the month stops instead of ending.
+
+**Method:** the reader sees two people without knowing who is related to whom. The player does see that. Next round, hand over the family ties as the card shows them, and do not compare "can follow" directly with rounds 3 to 5.
+<!-- lead -->

@@ -9,6 +9,7 @@ import { bring, canBe, homeOf } from './places.js';
 
 export const LEVY = { all: 1, half: 0.5, none: 0 }, CLOSABLE = { hall: 'the hall', square: 'the square', clinic: 'the clinic', grate: 'the grate' };
 export const boss = (w, post) => { const a = atLiberty(w).filter(p => p.post === post); return a.find(p => p.rank) ?? a[0] ?? null; };
+// seen: the screen shows it (src/signs.js), so it is not reported in words.
 export const tell = (w, text, o = {}) => { (w.office ??= []).push({ day: w.day, part: w.part, text, place: null, person: null, by: null, ...o }); };
 const adult = p => p.t.age >= 16, warm = (p, q) => p.ties[q.id]?.warmth ?? 0;
 // The guard who is sent. Each can do one thing in a part of the day.
@@ -47,7 +48,7 @@ function search(w, place) {
   for (const p of free) { push(p, 'trust', -0.25, e.id); push(p, 'fear', 0.22, e.id); push(p, 'anger', 0.2, e.id); push(p, 'grievance', 0.15 * p.s.blame, e.id); } for (const p of atLiberty(w)) if (p.block === owner.block && !H.includes(p)) push(p, 'fear', 0.05, e.id);
   const kind = free.some(p => warm(g, p) > 0.45) && eff(g, 'compassion') > g.t.conform, n = H.reduce((s, p) => s + p.stash, 0);
   if (w.rules.modifiers['hidden-guest'] && has(w, group, 'hidden-guest') && r() < 0.75 && !kind) { detach(w, group, 'hidden-guest'); push(owner, 'file', 0.6, e.id); say(w, owner, `They found the stranger behind the wardrobe.`, e.id, 5); return tell(w, `A stranger was hidden at ${name}'s.`, at); }
-  if (n < 1.6 || (kind && n < 8)) { if (n >= 1.6) say(w, g, `Found the food at ${owner.name}'s, and put it back.`, e.id, 4); return tell(w, `Nothing at ${name}'s.`, at); }
+  if (n < 1.6 || (kind && n < 8)) { if (n >= 1.6) say(w, g, `Found the food at ${owner.name}'s, and put it back.`, e.id, 4); return tell(w, `Found nothing at ${name}'s.`, at); }
   let took = 0; for (const p of H) { const x = p.stash * 0.8; p.stash -= x; took += x; push(p, 'hunger', 0.08, e.id); } push(owner, 'file', 0.3, e.id); say(w, owner, `The police went through the flat and carried out what ${he(owner)} had put by.`, e.id, 5);
   let given = took; if (g.t.greed > 0.55 && eff(g, 'scruple') < 0.5) { given = took * 0.5; g.stash += took - given; const t = event(w, 'theft', { actor: g.id, target: owner.id, offence: 0.4, causes: [e.id], place, label: 'the food that went missing in the search', did: () => 'kept half of what a search had found' }); if (r() < 0.6) learn(w, owner, { ev: t.id, actor: g.id }); }
   const d = Math.max(1, Math.round(given)); w.food += given; w.bookFood += given; tell(w, `Food for ${d} ${d > 1 ? 'days' : 'day'} at ${name}'s. It is in the depot.`, at);

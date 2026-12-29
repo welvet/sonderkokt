@@ -1,3 +1,4 @@
+import { sq } from './exact.js';
 import { clamp } from './rng.js';
 
 const add = (L, k, v) => { L[k] = (L[k] || 0) + v; };
@@ -47,7 +48,7 @@ export function fork(p) {
   const s = p.s, parts = { grief: 0.8 * s.grief, strain: 0.5 * s.strain, shame: 0.3 * s.shame };
   const pain = parts.grief + parts.strain + parts.shame - 0.2 * s.hope;
   const P = Math.max(0, pain - 0.15); p.pain = pain; if (!P) { p.fork = null; return; }
-  const rebel = (s.blame * s.efficacy) ** 2, brk = (0.62 * (1 - s.efficacy)) ** 2, devote = ((1 - s.blame) * p.t.conform) ** 2;
+  const rebel = sq(s.blame * s.efficacy), brk = sq(0.62 * (1 - s.efficacy)), devote = sq((1 - s.blame) * p.t.conform);
   const sum = rebel + brk + devote || 1, tot = parts.grief + parts.strain + parts.shame;
   p.fork = { rebel: rebel / sum, brk: brk / sum, devote: devote / sum };
   for (const [src, v] of Object.entries(parts)) {

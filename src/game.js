@@ -2,7 +2,7 @@
 // office could see or was told: no hidden numbers, no causes, no true names behind a report.
 import { buildRules } from './kernel/rules.js'; import { DEFS } from './packs.js'; import { makeWorld, stepPart, nextPart } from './kernel/sim.js';
 import { alive, atLiberty, JOB, kin } from './kernel/world.js'; import { homeOf } from './kernel/places.js'; import { insight } from './kernel/insight.js';
-import { CLOSABLE, LEVY, boss } from './kernel/orders.js'; import { stream } from './kernel/rng.js'; import { PLACES } from './map.js'; import { makeVoices } from './voices/index.js';
+import { CLOSABLE, LEVY, boss } from './kernel/orders.js'; import { stream } from './kernel/rng.js'; import { PLACES } from './map.js'; import { makeVoices } from './voices/index.js'; import { makeReports } from './reports.js'; import { makeSigns } from './signs.js';
 
 export const DAYS = 30, RATIONS = { full: 1, short: 0.85, thin: 0.68, half: 0.5 };
 const CELLS = 12, VERSION = 1, clone = x => JSON.parse(JSON.stringify(x)), Cap = s => s[0].toUpperCase() + s.slice(1);
@@ -19,16 +19,14 @@ const scene = s => SCENES.includes(s.kind) ? s.kind : SEEN[s.kind] ?? (s.people.
 // A death nobody reported: the office still counts them.
 const gone = p => (p.dead && !p.kept) || p.gone, status = p => p.kept ? 'free' : p.dead ? 'dead' : p.gone ? 'missing' : p.held ? 'in custody' : 'free', living = w => w.people.filter(p => !gone(p));
 const full = p => `${p.name} ${p.last}`;
-// Public events the office hears of by itself, in the words of a short note.
-const NOTE = { death: (w, p) => `${full(p)} is dead.`, birth: (w, p, e) => `${Cap(e.label)}.`, accident: (w, p) => `${p.name} is hurt.`, attack: (w, p) => `${p.name} was beaten.`, crush: (w, p) => `${p.name} was hurt in the crowd.`, arrest: (w, p) => `${p.name} is in the cells.`, escape: (w, p) => p.gone ? `${p.name} is not at home.` : `${p.name} was stopped at the grate.`, transfer: (w, p) => `${p.name} is gone. Signed for.`, strike: (w, p, e) => `${PLACES[e.post]?.name ?? 'A post'}: they are sitting down.`, shortage: () => 'The depot is empty.', theft: (w, p, e) => `Something is gone from the ${(PLACES[e.place]?.kind === 'home' ? 'block' : PLACES[e.place]?.name ?? 'depot').replace(/^The /, '').toLowerCase()}.`, speak: (w, p) => `${p.name} was loud in the queue.` };
-for (const k of ['burial', 'misreading', 'dark', 'no-convoy', 'receipt', 'outburst', 'promotion', 'inspection', 'outage', 'convoy', 'stranger', 'verdict', 'sabotage', 'fever', 'mended', 'shortfall', 'strange-order', 'audit', 'fac-levy', 'correction', 'photograph', 'quota', 'oranges', 'burst-pipe', 'remains', 'labour-list', 'founders-day', 'sickness', 'requisition', 'amnesty', 'certificate', 'taken-in', 'infant-death']) NOTE[k] = (w, p, e) => `${Cap(e.label)}.`;
-const DESK = { farm: 'farm', workshop: 'workshop', power: 'power', depot: 'depot', kitchen: 'kitchen', clinic: 'clinic', hall: 'clinic', plantyard: 'power', fields: 'farm' };
 
 // The way out is no secret any more once a text the player was shown names it, or an arrest is seen there.
+// How many spoken lines of earlier runs are remembered, so that the next run avoids them. About eight runs.
+const MEMORY = 1500;
 const NAMES_IT = /\bgrat(e|es|ing)\b|\btunnel\b|\bthe (old )?drain\b/i;
 
-export function newGame(seed, { voices = makeVoices, rules = allRules(), knows = null } = {}) {
-  seed = String(seed); const w = makeWorld(seed, rules, { urgent: true }), log = [], voice = voices?.(w) ?? null;
+export function newGame(seed, { voices = makeVoices, rules = allRules(), knows = null, memory = [] } = {}) {
+  seed = String(seed); const w = makeWorld(seed, rules, { urgent: true }), log = [], begun = memory.filter(x => typeof x === 'string').slice(-MEMORY), voice = voices?.(w, { used: begun }) ?? null;
   let queue = [], answers = {}, done = 0, over = null, n = 0, reports = [], idle = 0, asked = [], numbers = count();
   const person = id => Number.isInteger(id) ? w.people[id] : undefined, next = () => { const part = nextPart(w); return { day: part === 'morning' ? w.day + 1 : w.day, part }; };
 
@@ -45,13 +43,7 @@ export function newGame(seed, { voices = makeVoices, rules = allRules(), knows =
     return [['food', Math.round(w.bookFood), 'rations', by('depot')], ['harvest', w.claimed === undefined ? null : Math.round(w.claimed), 'rations', by('farm')], ['medicine', w.work ? Math.floor(w.work.meds) + (hides ? 1 : 0) : null, 'doses', by('clinic')],
       ['levy', w.day ? Math.round(100 * (1 - short)) : null, '%', c?.id ?? null], ['fuel', Math.round(100 * w.fuel / 12), '%', by('power')], ['ill', w.day ? Math.max(0, ill - (m && m.s.fear > 0.6 ? 2 : 0)) : null, 'people', by('clinic')]].map(([key, value, unit, by]) => ({ key, value, unit, by }));
   }
-  function hear() { // what reached the office in the part that was just played
-    const out = [], put = (text, o) => { if (text.length <= 100 && !out.some(r => r.text === text)) out.push({ day: w.day, part: w.part, text, place: null, person: null, by: null, ...o }); };
-    for (const r of w.office ?? []) put(r.text, { place: r.place, person: r.person, by: r.by }); w.office = []; const told = new Set(out.map(r => r.person).filter(x => x !== null));
-    for (const e of w.ev.slice(w.partFrom)) { const f = NOTE[e.type]; if (!e.pub || !f) continue; const id = e.target ?? e.about ?? e.actor, p = person(id) ?? null; if (p?.kept || (['escape', 'transfer', 'accident', 'arrest'].includes(e.type) && told.has(id))) continue; if (!p && ['death', 'accident', 'attack', 'crush', 'arrest', 'escape', 'transfer', 'speak'].includes(e.type)) continue;
-      const by = boss(w, e.type === 'death' ? 'clinic' : DESK[e.place] ?? 'police'); put(f(w, p, e), { place: e.place ?? null, person: p?.id ?? null, by: by && by !== p ? by.id : null }); }
-    return out;
-  }
+  const hear = makeReports(w), look = makeSigns(w); // what reached the office in the part that was just played, and what could be seen
   const line = u => { const l = voice?.urgent?.(w, { kind: u.kind, who: u.who, about: u.people.find(p => p !== u.who), n: u.data.n }); return l?.text ? { who: l.speaker ?? u.who, text: String(l.text) } : { who: u.who, text: u.text }; };
   const show = u => clone({ id: u.id, kind: u.kind, day: u.day, part: u.part, until: u.until, place: u.place, people: u.people, line: u.line ??= line(u), options: u.options, silent: u.silent, answer: answers[u.id] ?? null });
   const card = p => { const i = insight(w, p), home = +homeOf(w, p).slice(5), c = { id: p.id, name: full(p), first: p.name, sex: p.sex, age: p.t.age, job: p.post ? JOB[p.post][p.rank] : p.t.age < 16 ? 'child' : 'no post', post: p.post, block: p.block, household: p.household, home: `home:${home}`, family: Object.entries(p.ties).filter(([id, t]) => kin(t) && (t.kind !== 'partner')).map(([id, t]) => ({ id: +id, kind: t.kind })), status: status(p), file: i.file, signs: gone(p) || p.kept ? [] : i.signs }; return c; };
@@ -95,11 +87,11 @@ export function newGame(seed, { voices = makeVoices, rules = allRules(), knows =
     queue = []; answers = {}; stepPart(w, orders); done++; const part = w.part; if (part === 'work') w.paidShown = w.sent - sent;
     if (part === 'morning' || part === 'work' || w.day === 1) numbers = count();
     if (part === 'work') { const posts = w.people.filter(p => p.post && !p.dead && !p.gone).length, on = Object.entries(w.actions).filter(([k]) => ['work', 'slack', 'double'].includes(k)).reduce((s, [, v]) => s + v, 0); idle = on < 0.5 * Math.max(posts, 32) ? idle + 1 : 0; }
-    const heard = hear(); reports = [...reports, ...heard].filter(r => r.day > w.day - 3);
+    const signs = look(w.paidShown === undefined ? null : w.paidShown), heard = hear(); reports = [...reports, ...heard].filter(r => r.day > w.day - 3);
     if (living(w).length < 35) over = { kind: 'empty', day: w.day }; else if ((w.crowded ?? 0) >= 4) over = { kind: 'stormed', day: w.day }; else if (idle >= 3) over = { kind: 'stopped', day: w.day }; else if ((w.unpaid ?? 0) >= 8) over = { kind: 'replaced', day: w.day }; else if (w.day === DAYS && part === 'sleep') over = { kind: 'done', day: w.day };
     if (over) for (const u of w.urgent?.open ?? []) u.shut = true;
     return notice(clone({ day: w.day, part, stays: w.today.stays.filter(s => s.part === part).map(s => ({ person: s.person, place: s.place, doing: doing(s.doing), with: s.with })), scenes: w.today.scenes.filter(s => s.part === part).map(s => ({ id: s.id, place: s.place, people: s.people, kind: scene(s), weight: s.weight })).sort((a, b) => b.weight - a.weight),
-      dark: w.today.dark[part] ?? [], lines: lines(), sheet: part === 'morning' ? papers(voice?.report?.(w)) : [], letters: papers(voice?.letters?.(w)), urgent: over ? [] : (w.urgent?.new ?? []).map(show), reports: heard, over }));
+      signs, dark: w.today.dark[part] ?? [], lines: lines(), sheet: part === 'morning' ? papers(voice?.report?.(w)) : [], letters: papers(voice?.letters?.(w)), urgent: over ? [] : (w.urgent?.new ?? []).map(show), reports: heard, over }));
   }
   const lines = () => (voice?.hear(w) ?? []).map(l => ({ who: l.speaker ?? null, to: l.listener ?? null, text: String(l.text), place: l.place ?? null, scene: l.scene ?? null }));
   const papers = L => (L ?? []).filter(l => !w.people.some(p => p.kept && l.text.includes(p.name))).map(l => ({ who: l.speaker ?? null, text: String(l.text) }));
@@ -116,19 +108,20 @@ export function newGame(seed, { voices = makeVoices, rules = allRules(), knows =
       people: order.slice(0, 6).map(id => w.people[id]).map(p => ({ id: p.id, name: full(p), status: status(p), day: p.kept ? null : p.dead || p.gone || p.held?.since || null, last: last(p) })), lines: (over && voice?.ending?.(w) || []).map(l => ({ who: l.speaker ?? null, text: String(l.text) })) });
   }
   // Tells two versions of the rules apart.
-  const sum = () => Math.floor(stream(...w.people.flatMap(p => [p.s.hunger, p.s.fear, p.stash]), w.food, w.ev.length)() * 2 ** 32);
+  const sum = () => Math.floor(stream(...w.people.flatMap(p => [p.s.hunger, p.s.fear, p.stash]), w.food, w.ev.length)() * 4294967296);
   return {
     seed, told, play, end,
     can(o) { const why = refuse(o); return why ? { ok: false, why } : { ok: true }; },
     order(o) { const why = refuse(o); if (why) return { ok: false, why }; const x = { type: o.type }; for (const k of FIELDS[o.type]) x[k] = k === 'on' ? !!o[k] : o[k]; const a = about(x); if (a) queue = queue.filter(q => about(q) !== a); x.ref = ++n; queue.push(x); return { ok: true, id: n }; },
     cancel(id) { const was = queue.length; queue = queue.filter(o => o.ref !== id); return { ok: queue.length < was }; },
     answer(id, option) { const u = !over && w.urgent?.open.find(u => u.id === id); if (!u) return { ok: false, why: 'It is too late.' }; if (!u.options.some(o => o.id === option)) return { ok: false, why: 'That was not offered.' }; answers[id] = option; return { ok: true }; },
-    save: () => clone({ v: VERSION, seed, done, sum: sum(), knows, log, now: { orders: queue.map(({ ref, ...o }) => o), answers } }), sum,
+    memory: () => (voice?.used?.() ?? begun).slice(-MEMORY), // for the next run
+    save: () => clone({ v: VERSION, seed, done, sum: sum(), knows, memory: begun, log, now: { orders: queue.map(({ ref, ...o }) => o), answers } }), sum,
   };
 }
 // Plays the saved orders again from the first morning.
 export function restore(save, opts) {
-  const old = () => new Error('This run was saved with other rules and cannot be continued.'); if (save?.v !== VERSION) throw old(); const g = newGame(save.seed, { ...opts, knows: save.knows ?? null }), by = new Map(save.log.map(l => [l.at, l]));
+  const old = () => new Error('This run was saved with other rules and cannot be continued.'); if (save?.v !== VERSION) throw old(); const g = newGame(save.seed, { ...opts, knows: save.knows ?? null, memory: save.memory ?? [] }), by = new Map(save.log.map(l => [l.at, l]));
   const give = l => { for (const o of l?.orders ?? []) if (!g.order(o).ok) throw old(); for (const [id, a] of Object.entries(l?.answers ?? {})) if (!g.answer(id, a).ok) throw old(); };
   for (let i = 0; i < save.done; i++) { give(by.get(i)); if (!g.play()) throw old(); } if (g.sum() !== save.sum) throw old(); give(save.now); return g;
 }

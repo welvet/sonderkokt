@@ -1,3 +1,4 @@
+import { ln, pow } from './kernel/exact.js';
 import { JOB, kin, makeWorld } from './kernel/world.js';
 // A person's life as an outline. Nothing here is invented after the fact: every line was logged when it happened.
 // chronicle is everything worth telling. outline picks the one or two threads that carry the life and leaves out the rest.
@@ -48,7 +49,7 @@ const rare = new WeakMap();
 function odd(w, d) {
   const key = d => d.by === 'kernel' ? d.text.replace(/[A-Z][a-z]+|\d+/g, '*') : d.by;
   if (!rare.has(w)) { const m = new Map(); for (const p of w.people) for (const k of new Set(p.diary.map(key))) m.set(k, (m.get(k) || 0) + 1); rare.set(w, m); }
-  const many = rare.get(w).get(key(d)) || 1, detail = Math.min(1, d.text.length / 110); return Math.max(0, 1 - Math.log(many) / Math.log(14)) * (0.4 + 0.6 * detail); // 1: nobody else has it
+  const many = rare.get(w).get(key(d)) || 1, detail = Math.min(1, d.text.length / 110); return Math.max(0, 1 - ln(many) / ln(14)) * (0.4 + 0.6 * detail); // 1: nobody else has it
 }
 const VAGUE = new Set('about after again always asked before began could down every food from have into kept knew more never nothing other over police said shared their them then there they told took until went were what when which while with work would'.split(' '));
 const rareWords = d => new Set((d.text.match(/\b[a-z]{4,}\b/g) || []).filter(x => !VAGUE.has(x)));
@@ -139,7 +140,7 @@ export function select(w, ps) {
   const grow = (rel, upto, floor, ok = () => true) => { const no = new Set(); while (keep.size < upto) {
     let top = null; ns.forEach((n, i) => { if (!n.told || keep.has(n) || no.has(n) || !ok(n) || rel[i] < floor) return;
       const day = [...keep].filter(m => m.d.day === n.d.day).length, fresh = n.who.filter(x => !cast.has(x)).length, said = shape(n), same = [...keep].some(m => m.p === n.p && shape(m) === said), again = [...keep].filter(m => m.p === n.p && m.d.by === n.d.by && n.d.by !== 'kernel' && !(n.e && m.e === n.e)).length;
-      const v = rel[i] * n.worth * 0.75 ** day * 0.7 ** fresh * 0.65 ** again * (same ? 0.4 : 1); if (!top || v > top.v) top = { n, v }; });
+      const v = rel[i] * n.worth * pow(0.75, day) * pow(0.7, fresh) * pow(0.65, again) * (same ? 0.4 : 1); if (!top || v > top.v) top = { n, v }; });
     if (!top || top.v < 0.3) break;
     const add = close(w, ns, top.n, keep); if (keep.size + add.size > max - 2) { no.add(top.n); continue; }
     for (const m of add) { keep.add(m); for (const x of m.who) cast.add(x); } } };

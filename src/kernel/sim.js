@@ -1,3 +1,4 @@
+import { exp, pow, sin } from './exact.js';
 import { stream, clamp, shuffle } from './rng.js';
 import { makeWorld, alive, atLiberty as free, kin, tie, JOB, FACTIONS } from './world.js';
 import { push, relax, links, fork, eff } from './engine.js';
@@ -10,7 +11,7 @@ import { unled, debt, crowd } from './unled.js';
 import { raiseUrgent, settleUrgent } from './urgent.js';
 
 export { makeWorld };
-const NEED = p => p.t.age < 14 ? 0.7 : p.t.age > 66 ? 0.75 : ['farm', 'power'].includes(p.post) ? 1.2 : 1;
+export const NEED = p => p.t.age < 14 ? 0.7 : p.t.age > 66 ? 0.75 : ['farm', 'power'].includes(p.post) ? 1.2 : 1;
 const srcIds = ts => ts.flatMap(([v, key]) => v > 0.05 && key !== undefined ? [key] : []);
 
 // Where an action happens and who has to be there. Without a place it is at home, or at the other person's home if there is one (ctx.q).
@@ -29,7 +30,7 @@ function choose(w, p, r) {
     const terms = [...a.terms(w, p, ctx)]; for (const m of modsOn(w, p)) { const u = w.rules.modifiers[m.id].utility?.[id]; if (u) terms.push([u * m.strength, typeof m.cause === 'number' ? m.cause : undefined]); } o.push({ id, a, ctx, at, terms, u: terms.reduce((s, t) => s + t[0], 0) });
   }
   for (const x of o) if (!Number.isFinite(x.u)) throw new Error(`${x.a.key}: terms() gave ${x.u}: ${JSON.stringify(x.terms)}`);
-  const m = Math.max(...o.map(x => x.u)), near = o.filter(x => x.u > m - 0.12), ws = near.map(x => Math.exp((x.u - m) / 0.06));
+  const m = Math.max(...o.map(x => x.u)), near = o.filter(x => x.u > m - 0.12), ws = near.map(x => exp((x.u - m) / 0.06));
   let z = r() * ws.reduce((a, b) => a + b, 0); return near.find((x, i) => (z -= ws[i]) <= 0) || near[0];
 }
 
@@ -101,7 +102,7 @@ function morning(w, orders) {
   const D = w.day, wr = stream(w.seed, D, 'world');
   if (D === 1) for (const p of w.people) if (p.past) { const d = w.rules.pasts[p.past.kind]; count(w, d.key); within(w, d.key, () => d.wake?.(w, p)); }
   // Outside pressure: winter closes in, the Capital asks for more.
-  w.cold = clamp(0.25 + 0.5 * Math.sin(Math.PI * D / 34) + (wr() - 0.5) * 0.12);
+  w.cold = clamp(0.25 + 0.5 * sin(Math.PI * D / 34) + (wr() - 0.5) * 0.12);
   w.cold = clamp(w.cold * factor(w, 'cold')); w.due = (12 + D * 0.12) * factor(w, 'levy');
   applyOrders(w, orders); runHooks(w, 'morning'); finish(w);
 }
@@ -143,7 +144,7 @@ function work(w) {
   shirking(w, team);
   runEvents(w, 'work'); runHooks(w, 'work'); flush(w);
   // A thin crew does the work that matters first, so output falls more slowly than the crew does.
-  const lab = k => ((labour[k] || 0) / ({ farm: 12, power: 6, workshop: 9 }[k] * 0.62)) ** 0.65;
+  const lab = k => pow((labour[k] || 0) / ({ farm: 12, power: 6, workshop: 9 }[k] * 0.62), 0.65);
   const power = clamp(w.fuel / 12) * (0.4 + 0.6 * w.condition) * Math.min(1.1, 0.35 + 0.65 * lab('power')) * factor(w, 'power', 'power');
   const winter = 1 - 0.47 * Math.max(0, w.cold - 0.35); // full rations outrun the winter harvest
   const grown = 59 * Math.min(1.2, lab('farm')) * (0.45 + 0.55 * power) * winter * factor(w, 'grown', 'farm'), made = 34 * Math.min(1.2, lab('workshop')) * (0.3 + 0.7 * power) * factor(w, 'made', 'workshop');
