@@ -68,9 +68,9 @@ test('listening changes nothing', () => {
   v.ending(b); assert.equal(state(a), state(b));
 });
 
-test('lines from earlier runs are not said again', () => {
-  const first = play('memory', 'steady', (w, v) => v.hear(w)).v.used(), w = makeWorld('memory', R), v = makeVoices(w, { used: first }), old = new Set(first); let n = 0;
-  for (let i = 0; i < 50; i++) { stepPart(w, i % 5 ? undefined : ADMINS.steady); for (const x of v.hear(w)) if (!x.answers) { n++; const y = v.why(x.id); assert.ok(!old.has(y.template) || y.key.endsWith('.first')); } } assert.ok(n > 20);
+test('lines from earlier runs give way to new ones', () => {
+  const first = play('memory', 'steady', (w, v) => v.hear(w)).v.used(), w = makeWorld('memory', R), v = makeVoices(w, { used: first }), old = new Set(first); let n = 0, again = 0;
+  for (let i = 0; i < 50; i++) { stepPart(w, i % 5 ? undefined : ADMINS.steady); for (const x of v.hear(w)) if (!x.answers) { n++; if (old.has(v.why(x.id).template)) again++; } } assert.ok(n > 20 && again / n < 0.1, `${again} of ${n} are old`);
 });
 
 // A reader can only follow what has a beginning, and not too much of it.
@@ -80,7 +80,7 @@ test('stories: few, begun plainly, with the cause heard first, and closed', () =
     const heard = {}, homes = new Set(), ends = new Set(), { w, v } = play(`story-${s}`, a, (w, v) => { for (const x of v.hear(w)) { const y = v.why(x.id), tell = `story-${s} ${a} day ${w.day}: "${x.text}" (${y.key})`; if (x.answers) continue; all.push(1); if (y.story === null) { free.push(1); continue; }
       const h = heard[y.story] ??= []; homes.add(w.people[y.story].household);
       if (/^(arrest\.(why|again)|release|released|held|informer|questioning)/.test(y.key)) assert.ok(h.some(k => k.startsWith('arrest')), `${tell}: nobody said there was an arrest`);
-      if (/^(mourn|burial|death\.(why|kin|heard))/.test(y.key)) assert.ok(h.some(k => k.startsWith('death')), `${tell}: nobody said there was a death`);
+      if (/^(burial|death\.(why|kin|heard))/.test(y.key)) assert.ok(h.some(k => k.startsWith('death')), `${tell}: nobody said there was a death`);
       if (/^(better|nodose)/.test(y.key)) assert.ok(h.some(k => /^(failing|sick|nurse|cough|accident|triage)/.test(k)), `${tell}: nobody said there was anything wrong`);
       if (y.key.startsWith('last.')) { assert.ok(w.day >= 28, tell); ends.add(y.story); } else assert.ok(!ends.has(y.story) || /^(death|escape)/.test(y.key), `${tell}: after the last line`);
       h.push(y.key); } });
@@ -100,6 +100,20 @@ test('a way of speaking lasts, and age is respected', () => {
   assert.ok(suits('They gave me a medal, you know. Years ago.', old)); assert.ok(!suits('They gave me a medal, you know. Years ago.', young));
   assert.ok(!suits('Put the light out, love.', old, null, { id: 4, t: { age: 40 } }));
   const w = makeWorld('habit', R); for (const p of w.people) { const h = habitOf(p, {}, () => 0.5); assert.equal(h, habitOf(p, {}, () => 0.5)); if (p.t.age <= 14) assert.equal(h, null); }
+});
+
+// Whoever is taken, dies or gets away is missed by one person until the end; news is news once; and one thing in a run is never explained.
+test('somebody is missed, nobody is told twice, and one thing stays hidden', () => {
+  let due = 0, kept = 0, hidden = 0, runs = 0;
+  for (const a in ADMINS) for (let s = 0; s < 6; s++) { const miss = {}, ends = {}, first = {}, knows = new Set(), kinds = new Set(), n = {}; runs++;
+    const { w } = play(`miss-${s}`, a, (w, v) => { for (const x of v.hear(w)) { const y = v.why(x.id), tell = `miss-${s} ${a} day ${w.day}: "${x.text}" (${y.key})`;
+      assert.ok(!/\b(my|your) (son|daughter|brother|sister|mother|father|wife|husband) [A-Z]/.test(x.text), `${tell}: a label`); if (y.hidden) { kinds.add(y.hidden); n[y.key] = (n[y.key] ?? 0) + (x.answers ? 0 : 1); } if (x.answers) continue;
+      if (y.story !== null) { if (/^(arrest\.(first|kin|heard|again)|death\.(first|kin|heard|cells)|escape\.(first|kin|heard|knew))/.test(y.key) && (w.people[y.story].dead || w.people[y.story].gone || w.people[y.story].held)) first[y.story] ??= w.day;
+        if (y.key.startsWith('miss.') && y.key !== 'miss.back') miss[y.story] = (miss[y.story] ?? 0) + 1; if (/^last\.(held|dead|gone)$/.test(y.key)) ends[y.story] = true; }
+      if (/^(arrest|death)\.(first|heard|why$)/.test(y.key) && y.event !== null) { const f = `${y.key.endsWith('.why') ? 'why' : 'that'}:${y.event}`; assert.ok(!knows.has(`${x.listener}:${f}`), `${tell}: they had been told`); knows.add(`${x.listener}:${f}`); knows.add(`${x.speaker}:${f}`); } } });
+    assert.ok(kinds.size <= 1); hidden += kinds.size; for (const k in n) assert.ok(n[k] <= 1, `${k} came twice`);
+    for (const id in first) { const p = w.people[id]; if (first[id] > 18 || !(p.dead || p.gone || p.held) || (p.dead || p.gone || p.held.since) > first[id]) continue; due++; if (miss[id] >= 2 && ends[id]) kept++; } }
+  assert.ok(kept / due > 0.6, `${kept} of ${due} were missed to the end`); assert.ok(hidden / runs > 0.8, `something hidden in ${hidden} of ${runs}`);
 });
 
 test('urgent choices', () => {

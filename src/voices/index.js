@@ -12,44 +12,43 @@ import deeds from './lines/deeds.js';
 import office from './lines/office.js';
 import { small } from './lines/small.js';
 import turns from './lines/turns.js';
-import { parse, pool, fits, fill, slotsOf, address, introduce, isKin, spoken, MAX } from './say.js';
+import missing from './lines/absence.js';
+import secrets from './lines/hidden.js';
+import { parse, pool, fits, fill, slotsOf, address, isKin, spoken, MAX } from './say.js';
 import { makeThreads } from './threads.js';
-import { HABITS, PLAIN, habitOf, suits } from './habits.js';
+import { HABITS, habitOf, suits } from './habits.js';
 import { EAR, fromEvent, fromKnowledge, fromDiary, lasting, idle } from './claims.js';
-parse(days); parse(deeds); parse(office); parse(small); parse(turns);
+parse(days); parse(deeds); parse(office); parse(small); parse(turns); parse(missing); parse(secrets);
 
 const ROOM = { morning: 1, work: 2, evening: 3, night: 1, sleep: 0 };  // lines on an ordinary day
 const SPACE = { morning: 2, work: 3, evening: 4, night: 2, sleep: 0 }; // and at most, when a lot has happened
 const LATE = new Set(['attack.victim', 'doorstep.guard', 'accident.to', 'released', 'speak.hush', 'gift.to']);
 const LETTER = 100;
+// Lines somebody remembers from one run to the next. Each of them is there in about one run of four.
+const RARE = /upside down|hated (the )?snow|do the stairs|did the stairs|without (a|his|her|\{his\}) (coat|scarf)|They said, who|The one with the|counted the lit windows|summer shoes|a bowl too many|crossed me out|They were busy|laughed at me once|had the other key|has the other key|only ever said good morning|say I've fed the stove|kept (some|the) soup down/i;
 const alive = p => !p.dead && !p.gone;
 
 export function makeVoices(w0, { used = [] } = {}) {
   const said = new Set(used), older = new Set(used), texts = new Set(), seen = new Set(), why = new Map(), topics = [];
   const last = {}, rested = {}, spoke = {}, told = {}, perDay = {}, pages = {}; // when a pool, a person with a pool, a person and an event were last used
-  const T = makeThreads(), habit = {}, manner = {}, opened = {};
+  const T = makeThreads(), habit = {}, opened = {};
   let evs = 0, done = '', free = { day: 0, n: 0 }, written = 0, reported = 0, book = null, count = 0;
   const P = (w, id) => w.people[id];
 
   // The best line for a topic, or null: every slot known, short enough, never said before in this run, and right for this speaker.
   function phrase(w, keys, s, l, o, r, max = MAX, ages = true) {
     const slots = slotsOf(w, s, l, o); if (ages && max === MAX) for (const k of ['n', 'm']) if (slots[k] !== undefined) slots[k] = spoken(slots[k]);
-    const X = o.x !== undefined && o.x !== null ? P(w, o.x) : null, intro = {}, like = ages && s ? HABITS[habitFor(w, s)]?.like : null;
-    if (ages && s) for (const k of ['x', 'y', 'v']) if (o[k] !== undefined && o[k] !== null && o[k] !== l?.id && !T.met.has(`${o[k]}:${s.id}`)) { const i = introduce(s, l, P(w, o[k])); if (i && (/^my /.test(i.full) || !T.met.has(o[k]))) intro[k] = i; }
+    const X = o.x !== undefined && o.x !== null ? P(w, o.x) : null, like = ages && s ? HABITS[habitFor(w, s)]?.like : null, again = (o.w ?? 0) >= 2.8 || o.first; // what matters may be put in words from an earlier run, if there are no others left
     const named = !ages || !X || X.id === l?.id || o.free || T.fresh(w, X.id, s.id, l?.id); // otherwise "he" would be nobody
     for (const k of keys) { const ok = [];
-      for (const t of pool(k) ?? []) { if ((said.has(t.id) && !(k.endsWith('.first') && older.has(t.id))) || (ages && s && !(fits(t, s) && suits(t.id, s, X, l)))) continue; if (t.parts[1] && (!l || l.held || (l.t.age <= 12 && !k.startsWith('kid') && !k.startsWith('childbread') && !k.startsWith('last')) || o.alone)) continue;
-        if (!named && !t.id.includes('{x}') && (!o.own || /\{(he|him|his)\}|\b(he|she|him|her|they)\b/i.test(t.id))) continue; const no = f => !f || f.some(x => x.length > max || texts.has(x)); let f = fill(t, slots, intro), full = true; if (no(f)) { f = fill(t, slots); full = false; } if (no(f)) continue;
-        ok.push([(older.has(t.id) ? -5 : 0) + r() + ('+!~'.includes(t.sign || ' ') ? 0.35 : 0) + (/\{(l|x|y|kid|thing)/.test(t.id) ? 0.2 : 0) + (full && intro.x && t.id.includes('{x}') ? 0.6 : 0) + (like ? like(f[0]) : 0), t, f, full]); }
-      if (ok.length) { const [, t, f, full] = ok.sort((a, b) => b[0] - a[0])[0]; return { t, f, key: k, raw: f, met: full ? Object.keys(intro).filter(k => t.id.includes(`{${k}}`) && f.some(x => x.toLowerCase().includes(intro[k].full.toLowerCase()))).map(k => o[k]) : [] }; } }
+      for (const t of pool(k) ?? []) { if ((RARE.test(t.id) && pool(k).length > 5 && stream(w.seed, t.id, 'voices-rare')() > 0.25) || (said.has(t.id) && !(again && older.has(t.id))) || (ages && s && !(fits(t, s) && suits(t.id, s, X, l)))) continue; if (t.parts[1] && (!l || l.held || (l.t.age <= 12 && !k.startsWith('kid') && !k.startsWith('childbread') && !k.startsWith('last')) || o.alone)) continue;
+        if (!named && !t.id.includes('{x}') && (!(o.own || o.loose) || /\{(he|him|his)\}|\b(he|she|him|her)\b/i.test(t.id))) continue; if (o.free && t.id.includes('{x}') && X && !T.known(w, X.id)) continue;
+        const f = fill(t, slots); if (!f || f.some(x => x.length > max || texts.has(x))) continue;
+        ok.push([(older.has(t.id) ? -5 : 0) + r() + ('+!~'.includes(t.sign || ' ') ? 0.2 : 0) + (like ? like(f[0]) : 0), t, f]); }
+      if (ok.length) { const [, t, f] = ok.sort((a, b) => b[0] - a[0])[0]; return { t, f, key: k }; } }
     return null;
   }
   const habitFor = (w, p) => p.id in habit ? habit[p.id] : habit[p.id] = habitOf(p, habit, stream(w.seed, p.id, 'voices-habit'));
-  // About every other time somebody says it their own way.
-  function own(w, key, p, l, text, r) {
-    const h = HABITS[habitFor(w, p)]; if (!h?.say || PLAIN.test(key) || /^"/.test(text)) return text; const m = manner[p.id] ??= { n: 1 }; if (++m.n < 3 || r() > 0.55) return text;
-    const x = h.say(text, l, p, l ? address(p, l) : null); if (!x || x.length > MAX || texts.has(x) || /^(\w+)\. \1\b/.test(x)) return text; m.n = 0; return x;
-  }
   const take = x => { said.add(x.t.id); older.delete(x.t.id); for (const f of x.f) texts.add(f); };
 
   function gather(w) { // new events and new knowledge become topics
@@ -83,9 +82,10 @@ export function makeVoices(w0, { used = [] } = {}) {
       const m = T.weigh(w, t); if (!m) return null; if (m.free && !T.known(w, t.s) ) return null; if (m.free && !t.idle && t.ev !== undefined && (told[t.ev]?.n ?? 0) >= 2) return null;
       let l = null, best = null; const kin = m.begins && t.x !== undefined; // a story had better begin in front of somebody who does not know everything
       for (const q of here[st.place]) { if (q === t.s || q === t.x || q === t.y || q === t.victim || q === t.v || left.has(q) || (stay[q].doing === 'held' && t.to !== q)) continue; const Q = P(w, q); if (typeof t.to !== 'number' && Q.t.age < 6) continue;
-        if (t.secret && Q.post === 'police' && t.to !== 'police' && t.to !== q && Q.household !== s.household) continue; if (!T.news(w, t, Q)) continue;
+        if (t.secret && Q.post === 'police' && t.to !== 'police' && t.to !== q && Q.household !== s.household) continue; if (!T.news(w, t, Q, m.first)) continue; if (m.free && !T.known(w, q)) continue;
         const v = typeof t.to === 'number' ? (t.to === q ? 1 : null) : (typeof t.to === 'function' ? t.to : EAR[t.to])(s, Q); if (v === null) continue; const z = v + (T.known(w, q) ? 0.6 : 0) + (kin && Q.household !== s.household ? 0.8 : 0) + r() * 0.5; if (best === null || z > best) { best = z; l = Q; } }
       if (!l) return null;
+      if (!m.free && !m.hid && !m.begins && t.w < 3 && !T.known(w, t.s) && !T.known(w, l.id)) return null; // two strangers do not carry a story
       const heard = t.x !== undefined && t.x !== null && !t.front && stay[t.x]?.place === st.place && alive(P(w, t.x)); if (heard) return null; // nobody is talked about while standing there
       const old = t.free && w.day - (last[t.keys[0]] ?? -9) < 5 ? 0.6 : 0, again = m.begins ? (opened[t.keys[0].split('.')[0]] ?? 0) * 0.7 : 0;
       return { t, s, l, st, m, score: t.w + m.plus - again - old + (m.free && T.known(w, t.s) ? 0.5 : 0) - (perDay[t.s]?.day === w.day ? 0.3 : 0) + r() * 0.6 };
@@ -94,14 +94,14 @@ export function makeVoices(w0, { used = [] } = {}) {
     // One at a time, because every line changes what may follow it.
     for (let turn = 0; turn < 40 && out.length < SPACE[part] * 2; turn++) {
       const said_ = new Set(out.map(x => x.first)).size; let a = null; if (said_ >= SPACE[part]) break;
-      for (const t of list) { if (no.has(t) || t.used) continue; const x = look(t); if (!x) continue; if (x.m.free && (free.n >= (t.idle ? 1 : 2) || out.some(y => y.free))) continue; if (said_ >= room && (x.m.free || t.w < 3)) continue; if ((spots[x.st.place] ?? 0) >= 3) continue; if (!a || x.score > a.score) a = x; }
+      for (const t of list) { if (no.has(t) || t.used) continue; const x = look(t); if (!x) continue; if (x.m.free && (free.n >= 1 || out.some(y => y.free))) continue; if (said_ >= room && (x.m.free || t.w < 3)) continue; if ((spots[x.st.place] ?? 0) >= 3) continue; if (!a || x.score > a.score) a = x; }
       if (!a) break; no.add(a.t);
-      const f = phrase(w, a.m.first ? [a.m.first, ...a.t.keys] : /^(misreading|understood)/.test(a.t.keys[0]) && !told.dial ? ['dial.first'] : a.t.keys, a.s, a.l, a.t, r); if (!f || (a.m.first && f.key !== a.m.first)) continue; take(f); a.t.used = true; for (const x of f.met) T.met.add(x).add(`${x}:${a.s.id}`);
+      const first = a.m.first ?? (/^(misreading|understood)/.test(a.t.keys[0]) && !told.dial ? ['dial.first'] : null), keys = a.t.keys.filter(k => a.st.place.startsWith('home') || !/^miss\.\w+\.home$/.test(k)).filter(k => a.st.doing === 'work' || !/^miss\.\w+\.work$/.test(k)), f = phrase(w, first ?? keys, a.s, a.l, first ? { ...a.t, first } : a.t, r); if (!f) continue; take(f); a.t.used = true;
       if (a.t.n !== undefined) for (const o of topics) if (o.ev === a.t.ev && o.keys[0] === a.t.keys[0] && o.s === a.t.s) o.used = true;
       if (a.m.begins) { const k = a.t.keys[0].split('.')[0]; opened[k] = (opened[k] ?? 0) + 1; } if (a.m.free) free.n++; T.hear(w, a.t, a.s, a.l, f.f.join(' '), a.m.who, f.key);
       const scene = w.today.scenes.find(x => x.part === part && x.place === a.st.place && (x.event !== null && x.event === a.t.ev)) ?? w.today.scenes.find(x => x.part === part && x.place === a.st.place && x.people?.includes(a.s.id) && x.people.includes(a.l.id));
-      const line = (sp, li, text, answers) => { const id = `${w.day}-${part}-${count++}`; if (!answers) text = own(w, f.key, sp, li, text, r); texts.add(text); out.push({ first: answers ?? id, free: a.m.free, key: a.t.keys[0], group: a.m.who !== undefined ? `who${a.m.who}` : a.t.ev ?? `${a.st.place}:${a.t.keys[0]}`, line: { id, day: w.day, part, speaker: sp.id, listener: li?.id ?? null, text, place: a.st.place, inside: !!PLACES[a.st.place]?.inside, scene: scene?.id ?? null, answers } });
-        why.set(id, { key: f.key, truth: answers ? null : a.t.truth, how: answers ? 'answer' : a.t.how, event: Number.isInteger(a.t.ev) ? a.t.ev : null, about: a.t.x ?? null, story: a.m.who ?? null, template: f.t.id }); return id; };
+      const line = (sp, li, text, answers) => { const id = `${w.day}-${part}-${count++}`; texts.add(text); out.push({ first: answers ?? id, free: a.m.free, key: a.t.keys[0], group: a.m.who !== undefined ? `who${a.m.who}` : a.t.ev ?? `${a.st.place}:${a.t.keys[0]}`, line: { id, day: w.day, part, speaker: sp.id, listener: li?.id ?? null, text, place: a.st.place, inside: !!PLACES[a.st.place]?.inside, scene: scene?.id ?? null, answers } });
+        why.set(id, { key: f.key, truth: answers ? null : a.t.truth, how: answers ? 'answer' : a.t.how, event: Number.isInteger(a.t.ev) ? a.t.ev : null, about: a.t.x ?? null, story: a.m.who ?? null, hidden: a.t.hid ?? null, template: f.t.id }); return id; };
       const [A, B] = f.t.sign === '<' ? [a.l, a.s] : [a.s, a.l], id = line(A, B, f.f[0], null); if (A !== a.s) why.get(id).how = 'sees'; if (f.f[1]) line(B, A, f.f[1], id);
       spots[a.st.place] = (spots[a.st.place] ?? 0) + 1; spoke[a.s.id] = `${w.day}${part}`; last[a.t.keys[0]] = w.day; rested[`${a.s.id}:${a.t.keys[0]}`] = w.day;
       perDay[a.s.id] = perDay[a.s.id]?.day === w.day ? { day: w.day, n: perDay[a.s.id].n + 1 } : { day: w.day, n: 1 };
@@ -174,6 +174,6 @@ export function makeVoices(w0, { used = [] } = {}) {
     return out;
   }
   // For tests and for whoever writes the lines. Nothing on screen may ask.
-  return { hear, report, letters, urgent, ending, used: () => [...said], cast: T.ids, stories: T.list, why: id => why.get(id) ?? null };
+  return { hear, report, letters, urgent, ending, used: () => [...said], cast: T.ids, hidden: T.hidden, stories: T.list, why: id => why.get(id) ?? null };
 }
 export { address };

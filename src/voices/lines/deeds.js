@@ -15,7 +15,9 @@ There's a hole in my pocket. Hold your hands under it.
 ~I'm not doing that again. / You said that last time.
 Is there blood on my sleeve? I caught it on the wire.
 Don't tell {kid}. {kid} tells people things.
-Flour gets everywhere. Brush me down.`,
+Flour gets everywhere. Brush me down.
+Take the sack down to the boiler. Burn it.
+Eat it all. I don't want crumbs in the morning.`,
   'theft.lie': `
 I was only looking for my gloves.
 I came back for my cap.
@@ -27,7 +29,9 @@ What sack?
 I've lost weight, if anything.
 You can turn my pockets out. Go on.
 It was like that when I locked up.
-Mice, I'd say.`,
+Mice, I'd say.
+I was nowhere near it. I was in the queue.
+That's peel in there. Go on, look. It's peel.`,
   'theft.missed': `
 Rats don't untie string.
 We're one short. Say nothing yet.
@@ -53,7 +57,10 @@ Have you noticed {x} doesn't queue any more?
 {x} went in with one bag and came out with two.
 There's a trail of flour and it stops at {x}'s.
 {x} shut the door very quickly just now.
-I counted {x}'s bags. I've nothing else to do.`,
+I counted {x}'s bags. I've nothing else to do.
+{x} eats at noon. Nobody eats at noon.
+{x}'s children have crumbs. I've seen the crumbs.
+I heard a sack go down on {x}'s floor.`,
   'theft.faced': `
 I saw you, {l}. / No, you didn't.
 How much did you take?
@@ -62,7 +69,18 @@ You've got flour on your sleeve, {l}.
 You want to do your coat up. It's showing.
 Was it for the children? / Whose children?
 I didn't see anything. That's what I'm telling you.
-Give me half and I was never here.`,
+Give me half and I was never here.
+What's in the bag, {l}? / Washing.
+You're not getting thinner, {l}. Everybody else is.
+I counted that shelf twice, {l}.
+Is that ours, {l}? Tell me it's ours.
+Put it back tonight and I never asked.
+Does it taste any different, {l}? When it's ours?
+Whose turn was it to go without, {l}? Not yours.
+Open your coat, {l}. / It's cold.
+How many, {l}? / Two.
+I'd have asked for half, {l}. You only had to say.
+There's a name for that, {l}. / There's a name for hungry.`,
   'theft.medicine.missed': `
 There were six of these.
 Which of us had the cabinet key?
@@ -93,7 +111,10 @@ We'll be glad of it when the snow comes.`,
 How many tins is that? / What tins?
 What are you doing under there? / Cleaning.
 Is that all for us? / Lower your voice.
-I moved your tins. / Where? Where did you put them?`,
+I moved your tins. / Where? Where did you put them?
+Why does the pillow rattle?
+There's mice. / There's bread. That's why there's mice.
+You've got food in there and you let me go to bed?`,
   'hoard.lie': `
 We've nothing put by. Go and look.
 That? It's ash. For the garden.
@@ -163,14 +184,19 @@ About that bread, {l}. / I know.
 I'm not asking. I'm only saying we're out.
 You said by now.
 I've brought you half. / It was two.
-Did you think I'd forget?`,
+Did you think I'd forget?
+You said till Friday. Which Friday?
+I don't like asking. / Then don't.
+You crossed the yard when you saw me. Over bread?`,
   pawn: `
 How much for {thing}?
 Do you want {thing}? I'm not using {it}.
 It's worth more than that. / Not this winter.
 Take {thing} before I change my mind.
 You'll look after {it}, won't you?
-Don't haggle, {l}. Just tell me what you've got.`,
+Don't haggle, {l}. Just tell me what you've got.
+How much for {thing}? / Half a loaf.
+Hold {it}. {thing}. Feel the weight.`,
   'pawn.home': `
 Where's {thing}? / I lent it to somebody.
 You sold it? / We ate it.`,
@@ -270,7 +296,9 @@ I'd change the subject when {x} comes in.
 {x} got a new blanket. Did you get a new blanket?
 It wasn't the office found out. It was {x}.
 {x} writes a lot, for someone with nobody to write to.
-Say something about the weather if {x} asks.`,
+Say something about the weather if {x} asks.
+Don't tell {x} anything you'd mind hearing read out.
+{x} goes up to the station with nothing and comes back fed.`,
   'informer.faced': `
 It was you, {l}. / What was?
 I know who told them.
@@ -296,9 +324,12 @@ We'll knock next time. Come on.
 Is this you? Is this your name?
 Don't make me do it in front of the children.
 You can finish that. We'll wait.
-{l}, isn't it? You know what this is.`,
+{l}, isn't it? You know what this is.
+Shoes. No, the ones with laces. Leave the laces.
+Say goodnight to them. It won't take long.
+You know me. I live downstairs. Come on.`,
   'arrest.taken': `
-Tell {x} I've gone.
+Tell {x} they came for me.
 What did I do? / Mind the step.
 There's soup on. Somebody turn it off.
 I'll be back tonight. Go in.
@@ -309,10 +340,14 @@ Can I get my glasses?
 !Say it louder. Say it so they can all hear.
 ~All right. All right. I'm coming.
 It's the other one you want. There's two of us called that.
-Let me put my teeth in.`,
+Let me put my teeth in.
+The soup wants stirring. Somebody stir it.
+Let me shut the window first.
+Is it far? / You know where it is.
+There's a letter on the shelf. Don't let them see it.`,
   'arrest.kin': `
 They've got {x}.
-Nobody will tell me where {x} is.
+Nobody will tell me where they've put {x}.
 Can I leave this for {x}? It's only socks.
 {x} went without {his} coat.
 It'll be a mistake. They'll see it's a mistake.
@@ -323,7 +358,10 @@ Who do I ask? Who do I actually ask?
 Did {x} say anything to you? Before?
 !I'm going down there. / Sit down.
 {He} was only going for water.
-They took the bread as well. Off the table.`,
+They took the bread as well. Off the table.
+I've got {x}'s gloves here. {He}'ll be cold.
+They said {x} would be an hour.
+Is that the queue for asking? I'm asking about {x}.`,
   'arrest.heard': `
 They took {x}. / What for?
 Did you hear the boots?
@@ -339,20 +377,16 @@ Not so loud. {x}'s lot are on the stairs.
 They came for {x}. I thought it was for us.
 Who'll do {x}'s shift?
 Good. I'm sorry, but good.
-What had {he} done? / Nobody's asked.`,
-  'held.kin': `
-{n} nights now.
-I went to ask about {x}. They gave me a form.
-I still lay {his} place.
-They sent {his} shirt back. It's been washed.
-Do they let them write? / Not that I've seen.
-Is {x} warm? Just tell me that. Is {he} warm?
-They said tomorrow. They said it yesterday.
-I walked past. There's no windows that side.
-Don't use that cup. That's {x}'s.
-*Can we go and shout through the wall?
-I took bread down. They said they'd give it {him}.
-Somebody's been telling people {x} deserved it.`,
+What had {he} done? / Nobody's asked.
+I moved my chair when they took {x}. I don't know why.
+{x} nodded to me on the way down. With a guard each side.
+It's {x} this time.
+You know who they had with them? {x}.
+Whose shoes are those on the stairs? / {x}'s. Leave them.
+I hear {x} went quietly. / Who told you that?
+They've sealed {x}'s door. With a bit of paper.
+That was {x}'s lamp that went out.
+Is it true about {x}? / Don't say it so loud.`,
   release: `
 You're thinner. / Is there anything to eat?
 Don't tell me. Eat.
@@ -361,7 +395,18 @@ Give me that shirt. I'm burning it.
 *You smell funny.
 Did they hurt you? / They were busy.
 You're back. / For now.
-Look who it is.`,
+Look who it is.
+You've got somebody else's coat on. / I know.
+Don't stand there. It's your door.
+Say something. / What day is it?
+Your hair's gone. / It'll grow.
+I've heated water. All of it's for you.
+Sit down before you fall down.
+Your bed's made. I did it this morning. I just did it.
+You've got thin. / I was thin before.
+Don't tell me now. Eat.
+Is that all of you? / I think so.
+I'd have come to meet you. They don't say when.`,
   released: `
 What day is it?
 Leave the light on, would you?
@@ -377,14 +422,35 @@ Can we not talk about it?
 Are my cards still good?
 I slept sitting up. You get used to it.
 Did you keep my place in the queue?
-They've still got my belt.`,
+They've still got my belt.
+Which peg was mine?
+It's loud out here.
+I'd got used to the soup. Isn't that something.
+Don't come up behind me. Just don't.
+You've moved the table.
+They gave me a paper that says I was never there.
+Is there any hot water?
+I slept standing up. You can, you know.
+I'll go in tomorrow. I'd rather go in.
+Leave the door open a bit. / It's freezing.`,
   'release.heard': `
 {x}'s out. / What did {he} tell them?
 Don't say much near {x} for a bit.
 Have you seen {x}? {He} walks like my father.
 They let {x} go. Just like that.
 {x} got bread at the gate. Did you ever get bread?
-Somebody should go and see {x}. / You go.`,
+Somebody should go and see {x}. / You go.
+{x}'s out. {He} went straight past me.
+Did you see {x} carrying {his} shoes? Coming home?
+{x}'s back in the queue. At the end of it.
+They've let {x} out. Somebody must have written.
+{x}'s home. Don't ask {him} anything.
+{x}'s lamp's on again. I saw it from the yard.
+They've sent {x} home. In somebody else's boots.
+{x}'s back at work. {He} keeps {his} cap on.
+I said hello to {x}. {He} looked behind {him}.
+{x} came up the stairs in the dark. {He} knew every one.
+{x}'s out. Ask {him} what it's like. No, don't.`,
   questioning: `
 Where were you last night? / Home.
 Sit. Not there.
@@ -392,7 +458,11 @@ We know already. Just say it.
 Take your time. I'm on till six.
 Is that your writing?
 Give me one name and I'll fetch you some water.
-You've told me that. Tell me something else.`,
+You've told me that. Tell me something else.
+Start again. From where you got up.
+Are you cold? You can stop being cold.
+Who else was on the stairs? / I had my eyes shut.
+We've got all night. I've got a flask.`,
   'questioning.after': `
 I'm not hungry. Give it to {kid}.
 I'd like a different shift, that's all.
@@ -409,11 +479,16 @@ All evening. We played cards.
 You've got the wrong {x}.
 I'd have heard the door go. I hear everything.
 That's mine. I put it there.
-{x} was in bed by eight. I looked in.`,
+{x} was in bed by eight. I looked in.
+{x}? {x} was with us all evening. Ask anybody.
+{x} can't have. {He}'s afraid of the dark.`,
   'shield.told': `
 I said you were with me. Remember that.
 We played cards. You lost.
-You owe me an evening, {l}.`,
+You owe me an evening, {l}.
+If they ask, you were with me till ten.
+I've said it now. So you say it too.
+I told them you were ill. So cough.`,
   blackmail: `
 I won't say anything. We're friends.
 Half. Every time.
@@ -424,11 +499,19 @@ Does {x} know? / Know what?
 It's not a lot to ask. Considering.`,
   'blackmail.after': `
 If {x} knocks, I'm out.
-I'll be short this week. Don't ask me why.`,
+I'll be short this week. Don't ask me why.
+{x} wants something for keeping quiet. Again.
+Don't open to {x}. Say I'm asleep.
+I gave {x} my sugar. {He} wants the bread as well.
+If {x} asks, I've got nothing left. It's nearly true.
+{x} smiled at me on the stairs. That's another loaf.
+I'll pay {x} on Friday. What else can I do?`,
   'blackmail.home': `
 What did {x} want? / To borrow a pan.
 You're giving {x} our bread? Why? / I owe {him}.
-You've gone white. / It's the stairs.`,
+You've gone white. / It's the stairs.
+Who's {x} to you? / Nobody.
+{x} knocked again. {He} said you'd know.`,
 
   // Asking the office
   petition: `
@@ -442,7 +525,9 @@ There's no box for what I want to say.
 I put "please" in twice.
 Do I sign it, or do you just know?
 Is there somebody I can talk to? / There's a slot.
-{n} of us on one card. I've written it all down.`,
+{n} of us on one card. I've written it all down.
+I've used the good paper.
+Is one page too much? They won't read two.`,
   'petition.free': `
 I've written to them about {x}.
 I've asked them to let {x} go.
@@ -471,7 +556,10 @@ I should have put it differently.
 Next time I'm not saying please.
 How long does it take to say no?
 Don't bother. I bothered.
-Three days for that? For nothing?`,
+Three days for that? For nothing?
+It's still in the box. I can see the corner of it.
+Nothing. Not even a no.
+I looked in the bin outside. Mine wasn't in it.`,
   granted: `
 They said yes. / To what?
 Look. It's stamped.
@@ -504,7 +592,10 @@ Let one of them come and stand in this.
 I've done the sums. It doesn't come out.
 If I'm wrong, tell me I'm wrong.
 Look at it. Hold it up. You can see through it.
-I worked eleven hours for this. This!`,
+I worked eleven hours for this. This!
+They can hear us. Good. I want them to.
+Who here has eaten today? Hands up. Go on.
+How is it five loaves went in and four came out?`,
   'speak.hush': `
 Sit down, {l}.
 Not here. Not with him standing there.
@@ -520,7 +611,9 @@ Did you see who was writing?
 Were you there when {x} started?
 I looked at my feet the whole time.
 Somebody ought to tell {x} to be careful.
-I wish I'd said it. No, I don't.`,
+I wish I'd said it. No, I don't.
+{x} said it out loud. In the queue. We looked at our feet.
+Did you hear {x}? I'd forgotten you could shout.`,
   strike: `
 Put it down. We're stopping.
 {n} of us. Count.
@@ -542,11 +635,17 @@ I said I'm fine.
 Don't touch me.
 !I've been up since four. Four!
 !One more word, {l}.
-Everybody stop talking. Please.`,
+Everybody stop talking. Please.
+Shut that door! No. Leave it. Leave it!
+Whose is this? Whose is all this?
+!One quiet hour. That's all I want!
+!I can hear you chewing!`,
   'outburst.after': `
 I shouldn't have shouted. / It was only a cup.
 Did they write it down?
-Was I very loud? / They heard you in Block {b}.`,
+Was I very loud? / They heard you in Block {b}.
+I'll mend it. Give me the pieces.
+Did the children hear? / Everybody heard.`,
   'outburst.heard': `
 Is {x} all right? You could hear {him} from the yard.
 Give {x} some room today.
@@ -558,7 +657,9 @@ Is that all you got?
 You could have gone yourself.
 I'm tired of carrying you.
 If it was just me I'd manage.
-Your mother said you'd be like this.`,
+Your mother said you'd be like this.
+You eat like there's more of it.
+I carried you up those stairs. Every day.`,
   'said.after': `
 I didn't mean it, what I said. / Which thing?
 You're quiet. / Am I?
@@ -570,11 +671,18 @@ I said a thing to {x}. I can't get it back.`,
 !That's for {y}.
 !You know what it's for.
 !Get up. Get up so I can do it again.
-Stay down. Just stay down.`,
+Stay down. Just stay down.
+Now you can write that down as well.
+Look at me when I do this.
+!You thought I didn't know.`,
   'attack.victim': `
 Get off me!
 Not my hands. Please. I need my hands.
-All right. All right! Enough.`,
+All right. All right! Enough.
+Take the bread. Take it!
+I know who you are.
+Not in front of them.
+You've made your point. / I haven't.`,
   'attack.after': `
 Who did that to your face? / The stairs.
 Let me see. Hold still.
@@ -583,7 +691,10 @@ You've lost a tooth. / I've got others.`,
   'attack.victim.after': `
 I walked into a door. / Which door?
 It looks worse than it is.
-I didn't see who. It was dark.`,
+I didn't see who. It was dark.
+I slipped. It's ice out there.
+Is it as bad as it feels? / Don't look.
+Don't make me laugh. It splits.`,
   'attack.heard': `
 {x} got a beating. Behind the bins.
 Did nobody hear it? / Everybody heard it.
@@ -594,7 +705,9 @@ I was wrong about it, {l}.
 I brought your pan back.
 I left some bread on your step. Did you get it?
 You don't have to say anything. I'll just leave it.
-Can I come in? / Wipe your feet.`,
+Can I come in? / Wipe your feet.
+I've mended your chair. It's outside the door.
+I can't give it back. I can carry your water.`,
   'amends.found': `
 Somebody's left bread on the step.
 Did you put this here? / No.
@@ -609,13 +722,19 @@ It's the farm. It gets in your chest.
 I swallowed wrong.
 Don't write it down. I can work.
 I'm not hot, I've been by the stove.
-It sounds worse than it is.`,
+It sounds worse than it is.
+It's the cold air. It'll go when I'm in.
+Somebody's burning something. Can't you smell it?`,
   'cough.heard': `
 You were coughing all night. / That was next door.
 That's not dust, {l}.
 Sit over there. No, further over.
 You're sweating. / It's the soup.
-How long have you had that?`,
+How long have you had that?
+I could hear you from the yard.
+Show me the handkerchief. / It's in the wash.
+You held your breath just now. I saw.
+How many nights is that now? / I don't count.`,
   caught: `
 I've got it now as well. Thank you very much.
 Now {kid}'s hot.
@@ -631,20 +750,39 @@ Water. Not that one. The cold one.
 Who's doing my shift?
 Stay till I'm asleep.
 Put the bucket nearer.
-I keep hearing somebody sweeping.`,
+I keep hearing somebody sweeping.
+Is it my turn to cook?
+There's a draught. No. Now it's hot.
+Take the blanket yourself. You're cold.
+Tell them it's a cold.`,
   nurse: `
 Drink. Small sips.
 Don't talk. Just breathe.
 Is that better or worse? / The same.
 Here. Hold my hand if you're going to shout.
-I'll be back at noon. Don't get up.`,
+I'll be back at noon. Don't get up.
+I've brought you snow. Hold it on your head.
+You've kicked it all off again.
+Sit up. I've got you.
+One spoon. Then I'll leave you alone.`,
   'nurse.about': `
 Your turn to sit with {x}.
 {x} kept some soup down.
 {x} won't eat. You try.
 {He} asked what day it was. Twice.
 Is {x} asleep? / I think so.
-I don't like the colour of {x}.`,
+I don't like the colour of {x}.
+{x} let me hold the spoon today. {He} never does.
+Don't let {x} talk you into opening the window.
+I turned {x} over at four. You do it at eight.
+{x}'s hot. Put your hand there. No, there.
+{x} asked for water and then forgot to drink it.
+{x} asked who I was. Then {he} laughed. I think {he} laughed.
+Have we got any more of that tea? {x} kept it down.
+I've put {x} by the wall. It's the warm wall.
+{x}'s been talking to somebody all night. It wasn't me.
+Get the other blanket. {x}'s shivering through this one.
+I'll sit up with {x}. You sat up yesterday.`,
   triage: `
 There's one left and two of you.
 Come back tomorrow. / And tonight?
@@ -657,7 +795,9 @@ I've written you down for the next one.`,
 Who got it? / I can't say.
 {y} walked out with it. I was next.
 They said come back tomorrow. I came back.
-I'm not blaming {y}. I'm not.`,
+I'm not blaming {y}. I'm not.
+They looked at my tongue and gave it to {y}.
+I counted. There were two. {y} got one of them.`,
   nodose: `
 They hadn't got any. / They had some yesterday.
 I stood two hours for an empty cupboard.
@@ -680,13 +820,16 @@ They've hosed it down. It's running again.
 {x} won't be back this week. If {he}'s back.
 Who's got {x}'s shift? / You have.
 Is it true about {x}'s hand?
-There used to be a rail there.`,
+There used to be a rail there.
+They've got a boy on {x}'s machine now.`,
   'accident.hurt': `
 I only looked away for a second.
 It's not so bad. I've got another one.
 Did they say who's paying me?
 Don't cut the sleeve. It's my only one.
-I can do light work. Tell them light work.`,
+I can do light work. Tell them light work.
+It itches. The part that isn't there.
+Do up my button. I can't yet.`,
   'death.here': `
 {x}? {x}. Come on.
 Help me with {his} feet.
@@ -708,7 +851,11 @@ I don't know what I came down for.
 We were in the middle of an argument.
 Can you take {kid} for an hour?
 I haven't told the queue. Don't tell the queue.
-{x} never liked that blanket.`,
+{x} never liked that blanket.
+They asked me how to spell {x}. I couldn't do it.
+There's half a cup of tea there. It's {x}'s. Leave it.
+{x} had a hole in {his} sock. They all saw it.
+Do I wind {his} watch, or let it stop?`,
   'death.heard': `
 {x} has gone. In the night.
 How old was {x}? / {n}.
@@ -723,7 +870,16 @@ What was it? / They wrote "heart".
 Sit with {y} a bit. You're good at that.
 I never paid {x} back.
 Take your hat off. It's {x}.
-{x} used to stand just there.`,
+{x} used to stand just there.
+{x} still had my ladder.
+Did you put something in the hat for {x}?
+I'd seen {x} on Monday. We talked about potatoes.
+Who's going to tell {x}'s lot? / They know.
+That's {x}'s name on the board. They've spelled it wrong.
+{x} lent me a spoon once and never asked for it.
+Did {x} have it bad, at the end? / I wasn't told.
+There's a coat going. It was {x}'s.
+We were six at that table. {x} sat there.`,
   burial: `
 Mind the edge. It's frozen.
 Say something, {l}. / You say something.
@@ -732,18 +888,6 @@ That's my scarf {he}'s got on. Leave it.
 Is it deep enough? / It's deep enough.
 Which way round? / I don't think it matters.
 We've got twenty minutes. Then it's work.`,
-  mourn: `
-I keep cutting bread for {n}.
-Somebody whistled and I turned round.
-Have you moved {his} boots? / I can't.
-{x} would have known how to fix that.
-{x} used to do the stairs.
-I found {his} pencil. It's been chewed.
-What did {x} sound like? I had it this morning.
-I'm wearing {his} jumper. Do you mind?
-{x} hated snow.
-You laugh like {x}. Do it again.
-I dreamt {he} was in the queue.`,
 
   // Leaving
   'pact.out': `
@@ -751,7 +895,6 @@ Bring nothing heavy.
 Can you walk all night?
 If I stop, keep going.
 Not here. By the bins.
-Don't say goodbye to anyone.
 Which shoes? / The ones you'd run in.
 How do we know when? / I'll cough twice.
 Say it back to me. / Drain, left, left, straight on.`,
@@ -762,7 +905,9 @@ Did {x} say anything to you? / No.
 They'll be up here asking. What do we say?
 There's a note. / Burn it.
 {x} folded the blanket. {He} never folds it.
-*Did {x} forget us?`,
+*Did {x} forget us?
+{x} left the good knife out. On purpose, I think.
+They asked when I last saw {x}. I said, always.`,
   'escape.heard': `
 {x} has gone over.
 Through the gate? / Under it.
@@ -771,7 +916,9 @@ You think {x} made it? / I think it's cold.
 One less in the queue, then.
 Good for {x}. I didn't say that.
 They're counting us twice tonight. Because of {x}.
-{x} owed me a shovel.`,
+{x} owed me a shovel.
+Snow's filled in the tracks. {x} was lucky.
+I'd have lent {x} my boots.`,
   'escape.failed': `
 They got {x} at the fence.
 {x} nearly did it. / Nearly.
@@ -899,7 +1046,9 @@ Put in a word for us, {l}.`,
 They've given it to {x}.
 {x}? {x} can't count.
 So it's {x} we ask now.
-{x} has got a new voice already.`,
+{x} has got a new voice already.
+{x}'s got the whistle now. God help us.
+{x} said "good morning" from the other side of the desk.`,
   sicknote: `
 Two days. That's all I can write.
 Cough for me. / That's real.
@@ -939,7 +1088,10 @@ Stay a bit. / I've stayed a bit.`,
 You're late again. / It's the pump again.
 Whose scarf is this? / I found it.
 You smell of soap. / I washed.
-I heated your soup twice.`,
+I heated your soup twice.
+Your hair's wet. / It's snowing.
+Who taught you that song?
+You've eaten. / A bit. At work.`,
   'affair.lie': `
 We had to finish a shift. I said.
 Go to bed, you needn't wait up.
@@ -952,72 +1104,6 @@ Take the hat off if you're coming in, {l}.`,
 It's my job, {l}. Don't make it hard.
 I didn't pick the list, {l}.
 I asked them to send somebody else.`,
-  'secret.unread': `
-Read me that, would you? My glasses are at work.
-What's it say? The light's bad.
-You do the writing. My hand's cramped.
-I know what it says. I want to hear you say it.
-Just tell me where to sign.
-{l}, is this the right form? / It's upside down.`,
-  'secret.radio': `
-That's not music. It's the pipes.
-I don't hear anything. Do you?
-What was that? / What was what?
-I hum. I've always hummed.`,
-  'secret.steps': `
-Step four. Then five. Don't ask me.
-It's nine steps. That's all you need.
-You never skip one. / Why not?
-Just do it in order and it works.`,
-  'secret.margin': `
-That table? I've always used that table.
-Leave the table alone. It's been checked.
-Round it up a bit. / Why?`,
-  'secret.letters.gets': `
-Letter from my {word}. I read it twice.
-My {word} says it's a good harvest there.
-He asks after the dog. We buried that dog together.
-His writing's got better.
-He never used to say "warmly".
-Post this for me? It's to my {word}.`,
-  'secret.letters.writes': `
-There's post for you, {l}. I was passing.
-What does he say? / He says he's well.
-Good news, is it?
-What did you call that dog of yours?
-You should write back. He'd like that.`,
-  'secret.credit': `
-The pump house? It was a long time ago.
-Don't thank me. Really. Don't.
-Anybody would have gone in. / You did, though.
-I don't like water, as it happens.`,
-  'secret.cuckoo': `
-{kid}'s got your chin. / Everybody says that.
-{kid} looks like my side.
-What are you staring at {kid} for?`,
-  'secret.reporter': `
-What do people say about it, {l}? Just between us.
-How do you spell your surname again?
-Go on. I'm only curious.
-Me? I write to an aunt.
-Who else was there? At the meeting?`,
-  'secret.buried': `
-Don't dig there. It's all pipes.
-Halvard? He went over. Everyone knows that.
-Keep the children off that floor.
-I'll sweep in there. I don't mind.`,
-  'secret.cells': `
-There was nothing else. Just the coat.
-Did he give you anything for me? / No.
-He didn't say much. In there.`,
-  'secret.blamed': `
-They said it was {x}, didn't they? Well then.
-I felt bad for {x}. Everybody did.
-Why bring that up? It's settled.`,
-  'secret.words': `
-{He} asked for you, at the end.
-It was peaceful. I've told you. It was peaceful.
-What did {he} say? / {He} said your name.`,
 
   // The four
   'fac.meeting': `
@@ -1230,7 +1316,18 @@ It's nothing. Put the light out.
 Don't fetch anybody. I'll be up on Monday.
 I've had worse. I think.
 Is it still snowing? / It isn't snowing.
-Don't sit there. You've got a shift.`,
+Don't sit there. You've got a shift.
+I'm only sitting down for a minute.
+Who put more stairs in?
+You carry it. My arm's gone to sleep.
+I'm fine. Don't look at me like that.
+Leave me here. I'll come up in a bit.
+Is it me, or is the floor going?
+I'll have the next one. You go ahead.
+My hands are asleep. The rest of me isn't.
+It's only when I get up. So I won't get up.
+Don't count me for the early shift.
+I put it down somewhere. My cup. It's in my hand.`,
   'failing.hunger': `
 I can count {x}'s ribs through the shirt.
 {x} gave me {his} bread again. {He} can't do that.
@@ -1252,7 +1349,18 @@ That cough of {x}'s goes right through the wall.
 {x} fell asleep with the spoon in {his} hand.
 I carry the water now. {x} can't any more.
 {x} says it's the stairs that have got steeper.
-{x} sleeps sitting up. It's easier, {he} says.`,
+{x} sleeps sitting up. It's easier, {he} says.
+{x} sat down on the third step and stayed there.
+{x} put {his} boots on the wrong feet. {He} didn't notice.
+{x} dropped the bucket. {He} just looked at it.
+{x} goes up on hands and knees when nobody's there.
+I heard {x} stop outside the door to get {his} breath.
+{x} fell asleep on {his} feet. In the queue. We held {him}.
+{x} can't do up {his} own collar.
+I took {x}'s arm. There's nothing in that sleeve.
+{x} asked me twice what day it was.
+{x} was leaning on the shovel. I mean leaning.
+{x} let me carry the bag. {He} never lets me.`,
   'armband': `
 They've taken the armband. I'm in the fields now.
 I start in the fields tomorrow. Where are my boots?

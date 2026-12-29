@@ -110,8 +110,10 @@ const HANDLE = {
     const of = { hunger: 'hunger', fever: 'the fever', illness: 'the fever', cold: 'the cold', accident: 'the machine', attack: 'the beating', beating: 'the beating', cells: 'the cells', exhaustion: 'the double shifts' }[e.how]; if (of) for (const i of [...fam, ...near(t, r, 2)]) add('death.why', i, 'any', { from: 0, days: 5, w: 3, x: t, how: 'public', slots: { why: of } });
     for (const i of near(t, r, 4)) add('death.heard', i, 'any', { ...PUBLIC, w: 2.7, x: t, y: fam.find(j => P(j).t.age > 12), slots: { n: String(T.t.age), b: T.block } }); },
   burial: (c, r) => { for (const i of c.family(c.x)) c.add('burial', i, 'any', { w: 3, x: c.x, how: 'kin', place: c.e.place }); },
-  escape: (c, r) => { const x = c.x ?? c.a, { add, family, near, P, e } = c, ok = e.target !== undefined && P(x).gone; if (ok) for (const i of family(x)) add('escape.kin', i, 'home', { from: 1, days: 2, w: 3.1, x, how: 'kin' });
-    for (const i of near(x, r)) add(ok ? 'escape.heard' : 'escape.failed', i, 'any', { ...PUBLIC, w: 2.5, x }); },
+  escape: (c, r) => { const x = c.x ?? c.a, { add, family, near, P, e } = c, ok = e.target !== undefined && P(x).gone, w = c.w, knew = i => w.ev.some(q => q.type === 'pact' && q.offence > 0 && [q.actor, q.target].includes(x) && [q.actor, q.target].includes(i));
+    if (ok) for (const q of w.people) if (alive(q) && !q.held && q.id !== x && knew(q.id)) add('escape.knew', q.id, 'any', { from: 1, days: 3, w: 3.5, x, how: 'did', secret: true });
+    if (ok) for (const i of family(x)) if (!knew(i)) add('escape.kin', i, 'home', { from: 1, days: 2, w: 3.1, x, how: 'kin' });
+    for (const i of near(x, r)) if (!knew(i)) add(ok ? 'escape.heard' : 'escape.failed', i, 'any', { ...PUBLIC, w: 2.5, x }); },
   misreading: c => { const slots = { dial: DIALS[c.e.dial] }; c.add(['misreading.' + c.e.dial], c.t, 'any', { days: 1, w: 2.4, truth: 'true', slots }); c.add('misreading', c.a, 'any', { slots, days: 1, w: 2, truth: 'mistaken' }); },
   understood: c => c.add('understood', c.a, 'post', { slots: { dial: DIALS[c.e.dial] }, days: 2, w: 2.2 }),
   silence: c => c.w.people.filter(q => alive(q) && q.id !== c.a && q.post === c.P(c.a).post).slice(0, 3).forEach(q => c.add('silence', c.a, q.id, { days: 2, w: 2.2, truth: 'lie' })),
@@ -174,23 +176,13 @@ export function fromDiary(w, p, d) {
   return { step: e?.type === 'small' ? step > 1 : false, only: e?.type !== 'small', who: e?.type === 'small' ? e.actor : p.id, keys: [row.key], s, to: both ? x : row.to, x: both ? undefined : x, ev: e?.id, w: e?.type === 'small' ? 2.6 : 1.9, how: 'did', truth: row.truth, from: 0, days: both ? 2 : 1, own: true, in: row.to === 'home' ? /^home/ : undefined };
 }
 
-// Things that go on for days: somebody in the cells, somebody dead, somebody ill, something kept quiet.
-const SEC = { letters: 1.9, credit: 1.4, radio: 1.7, cuckoo: 1.8, reporter: 1.9, buried: 1.8, unread: 2.3, steps: 1.6, margin: 1.5, cells: 1.6, blamed: 1.6, words: 1.8 };
+// Somebody ill at home. Who is missed is in absence.js, what is kept quiet in hidden.js.
 export function lasting(w, r) {
   const out = [], free = w.people.filter(q => alive(q) && !q.held), add = (keys, s, to, o) => out.push({ keys: [].concat(keys), s, to, w: 1.8, how: 'kin', truth: 'true', from: 0, days: 0, ...o });
   for (const x of w.people) {
     if (x.gone) continue;
-    if (x.held && !x.dead && w.day - x.held.since >= 2) for (const q of free) if (isKin(q, x.id)) add('held.kin', q.id, q.post === 'police' ? 'close' : 'any', { x: x.id, w: 2.3, ev: x.held.ev, rest: 4, slots: { n: String(w.day - x.held.since) } });
-    if (x.dead && w.day - x.dead >= 4 && w.day - x.dead <= 18) for (const q of free) if (isKin(q, x.id) && warm(q, x.id) > 0.1) add('mourn', q.id, 'close', { x: x.id, w: 2.2, rest: 5, slots: { n: String(free.filter(z => z.household === q.household).length + 1) } });
     if (!x.dead && !x.held && (x.s.illness > 0.35 || x.s.health < 0.25)) { add('sick', x.id, 'home', { w: 2.1, in: /^home/, rest: 5, bed: true }); for (const q of free) if (q !== x && q.household === x.household && q.t.age > 12) { add('nurse', q.id, x.id, { in: /^home/, cd: 2, w: 1.9, rest: 5 }); add('nurse.about', q.id, 'home', { w: 1.9, cd: 2, rest: 5, x: x.id, front: true }); } }
   }
-  for (const t of w.sec ?? []) { if (t.done || !SEC[t.kind]) continue; const s = at(w, t.who); if (!alive(s) || s.held) continue; const o = { ev: t.ev, w: SEC[t.kind], rest: 5, how: 'did', truth: 'lie' }, other = t.other !== null ? at(w, t.other) : null;
-    if (t.kind === 'letters') { if (other && alive(other) && !other.held) { add('secret.letters.gets', other.id, 'close', { ...o, truth: 'mistaken', slots: { word: t.word } }); add('secret.letters.writes', s.id, other.id, o); } }
-    else if (t.kind === 'cuckoo') { const kid = at(w, t.child), h = at(w, t.husband); if (alive(kid) && alive(h)) add('secret.cuckoo', s.id, h.id, { ...o, slots: { kid: kid.name } }); }
-    else if (t.kind === 'cells') { if (other) add('secret.cells', s.id, other.id, o); }
-    else if (t.kind === 'blamed') add('secret.blamed', s.id, 'any', { ...o, x: t.other });
-    else if (t.kind === 'words') { if (other) add('secret.words', s.id, other.id, { ...o, x: t.dead }); }
-    else add('secret.' + t.kind, s.id, t.kind === 'unread' ? 'any' : 'stranger', t.kind === 'radio' ? { ...o, in: /^(home|stairs|yard)/ } : o); }
   return out;
 }
 
