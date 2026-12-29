@@ -17,6 +17,6 @@ So: the font (VT323, files and licence in `art/fonts/`) and the colours stay. Si
 
 ## Time and saving
 - There is no pause key and no speed key, and no shortcut for them. The day runs at one speed.
-- Reading still stops the clock (a card, the orders, a building), except during an urgent choice. The clock also stops while the page is hidden or the window is not in front, urgent choices included, since nobody can answer then.
+- Reading stops the clock (a card, the orders, the morning slip), except during an urgent choice. An open building does not: it is opened to watch the people in it. The clock also stops while the page is hidden or the window is not in front, urgent choices included, since nobody can answer then.
 - Between days the game stops at a plate with two keys: SAVE AND EXIT, KEEP PLAYING. The next day starts only on the second.
 - One run, one save, always overwritten. Every order, withdrawal and answer is saved at once, with the time of day and the time left on an urgent choice. Closing or reloading the page returns to the same moment and undoes nothing. There is no load, no copy and no restart of a day. A finished run cannot be reopened.
