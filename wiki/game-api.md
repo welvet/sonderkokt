@@ -59,7 +59,9 @@ The day has five parts: `morning, work, evening, night, sleep`. `play()` calcula
 
 Questioning, arresting and searching each take a guard for that part of the day. The cells hold 12.
 
-Without any order or answer for four full days people notice: they do less, take more, and nobody checks the scales. The office is told once.
+**If the player decides nothing**, somebody else does. On the fourth morning without an order or answer a guard says so. From then on, every day or two: the captain arrests somebody from his own list, a foreman orders sixteen-hour shifts, the clerk cuts the bread (which changes `rules.ration`), and the loudest faction makes a rule of its own. Each signs a report. The first order after that ends it, and whoever had got used to deciding remembers.
+
+**If the levy stays out** for four days, two people are taken instead, out of the cells if there are any. This happens three times. After that, eight empty days end the run.
 
 ## Urgent choices
 `{ id, kind, day, part, until, place, people, line: { who, text }, options: [{ id, text }], silent }`
@@ -73,7 +75,7 @@ Without any order or answer for four full days people notice: they do less, take
 Kinds: `thief` (a guard about somebody he caught, perhaps the wrong one), `strike`, `dose` (one dose, two ill), `crowd` (too little bread), `boiler`, `bag` (a guard thinks somebody is leaving), `list` (the Capital wants one of two; `line.who` is null). The question has to name whoever the options name.
 
 ## The end
-`over`: `{ kind, day }`. Kinds: `done` (30 days), `empty` (fewer than 35 of 50 left), `stopped` (more than half the posts empty for three days), `replaced` (about eight days with less than a third of the levy). `warnings` says so days before.
+`over`: `{ kind, day }`. Kinds: `done` (30 days), `empty` (fewer than 35 of 50 left), `stopped` (more than half the posts empty for three days), `stormed` (four evenings with 13 or more people in the square, and more than six of them for each guard), `replaced` (the levy fails, and nobody is left to take instead). `warnings` says so days before.
 `g.end()` gives facts for a closing, at any time: `{ over, days, counts: { living, held, dead, missing, levySent, levyDue, arrests }, lines, people: [{ id, name, status, day, last }] }`. It does not judge.
 
 ## Saving

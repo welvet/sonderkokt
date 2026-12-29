@@ -201,6 +201,20 @@ It'll go through the block. Do I shut the door on them?
 {x}'s up on a crate. They're listening. What do I do?
 Say the word and I'll have {x} down from there.
 It's only talk. So far. Your decision.`,
+  'urgent.thief': `
+I've got {x} here. Bread under the coat.
+{x}. Somebody saw the bread. What do I do with {him}?
+{x} says it's {his} own bread. They all say that.
+It's {x}. Only half a loaf. But they're all looking.
+I think it was {x}. I'm fairly sure. Do I lock up?`,
+  'urgent.boiler': `
+The boiler's knocking. {x} can hold it. Or I shut it.
+Hear that? {x} stays with it, or it's off tonight.
+I can put {x} on the valve. Or we all freeze till noon.`,
+  'urgent.bag': `
+{x} has packed a bag. Do I wait at the grate?
+{x}'s neighbour says there's a bag by {his} door.
+I think {x} is leaving. Tonight. Do I go up there?`,
   'urgent.fence': `
 We've got {x} at the fence. Nobody's seen us yet.
 {x}'s half through. Do I shout or don't I?`,

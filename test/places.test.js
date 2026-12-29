@@ -1,7 +1,7 @@
 // Where everybody is, and the one-way rule: nothing that happens to the output may change a run.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { load } from '../src/load.js'; import { ADMINS } from '../src/admins.js'; import { PLACES, PARTS, route, placesOf } from '../src/map.js';
-import { makeWorld, step, stepPart, nextPart } from '../src/kernel/sim.js';
+import { makeWorld, step, stepPart, nextPart, run } from '../src/kernel/sim.js';
 const R = await load(), living = w => w.people.filter(p => !p.dead && !p.gone);
 // Everything the simulation knows, without what it wrote for the screen.
 const state = w => JSON.stringify([w.day, w.food, w.goods, w.condition, w.grip, w.petitions, w.people.map(p => [p.id, p.s, p.t, p.dead, p.gone, p.held, p.stash, p.ties, p.knows, p.diary]), w.ev.map(e => [e.id, e.day, e.part, e.place, e.type, e.actor, e.target])]);
@@ -45,4 +45,9 @@ test('people learn what they saw from having been there, or from living or worki
     for (const e of w.ev.filter(e => e.type === 'theft' && e.by === 'core/steal')) for (const q of w.people) for (const k of q.knows) if (k.ev === e.id && k.from === null && k.actor === e.actor) { n++;
       const near = Object.keys(at).filter(t => { const day = +t.split('-')[0]; return day >= e.day && day <= e.day + 1 && at[t][q.id] !== undefined && at[t][q.id] === at[t][e.actor]; }); assert.ok(near.length, `${s}: person ${q.id} saw event ${e.id} without having been near`); } }
   assert.ok(n > 10, `only ${n} saw anything`);
+});
+
+test('whoever works out who did it says what they had to go on, and so does whoever tells', () => {
+  let bare = 0, clue = 0; for (let i = 0; i < 6; i++) for (const p of run('clue' + i, 30, ADMINS.squeeze, R).people) for (const d of p.diary) { if (d.by !== 'kernel' || !/worked out that it was/.test(d.text)) continue; if (/ had .*, and worked out/.test(d.text)) clue++; else bare++; assert.ok(!/undefined|home:|yard:/.test(d.text), d.text); }
+  assert.ok(clue > 0); assert.equal(bare, 0);
 });

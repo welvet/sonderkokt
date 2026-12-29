@@ -5,7 +5,8 @@ import { runHooks, runEvents, flush, applyMods, modsOn, factor, count, within, r
 import { PARTS } from '../map.js';
 import { cycle, record, canBe, bring, resolve, whereIs, homeOf, mark } from './places.js';
 import { witnesses, settle, P, event, say, loss, die, turn, learn, phrase, causeIds, call, he, his, him, Cap } from './events.js';
-import { carryOut, lost, tell } from './orders.js';
+import { carryOut, lost } from './orders.js';
+import { unled, debt, crowd } from './unled.js';
 import { raiseUrgent, settleUrgent } from './urgent.js';
 
 export { makeWorld };
@@ -81,7 +82,7 @@ export function release(w, p, cause) {
   if (w.at?.[p.id]?.doing === 'held') w.at[p.id].doing = 'release';
   say(w, p, `Came home after ${n <= 1 ? 'a night' : n + ' nights'} in the cells.`, e.id, 5); if (n >= 3) turn(w, p, a, 'cell');
   const m = p.mem.find(m => m.ev === a); if (m?.blamed === 'unknown' && (p.t.bold > 0.35 || p.t.volatile > 0.7)) { p.goal = { kind: 'truth', ev: a, for: p.id }; say(w, p, `Wanted to know who had given the police ${his(p)} name.`, a, 3); }
-  for (const q of alive(w)) { const t = q.ties[p.id]; if (t?.warmth > 0.25) { push(q, 'grief', -0.7 * t.warmth, e.id); push(q, 'hope', 0.4 * t.warmth, e.id); if (kin(t)) say(w, q, `${Cap(call(w, q, p.id))} came home.`, e.id, 4); if (q.goal?.kind === 'free' && q.goal.who === p.id) q.goal = { kind: 'quiet' }; } }
+  for (const q of alive(w)) { const t = q.ties[p.id]; if (t?.warmth > 0.25) { push(q, 'grief', -0.7 * t.warmth, e.id); push(q, 'hope', 0.4 * t.warmth, e.id); if (kin(t)) say(w, q, `${Cap(call(w, q, p.id))} came home.`, e.id, 4); else if (q.diary.some(d => d.ev === a && d.weight >= 2)) say(w, q, `${p.name} came home from the cells.`, e.id, 2.5); if (q.goal?.kind === 'free' && q.goal.who === p.id) q.goal = { kind: 'quiet' }; } }
 }
 
 // A day has five parts. stepPart runs the next one and takes orders at its start; step runs whatever is left of the day in one go.
@@ -89,20 +90,12 @@ export function release(w, p, cause) {
 export const nextPart = w => PARTS[w.next ?? 0];
 export function stepPart(w, orders) {
   const part = nextPart(w); if (part === 'morning') { w.day++; w.small = 0; } w.partFrom = w.ev.length;
-  cycle(w, part); const o = typeof orders === 'function' ? orders(w) : orders; settleUrgent(w, o?.answers); if (w.opts.urgent) unheard(w, o);
+  cycle(w, part); const o = typeof orders === 'function' ? orders(w) : orders; settleUrgent(w, o?.answers); if (w.opts.urgent) { unled(w, o); debt(w); }
   if (part === 'morning') morning(w, o); else { if (o) applyOrders(w, o, false); ({ work, evening, night, sleep })[part](w); }
-  record(w); if (w.opts.urgent) raiseUrgent(w); w.next = (PARTS.indexOf(part) + 1) % PARTS.length; return w;
+  record(w); if (w.opts.urgent) { crowd(w); raiseUrgent(w); } w.next = (PARTS.indexOf(part) + 1) % PARTS.length; return w;
 }
 export function step(w, orders) { stepPart(w, orders); while (w.next) stepPart(w); return w; }
 const finish = w => { settle(w); flush(w); };
-
-// Days without a single order or answer. After four, people notice: they do less, take more, and nobody checks the scales.
-function unheard(w, o) {
-  if (o?.arrest?.length || o?.release?.length || o?.actions?.length || o?.ration !== undefined || o?.searches !== undefined || o?.claim || Object.keys(o?.answers ?? {}).length || o?.replied) w.silent = 0;
-  if (w.part !== 'morning') return; w.silent = (w.silent ?? 0) + 1; if (w.silent < 5) return;
-  if (w.silent === 5) { w.silentEv = event(w, 'nobody-there', { pub: true, label: 'the office where nobody answers' }).id; const by = free(w).find(p => p.post === 'police' && p.rank); tell(w, 'Nobody has heard from you. People ask if you are still there.', { by: by?.id ?? null }); }
-  w.grip *= 0.8; w.food = Math.max(0, w.food - 5); for (const p of free(w)) { push(p, 'trust', -0.05, w.silentEv); push(p, 'grievance', 0.035 * (0.3 + 0.7 * p.s.blame), w.silentEv); push(p, 'hope', -0.03, w.silentEv); }
-}
 
 function morning(w, orders) {
   const D = w.day, wr = stream(w.seed, D, 'world');
@@ -218,21 +211,22 @@ function beats(w, p) {
   if (p.s.grief > 0.5) p.once.grieved = 1; else if (p.once.grieved === 1 && p.s.grief < 0.12) { p.once.grieved = 2; say(w, p, `Laughed at something, and then remembered.`, null, 3); }
 }
 // What someone says when they finally speak is about what was done to them.
+// Returns the words, a short key for them, and whom they are about.
 function words(w, p) {
   for (const i of causeIds(p, 'grievance', 4)) { const e = w.ev[i], v = e.target !== undefined && e.target !== p.id ? P(w, e.target) : null;
-    if (e.type === 'arrest') return v ? `that ${v.name} had done nothing, and that everyone standing there knew it` : `what the cells were like, and who was in them`;
-    if (e.type === 'death' && v) return `that ${v.name} need not have died`;
-    if (e.type === 'ignored') return 'that the office had stopped opening its letters';
-    if (e.type === 'granted') return `that when the office gave one person bread, it took it off somebody else's shelf`;
-    if (['ration', 'shortage'].includes(e.type)) return 'that whoever set the ration had never had to stand there for it';
-    if (e.type === 'requisition') return 'that they had been told there was no grain, and had then watched it driven away'; }
-  return p.s.hunger > 0.35 ? 'that the children were being fed on announcements' : p.t.conform > 0.5 ? 'that they had all done what they were told, and that this was what it had come to' : 'that everyone there knew the figures were wrong, and that it was tiring to pretend';
+    if (e.type === 'arrest') return v ? [`that ${v.name} had done nothing, and that everyone standing there knew it`, 'arrest', v.id] : [`what the cells were like, and who was in them`, 'cells'];
+    if (e.type === 'death' && v) return [`that ${v.name} need not have died`, 'death', v.id];
+    if (e.type === 'ignored') return ['that the office had stopped opening its letters', 'letters'];
+    if (e.type === 'granted') return [`that when the office gave one person bread, it took it off somebody else's shelf`, 'favours'];
+    if (['ration', 'shortage'].includes(e.type)) return ['that whoever set the ration had never had to stand there for it', 'rations'];
+    if (e.type === 'requisition') return ['that they had been told there was no grain, and had then watched it driven away', 'grain']; }
+  return p.s.hunger > 0.35 ? ['that the children were being fed on announcements', 'children'] : p.t.conform > 0.5 ? ['that they had all done what they were told, and that this was what it had come to', 'obeyed'] : ['that everyone there knew the figures were wrong, and that it was tiring to pretend', 'figures'];
 }
 // Fear hides dissent until enough friends stop hiding. A few people need no one to go first: their threshold is 0.
 function tipping(w) {
   const A = free(w).filter(p => p.t.age >= 16);
   for (const p of A) { const fs = Object.entries(p.ties).filter(([id, t]) => t.warmth > 0.2 && !P(w, id).dead); const seen = fs.length ? fs.filter(([id]) => P(w, id).open).length / fs.length : 0; p.seen_ = 0.6 * (p.seen_ || 0) + 0.4 * seen;
     const inner = p.s.grievance + 0.5 * p.s.militancy - 0.4 * p.s.belief, thr = clamp(0.44 + 0.5 * p.s.fear - 0.35 * eff(p, 'bold') - 0.7 * inner, 0, 0.95); const was = p.open; p.open = inner > 0.15 && (p.seen_ >= thr || (was && p.seen_ > thr - 0.2));
-    if (p.open && !p.once.open) { if (!bring(w, p, 'queue', 'speak')) { p.open = false; continue; } p.once.open = 1; const l = fs.find(([id]) => P(w, id).open); const e = event(w, 'speak', { actor: p.id, pub: true, about: p.id, causes: causeIds(p, 'grievance'), label: `what ${p.name} said in the queue`, mine: `what ${he(p)} said in the queue`, did: () => 'spoke against the office' }); push(p, 'file', 0.2, e.id); const l0 = l && P(w, l[0]).name; say(w, p, `Said aloud in the bread queue ${words(w, p)}.${l0 ? ` ${l0} had spoken first.` : ''}`, e.id, w.ev.filter(x => x.type === 'speak').length > 8 ? 3 : 4); } }
+    if (p.open && !p.once.open) { if (!bring(w, p, 'queue', 'speak')) { p.open = false; continue; } p.once.open = 1; const l = fs.find(([id]) => P(w, id).open); const e = event(w, 'speak', { actor: p.id, pub: true, about: p.id, causes: causeIds(p, 'grievance'), label: `what ${p.name} said in the queue`, mine: `what ${he(p)} said in the queue`, did: () => 'spoke against the office' }), [said, what, about = null] = words(w, p); e.claims = [{ by: p.id, to: 'queue', act: 'accuse', about, what, believes: true, why: p.s.hunger > 0.35 ? 'hunger' : p.s.grief > 0.35 ? 'grief' : 'duty', mood: p.s.anger > 0.45 ? 'angry' : p.s.fear > 0.4 ? 'afraid' : 'flat' }]; push(p, 'file', 0.2, e.id); const l0 = l && P(w, l[0]).name; say(w, p, `Said aloud in the bread queue ${said}.${l0 ? ` ${l0} had spoken first.` : ''}`, e.id, w.ev.filter(x => x.type === 'speak').length > 8 ? 3 : 4); } }
 }
 export function run(seed, days, admin, rules, { hook, ...opts } = {}) { const w = makeWorld(seed, rules, opts); for (let d = 0; d < days; d++) { hook?.(w); step(w, admin); } return w; }

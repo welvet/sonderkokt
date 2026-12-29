@@ -74,7 +74,7 @@ test('lines from earlier runs are not said again', () => {
 
 test('urgent choices', () => {
   const w = makeWorld('urgent', R), v = makeVoices(w); stepPart(w, ADMINS.steady); const guard = w.people.find(p => p.post === 'police').id, who = w.people.find(p => p.t.age > 20).id, other = w.people.find(p => p.t.age > 20 && p.id !== who && p.id !== guard).id;
-  for (const kind of ['bread', 'free', 'arrest', 'accused', 'strike', 'levy', 'sick', 'speak', 'fence']) { const x = v.urgent(w, { kind, who: kind === 'arrest' ? guard : who, about: other }); assert.ok(x && x.text.length <= MAX && !/[{}]/.test(x.text), kind); }
+  for (const kind of ['thief', 'boiler', 'bag', 'bread', 'free', 'arrest', 'accused', 'strike', 'levy', 'sick', 'speak', 'fence']) { const x = v.urgent(w, { kind, who: kind === 'arrest' ? guard : who, about: other }); assert.ok(x && x.text.length <= MAX && !/[{}]/.test(x.text), kind); }
   assert.equal(v.urgent(w, { kind: 'nonsense', who }), null);
 });
 

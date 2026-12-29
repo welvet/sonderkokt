@@ -13,13 +13,13 @@ export const about = (s, l, x) => { const m = x.sex === 'f' ? 'mother' : 'father
 
 export const MAX = 60;
 const POOL = {};
-// "a / b" is a line and its answer. A sign in front says who would talk like that.
+// "a / b" is a line and its answer. A sign in front says who would talk like that; < turns it round, and the other one begins.
 export function parse(lines) { for (const [k, text] of Object.entries(lines)) { if (POOL[k]) throw new Error(`two pools called ${k}`);
-  POOL[k] = text.split('\n').filter(Boolean).map(t => { const sign = '*+!~'.includes(t[0]) ? t[0] : ''; return { id: t, sign, parts: t.slice(sign.length).split(' / ') }; }); } }
+  POOL[k] = text.split('\n').filter(Boolean).map(t => { const sign = '*+!~<'.includes(t[0]) ? t[0] : ''; return { id: t, sign, parts: t.slice(sign.length).split(' / ') }; }); } }
 export const pool = k => POOL[k];
 export const pools = POOL;
 
-const FITS = { '': p => p.t.age > 12, '*': p => p.t.age <= 12, '+': p => p.t.age > 57, '!': p => p.t.age > 12 && (p.t.volatile > 0.55 || p.s.anger > 0.45 || p.t.bold > 0.65), '~': p => p.t.age > 12 && p.t.bold < 0.45 };
+const FITS = { '<': p => p.t.age > 12, '': p => p.t.age > 12, '*': p => p.t.age <= 12, '+': p => p.t.age > 57, '!': p => p.t.age > 12 && (p.t.volatile > 0.55 || p.s.anger > 0.45 || p.t.bold > 0.65), '~': p => p.t.age > 12 && p.t.bold < 0.45 };
 export const fits = (t, p) => FITS[t.sign](p);
 
 const ONES = 'no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), TENS = '- - twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');

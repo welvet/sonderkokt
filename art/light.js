@@ -2,7 +2,7 @@
 // a map of the street lamps' light seen from above, the lamps of the one open building, the searchlight, stains, wet ground and fog.
 import * as THREE from 'three';
 const v3 = () => new THREE.Vector3(), v4 = () => new THREE.Vector4();
-export const U = { lampMap: { value: null }, lampRect: { value: v4() }, lampPower: { value: 1 }, detail: { value: null }, fogColor: { value: new THREE.Color('#0c1217') }, fogY: { value: new THREE.Vector2(6, 15) }, edge: { value: v4() },
+export const U = { lampMap: { value: null }, lampRect: { value: v4() }, lampPower: { value: 1 }, detail: { value: null }, fogColor: { value: new THREE.Color('#0c1217') }, fogY: { value: new THREE.Vector2(7.5, 15) }, edge: { value: v4() },
   room: { value: v4() }, roomAt: { value: [v4(), v4(), v4()] }, roomColor: { value: [v3(), v3(), v3()] }, spot: { value: v4() }, spotColor: { value: new THREE.Color('#cfe0ee') }, wet: { value: 1 } };
 const head = `varying vec3 vWorld; uniform sampler2D lampMap, detail; uniform vec4 lampRect, edge, room, spot, roomAt[3]; uniform float lampPower, wet; uniform vec3 fogColor, roomColor[3], spotColor; uniform vec2 fogY;\n`;
 const body = `
@@ -14,7 +14,7 @@ const body = `
     outgoingLight *= mix(0.55, 1.2, stain) * mix(0.8, 1.14, grain) * (up > 0.5 ? 1.0 : mix(0.55, 1.0, smoothstep(0.0, 1.7, vWorld.y)));
     if (up > 0.5 && vWorld.y < 0.075 && vWorld.y > -0.1 && !indoors) { float pool = smoothstep(0.575, 0.625, texture2D(detail, vWorld.xz * 0.052 + 0.37).b) * wet; outgoingLight = mix(outgoingLight, fogColor * 1.5 + outgoingLight * 0.25, pool * 0.8); lampLight *= 1.0 + pool * 1.1; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3), pool * 0.6); }
   #else
-    outgoingLight = outgoingLight * 1.12 + diffuseColor.rgb * 0.1; // people stay a little brighter than what is around them
+    outgoingLight = outgoingLight * 1.2 + diffuseColor.rgb * 0.17; // people stay a little brighter than what is around them
   #endif
   outgoingLight += diffuseColor.rgb * lampLight * (up > 0.5 ? 1.0 : 0.72) * (indoors ? 0.0 : 1.0);
   if (indoors) for (int i = 0; i < 3; i++) { vec3 d = roomAt[i].xyz - vWorld; float l = length(d), k = clamp(1.0 - l / max(roomAt[i].w, 0.01), 0.0, 1.0); outgoingLight += diffuseColor.rgb * roomColor[i] * k * k * (0.35 + 0.65 * abs(dot(N, d / l))); }

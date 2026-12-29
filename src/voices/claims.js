@@ -1,6 +1,7 @@
 // What there is to say. Each topic names the pools it may use, who says it, who may hear it, and why the speaker can know it.
 // Only reads the world. truth and how never leave this folder.
 import { isKin } from './say.js';
+import { ROWS } from './lines/small.js';
 const alive = p => !p.dead && !p.gone;
 const at = (w, id) => w.people[id];
 const warm = (p, id) => p.ties[id]?.warmth ?? 0;
@@ -38,6 +39,11 @@ function around(w, e) {
 
 const NEXT = { from: 1, days: 1 }, PUBLIC = { how: 'public', from: 1, days: 2 };
 const HANDLE = {
+  failing: (c, r) => { const { t, e, add, family, w } = c, x = c.P(t); add('failing.self', t, 'home', { w: 2.2, days: 3, bed: true, truth: 'lie' }); if (x.held) return; for (const i of family(t).filter(i => c.P(i).t.age > 12).slice(0, 2)) add([`failing.${e.how}`, 'failing'], i, 'close', { w: 2.7, from: 0, days: 4, x: t, how: 'kin', front: true }); },
+  armband: (c, r) => { c.add('armband', c.t, 'home', { w: 2.8, days: 3 }); for (const i of c.near(c.t, r, 2)) c.add('armband.seen', i, 'any', { ...NEXT, days: 5, w: 2.3, x: c.t, how: 'sees' }); },
+  reprimand: c => { c.add('reprimand', c.t, 'home', { w: 2.3, days: 2 }); if (c.a !== undefined && c.a !== c.t) c.add('reprimand.boss', c.a, c.t, { w: 2.3, days: 1 }); },
+  confession: (c, r) => { c.add('confession', c.a, c.t, { w: 2.9, days: 1 }); c.add('confession.heard', c.t, c.a, { w: 2.5, from: 1, days: 3 }); },
+  wish: c => c.add('wish', c.a, 'home', { w: 1.9, days: 6 }),
   theft: (c, r) => { const { a, t, e, add, house, w } = c, med = e.medicine;
     if (e.writeoff) add('writeoff.told', a, e.about, { w: 2.6 });
     add(med ? ['theft.medicine.home'] : ['theft.home'], a, 'home', { w: 2.4, days: 1, x: house(a).filter(i => at(w, i).t.age > 9 && at(w, i).t.scruple > 0.5)[0], secret: true });
@@ -57,17 +63,17 @@ const HANDLE = {
   favour: c => c.add('favour', c.a, 'home', { w: 1.8 }),
   ladle: c => { c.add('ladle', c.t, c.a, { w: 2, y: c.e.favoured }); c.add('ladle.cook', c.a, c.e.favoured, { w: 2.2 }); },
   inform: (c, r) => { const { a, t, x, e, P, add, guards } = c, about = x ?? t; if (about === undefined || about === a) return; const lie = e.invented || (e.wrong ? 'mistaken' : false);
-    add(lie === true ? ['inform.invented', 'inform'] : ['inform'], a, 'police', { in: /^(?!queue)/, w: 3, days: 1, x: about, truth: lie === true ? 'lie' : lie || 'true', secret: true });
-    if (guards.length > 1) add('inform.police', guards.filter(g => g !== a)[Math.floor(r() * guards.length)] ?? undefined, 'police', { ...NEXT, w: 1.9, x: about, cd: 2 }); },
+    const why = e.claims?.find(c => c.act === 'accuse' && c.by === a)?.why; add(lie === true ? ['inform.invented', 'inform'] : why && r() < 0.6 ? [`inform.${why}`, 'inform'] : ['inform'], a, 'police', { in: /^(?!queue)/, w: 3, days: 1, x: about, truth: lie === true ? 'lie' : lie || 'true', secret: true });
+    if (guards.length > 1) add('inform.police', guards.filter(g => g !== a)[Math.floor(r() * guards.length)] ?? undefined, 'police', { ...NEXT, w: 1.9, x: about, cd: 2, how: 'office' }); },
   arrest: (c, r) => { const { t, P, add, family, near, guards, w, e } = c, T = P(t), fam = family(t), src = e.source !== undefined ? w.ev[e.source] : null;
-    for (const g of guards) add('arrest.police', g, t, { w: 3.4, front: true }); add('arrest.taken', t, 'any', { w: 3.3, x: fam.find(i => P(i).t.age > 12), front: true, last: true });
+    for (const g of guards) add('arrest.police', g, t, { w: 3.4, front: true, how: 'office' }); add('arrest.taken', t, 'any', { w: 3.3, x: fam.find(i => P(i).t.age > 12), front: true, last: true });
     for (const i of fam) add('arrest.kin', i, i % 2 ? 'close' : 'any', { from: 0, days: 2, w: 3.1 + warm(P(i), t), x: t, how: 'kin' });
     const n = w.people.filter(q => q.held && q.block === T.block).length;
     for (const i of near(t, r)) add('arrest.heard', i, 'any', { ...PUBLIC, days: 1, w: 2.3, x: t, slots: n > 1 ? { n } : {} });
     if (src && P(src.actor) !== T) { const i = src.actor, sorry = P(i).s.shame > 0.35 && P(i).t.compassion > 0.5; add(sorry ? 'inform.sorry' : 'inform.hypocrite', i, sorry ? 'close' : 'any', { from: 1, days: 3, w: 3, x: t, truth: sorry ? 'true' : 'lie' }); } },
   release: (c, r) => { const { x, add, family, near, P } = c; for (const i of family(x)) add('release', i, x, { days: 2, w: 3, how: 'kin' }); add('released', x, 'close', { days: 3, w: 3.1 }); add('released', x, 'any', { from: 3, days: 4, w: 2.6 });
     for (const i of near(x, r, 2)) add('release.heard', i, 'any', { ...PUBLIC, w: 2.1, x }); },
-  questioning: c => { c.add('questioning', c.a, c.t, { w: 3 }); c.add('questioning.after', c.a, 'home', { ...NEXT, w: 2.2 }); for (const i of c.house(c.a)) c.add('questioning.home', i, c.a, { ...NEXT, w: 2.3 }); },
+  questioning: c => { c.add('questioning', c.a, c.t, { w: 3 }); c.add('questioning.after', c.a, 'home', { ...NEXT, w: 2.2 }); for (const i of c.house(c.a)) c.add('questioning.home', i, c.a, { ...NEXT, w: 2.3, how: 'sees' }); },
   shield: c => { const x = c.x ?? c.t; if (x === undefined) return; c.add('shield', c.a, 'police', { w: 2.8, x, truth: 'lie', secret: true, days: 1 }); c.add('shield.told', c.a, x, { from: 1, days: 3, w: 2.4 }); },
   blackmail: c => { c.add('blackmail', c.a, c.t, { w: 2.9, x: c.house(c.t).find(i => c.P(i).t.age > 15) }); c.add('blackmail.after', c.t, 'home', { ...NEXT, days: 2, w: 2.3, x: c.a, truth: 'lie' }); for (const i of c.house(c.t)) c.add('blackmail.home', i, c.t, { ...NEXT, days: 2, w: 2.3, x: c.a, how: 'sees' }); },
   petition: c => { const { a, e, P, add, house, w } = c; if (e.child || P(a).t.age <= 12) { add('petition.child', a, 'any', { w: 2.6, days: 1 }); return; } const f = e.free; if (f !== undefined && f === a) return;
@@ -143,6 +149,15 @@ export function fromKnowledge(w, p, k) {
   if (!own) out.push({ ...o, cd: 1, keys: [T[0]], to: 'any', x: k.actor, w: e.type === 'inform' ? 2.8 : 2.1, secret: true, victim: e.target });
   if (T[1] && (p.t.bold > 0.4 || own)) out.push({ ...o, keys: [T[1]], to: k.actor, w: e.type === 'inform' ? 3 : 2.3, cd: 1 });
   return out;
+}
+
+// Some things only their own diary knows. The one who wrote it speaks, or the other one in it.
+const LABEL = { 'the medal': 'medal', 'the loaf too many': 'loaf', 'the place in the queue': 'queue', 'the walk across the square': 'square', 'the glove': 'glove', 'the second chair': 'chair', 'the drawing': 'trolleys', 'the desk': 'desk', 'the grey dog': 'dog', 'the knocking': 'knocks', 'the rota on the stairs': 'rota', 'the receipt for the coat': 'receipt', 'the dripping': 'tap', 'the clock on the stairs': 'clock', 'the whistling': 'whistle', 'the room with the window': 'window', 'the misspelled name': 'spelling', 'the soup': 'soup', 'the bet about the lamp': 'bet' };
+export function fromDiary(w, p, d) {
+  const e = d.ev === null || d.ev === undefined ? null : w.ev[d.ev], rows = e?.type === 'small' ? ROWS[LABEL[e.label]] : ROWS.pastime, row = rows?.find(r => d.text.includes(r.has) && d.text.includes(r.also)); if (!row) return null;
+  const o = e?.type === 'small' ? [e.actor, e.target].find(i => i !== p.id) : w.people.find(q => q !== p && alive(q) && d.text.includes(q.name))?.id, both = row.to === 'other';
+  if (both && o === undefined) return null; const s = row.back ? o : p.id, x = row.back ? p.id : o;
+  return { keys: [row.key], s, to: both ? x : row.to, x: both ? undefined : x, ev: e?.id, w: e?.type === 'small' ? 2.5 : 1.9, how: 'did', truth: row.truth, from: 0, days: both ? 2 : 1, own: true, in: row.to === 'home' ? /^home/ : undefined };
 }
 
 // Things that go on for days: somebody in the cells, somebody dead, somebody ill, something kept quiet.

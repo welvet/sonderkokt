@@ -20,7 +20,7 @@ export const kin = t => ['spouse', 'child', 'parent', 'sibling', 'partner'].incl
 export function makeWorld(seed, rules, opts = {}, n = 50) {
   const STATE = Object.fromEntries(Object.entries(rules.params).filter(([, d]) => !d.trait));
   const r = stream(seed, 'gen'), g = () => clamp((r() + r() + r()) / 3 * 1.5 - 0.25); // wide bell
-  const w = { seed, rules, opts, stats: {}, queue: [], evcd: {}, now: 'kernel', day: 0, people: [], ev: [], blocks: ['A', 'B', 'C', 'D'], log: [], policies: {},
+  const w = { seed, rules, opts, stats: {}, queue: [], evcd: {}, now: 'kernel', day: 0, days: opts.days ?? 30, people: [], ev: [], blocks: ['A', 'B', 'C', 'D'], log: [], policies: {},
     ration: 1, rationEv: null, food: 110, bookFood: 110, goods: 20, fuel: 12, condition: 0.9, cold: 0.25, levyMiss: 0, strikes: 0, capital: 0.7, grip: 0.5 };
   const fn = shuffle(r, F), mn = shuffle(r, M), ln = shuffle(r, L); let hh = 0;
   const make = (sex, age, last, house) => {

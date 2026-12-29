@@ -46,3 +46,9 @@ Taste known so far: nothing beyond what is decided above. Add each comment the o
 - The owner has removed the review tool and gives direction only. The lead judges details. Older mentions of review items on this page are history.
 - Look: Blue hour (concept v6, kept in `art/concepts/`). The owner was asked and has not chosen; they may still overrule this. Keep colours and materials in one place so that it stays easy to change.
 - At most two spoken lines on the map at once. The rest pass through the stream in the corner.
+
+## The owner on the running page (29 December)
+"I do like the style! But the map is so crowded, it's hard to see things. Let's add some space?"
+
+- The cold, dark, chamfered look is approved.
+- More space: a clearly larger ground, open concrete, and outdoor places that can be seen from every side. Readability of people and events comes before detail.

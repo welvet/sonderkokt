@@ -1096,7 +1096,6 @@ My father sent letters there for thirty years. Not one back.
 They thanked us for something we never sent.`,
   'fac.doubt.yes': `
 Somebody sends the coal, {l}.
-You can't build it all again without giving something up.
 They're busy. There's more places than this one.
 And if you're wrong? Who sends the coal then?
 Somebody has to be in charge.
@@ -1215,4 +1214,101 @@ It's got hair already. Look at that.
 Listen to that. That's a pair of lungs.
 Another card, then. / Not till it's got teeth.
 *Is it staying?`,
+
+  // Before somebody dies, and other turns that are seen at home first.
+  'failing': `
+{x}'s worse. Don't say it in front of {him}.
+{x} didn't know what day it was.
+Sit with {x} tonight. I did last night.
+{He} won't get up tomorrow. I can tell.
+{x} called me by the wrong name today.
+{x} has told me who's to have the coat.
+Come and see {x}. Soon, I mean.`,
+  'failing.self': `
+I'm only tired.
+It's nothing. Put the light out.
+Don't fetch anybody. I'll be up on Monday.
+I've had worse. I think.
+Is it still snowing? / It isn't snowing.
+Don't sit there. You've got a shift.`,
+  'failing.hunger': `
+I can count {x}'s ribs through the shirt.
+{x} gave me {his} bread again. {He} can't do that.
+{x}'s belt goes round twice now.
+{x} says {he} isn't hungry. That's the bad sign.`,
+  'failing.fever': `
+{x}'s sheets are soaked. I've got no more sheets.
+{x} is talking to people who aren't here.
+Feel {x}'s forehead. Go on. / That's not right.
+{x} asked for snow. To hold.`,
+  'failing.grief': `
+{x} hasn't said a word since Tuesday.
+{x} lays the table for one too many.
+{x} won't eat. I've tried everything we have.
+{x} just sits there with {his} coat on.`,
+  'failing.worn': `
+{x} had to stop twice on the stairs.
+That cough of {x}'s goes right through the wall.
+{x} fell asleep with the spoon in {his} hand.
+I carry the water now. {x} can't any more.
+{x} says it's the stairs that have got steeper.
+{x} sleeps sitting up. It's easier, {he} says.`,
+  'armband': `
+They've taken the armband. I'm in the fields now.
+I start in the fields tomorrow. Where are my boots?
+Give me something else to wear. Not that jacket.
+Nobody said hello to me before. Now they laugh.`,
+  'armband.seen': `
+Did you see {x}? In the fields! With a shovel.
+{x} hasn't got the armband on.
+{x} said good morning to me today. First time.
+Leave {x} alone. {He}'s only a grower now.`,
+  'reprimand': `
+I had to sign that I'd been warned.
+They've written me up. For being soft.
+One more and I lose the armband.`,
+  'reprimand.boss': `
+Sign here. It says you were warned.
+I like you, {l}. That's why it's only paper.
+Next time I can't put it in a drawer.`,
+  'confession': `
+It was me, {l}. I should have said.
+Can I come in? It's about what I did.
+You'll hear it from somebody. Hear it from me.
+{l}, it was me. All the time it was me.
+I've done something. Sit down first.`,
+  'confession.heard': `
+I heard you. I just don't know what to say.
+Why did you tell me? I slept better before.
+Don't tell anybody else. Do you hear?
+I knew, {l}. I was waiting for you to say it.`,
+  'wish': `
+Have you moved my things? The ones in the drawer?
+<What have you got there? / Nothing. Go to bed.
+Don't throw that out. I'll need it.
+<You've got that out again. / I'm only looking.`,
+  // Why somebody goes to the police, when they do not hide it.
+  'inform.spite': `
+It's about {x}. I'd like to see {his} face.
+{x} laughed at me once. Write down {x}.
+Write {x}. Two years I've waited for that one.
+{x} never lent me anything. Have you got a pen?`,
+  'inform.duty': `
+I'm sorry to say it. It's {x}.
+I like {x}. But a rule's a rule.
+I couldn't sleep. It's {x}. There, I've said it.
+It isn't personal. It's {x}, that's all.`,
+  'inform.fear': `
+If I say it's {x}, will you leave us alone?
+It's {x}. It isn't me. You can look.
+Better I come to you first. It's {x}.
+Nobody saw me come here? It's about {x}.`,
+  'inform.hunger': `
+Is it still a loaf for a name? {x}.
+I've got three at home who haven't eaten. It's {x}.
+{x}. And where do I get the bread?`,
+  'inform.greed': `
+What's it worth to you, if I say {x}?
+It was two loaves last time. {x}.
+I'll have {his} ration, then. {x}'s.`,
 };

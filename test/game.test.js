@@ -63,6 +63,12 @@ test('orders arrive at the next part, and a refusal says why in one line', () =>
   const p = g.play(), n = g.told(); assert.equal(n.people[a.id].status, 'in custody'); assert.deepEqual(n.rules, { ration: 'half', levy: 'none', patrols: false, closed: ['hall'] }); assert.ok(!p.stays.some(s => s.place === 'hall')); assert.equal(n.numbers.find(x => x.key === 'levy').value, 0);
 });
 
-test('holding the whole levy back ends the run, after a warning', () => {
-  const g = newGame('levy'); g.order({ type: 'levy', to: 'none' }); let warned = 0, p; do { p = g.play(); if (g.told().warnings.some(x => x.kind === 'replaced') && !p.over) warned++; } while (!p.over); assert.equal(p.over.kind, 'replaced'); assert.ok(warned > 5); assert.equal(g.play(), null); assert.equal(g.order({ type: 'announce' }).ok, false);
+test('holding the whole levy back costs people, then the office, and each step is announced', () => {
+  const g = newGame('levy'); g.order({ type: 'levy', to: 'none' }); let warned = 0, taken = 0, p; do { PLAYERS.soft(g); p = g.play(); taken += p.reports.filter(r => /^No crates/.test(r.text)).length; if (g.told().warnings.some(x => x.kind === 'replaced') && !p.over) warned++; } while (!p.over); assert.ok(['replaced', 'empty'].includes(p.over.kind), p.over.kind); assert.equal(taken, 3); assert.ok(warned > 5); assert.equal(g.play(), null); assert.equal(g.order({ type: 'announce' }).ok, false);
+});
+
+test('what nobody decides is decided by somebody else, who signs for it; whoever answers keeps the office', () => {
+  const by = name => { const T = {}; play('quiet', name, p => { for (const r of p.reports) for (const [k, x] of [['notice', /^Nobody has heard/], ['guard', /decide\.$|nobody to ask|knows why|quieter now/], ['foreman', /ixteen hours|Same shift/], ['clerk', /cut (the bread|it)|Two thirds|^Half\./]]) if (x.test(r.text)) { T[k] ??= p.day; assert.ok(Number.isInteger(r.by), r.text); } }); return T; };
+  const T = by('nothing'); assert.equal(T.notice, 4); assert.ok(T.notice < T.guard && T.guard < T.foreman && T.foreman < T.clerk, J(T)); assert.deepEqual(by('harsh'), {});
+  const g = newGame('quiet'); for (let i = 0; i < 40; i++) g.play(); assert.ok(g.told().rules.ration !== 'full'); g.order({ type: 'ration', to: 'full' }); assert.ok(g.play().reports.some(r => /used to it/.test(r.text))); assert.equal(g.told().rules.ration, 'full');
 });

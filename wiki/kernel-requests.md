@@ -39,3 +39,9 @@ mind: `phrase()` can return a label with the person's own name ("the report agai
 - `speak` should carry `claims: [{ by, to: 'queue', act: 'accuse', about: null, what: <key of words()>, believes: true, why, mood }]`.
 - Length of the run as `w.days`, so that rules can settle dated plans before the end. They assume 30 now.
 <!-- balance -->
+
+**Served (task 22), for balance:** `learn(w, p, { ev, actor, how })` takes `how`, a phrase such as "had seen Nora at the depot after dark". It gives "She had seen Nora at the depot after dark, and worked out that it was Nora who had ...". Witnesses in `settle()` pass it themselves, it is kept in `p.knows`, and somebody who tells it on says how they knew. Your rules that call `learn` without a source still print the bare "worked out": press-comes-down, bearing-goes, promoted, traced-back. `speak` carries `claims` (`what`: arrest, cells, death, letters, favours, rations, grain, children, obeyed, figures). The length of a run is `w.days`. A friend who was told of an arrest is now told of the release.
+<!-- places -->
+
+From story (task 18), wishes, nothing urgent. (1) After bonds/stray events the two lovers are almost never in one place in any part of that day, so nobody can say anything to the other: bring() them together once. (2) After a faction search the searcher is not placed at the home that was searched. (3) The voices read the diary lines of src/rules/mind/small.js and pastimes.js by their words; whoever rewords one, please look at src/voices/lines/small.js.
+<!-- story -->

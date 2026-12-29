@@ -11,9 +11,10 @@ import { telling } from '../story.js';
 import days from './lines/days.js';
 import deeds from './lines/deeds.js';
 import office from './lines/office.js';
+import { small } from './lines/small.js';
 import { parse, pool, fits, fill, slotsOf, address, isKin, spoken, MAX } from './say.js';
-import { EAR, fromEvent, fromKnowledge, lasting, idle } from './claims.js';
-parse(days); parse(deeds); parse(office);
+import { EAR, fromEvent, fromKnowledge, fromDiary, lasting, idle } from './claims.js';
+parse(days); parse(deeds); parse(office); parse(small);
 
 const ROOM = { morning: 1, work: 3, evening: 3, night: 2, sleep: 0 };  // lines on an ordinary day
 const SPACE = { morning: 2, work: 4, evening: 5, night: 3, sleep: 0 }; // and at most, when a lot has happened
@@ -23,7 +24,7 @@ const alive = p => !p.dead && !p.gone;
 
 export function makeVoices(w0, { used = [] } = {}) {
   const said = new Set(used), texts = new Set(), seen = new Set(), why = new Map(), topics = [];
-  const last = {}, rested = {}, spoke = {}, told = {}, perDay = {}; // when a pool, a person with a pool, a person and an event were last used
+  const last = {}, rested = {}, spoke = {}, told = {}, perDay = {}, pages = {}; // when a pool, a person with a pool, a person and an event were last used
   let evs = 0, done = '', cast = [], castDay = -9, written = 0, reported = 0, book = null, count = 0;
   const P = (w, id) => w.people[id];
 
@@ -43,7 +44,7 @@ export function makeVoices(w0, { used = [] } = {}) {
     const slots = slotsOf(w, s, l, o); if (ages && max === MAX) for (const k of ['n', 'm']) if (slots[k] !== undefined) slots[k] = spoken(slots[k]);
     for (const k of keys) { const ok = [];
       for (const t of pool(k) ?? []) { if (said.has(t.id) || (ages && s && !fits(t, s))) continue; if (t.parts[1] && (!l || l.held || (l.t.age <= 12 && !k.startsWith('kid') && k !== 'childbread.ask') || o.alone)) continue;
-        const f = fill(t, slots); if (!f || f.some(x => x.length > max || texts.has(x))) continue; ok.push([r() + (t.sign && t.sign !== '*' ? 0.35 : 0) + (/\{(l|x|y|kid|thing)/.test(t.id) ? 0.2 : 0), t, f]); }
+        const f = fill(t, slots); if (!f || f.some(x => x.length > max || texts.has(x))) continue; ok.push([r() + ('+!~'.includes(t.sign || ' ') ? 0.35 : 0) + (/\{(l|x|y|kid|thing)/.test(t.id) ? 0.2 : 0), t, f]); }
       if (ok.length) { const [, t, f] = ok.sort((a, b) => b[0] - a[0])[0]; return { t, f, key: k }; } }
     return null;
   }
@@ -53,6 +54,7 @@ export function makeVoices(w0, { used = [] } = {}) {
     for (; evs < w.ev.length; evs++) { const e = w.ev[evs], r = stream(w.seed, e.id, 'voices-event'); const fresh = fromEvent(w, e, r); if (fresh.replaces) for (const t of topics) if (fresh.replaces.test(t.keys[0])) t.used = true; for (const t of fresh) topics.push({ ...t, day: e.day, part: PARTS.indexOf(e.part ?? 'morning'), n: topics.length }); }
     const part = PARTS.indexOf(w.part ?? 'morning');
     for (const p of w.people) for (const k of p.knows) { const id = `${p.id}:${k.ev}:${k.actor}`; if (seen.has(id)) continue; seen.add(id); for (const t of fromKnowledge(w, p, k)) topics.push({ ...t, day: w.day, part, n: topics.length }); }
+    for (const p of w.people) for (let i = pages[p.id] ?? 0; i < p.diary.length; i++) { pages[p.id] = i + 1; const t = p.diary[i].day === w.day && fromDiary(w, p, p.diary[i]); if (t) topics.push({ ...t, day: w.day, part, n: topics.length }); }
     for (let i = topics.length - 1; i >= 0; i--) if (topics[i].used || topics[i].day + topics[i].from + topics[i].days < w.day) topics.splice(i, 1);
   }
 
@@ -70,6 +72,7 @@ export function makeVoices(w0, { used = [] } = {}) {
 
     const tried = []; for (const t of list) {
       if (t.s === undefined || !can(t.s) || spoke[t.s] === `${w.day}${part}` || (perDay[t.s]?.day === w.day && perDay[t.s].n >= 2)) continue; const s = P(w, t.s), st = stay[t.s];
+      if (/\.police$/.test(t.keys[0]) && s.post !== 'police') continue;
       if ((s.held && s.held.since < w.day) || (t.place && st.place !== t.place) || (t.in && !t.in.test(st.place)) || (t.doing && st.doing !== t.doing) || (t.dark && !dark.length) || (st.doing === 'ill' && !t.bed && t.keys[0] !== 'cough')) continue;
       const cd = t.cd ?? (t.w <= 1.3 ? 1 : 0); if (cd && t.keys.some(k => w.day - (last[k] ?? -99) < cd)) continue; if (t.rest && w.day - (rested[`${t.s}:${t.keys[0]}`] ?? -99) < t.rest) continue;
       if (t.ev !== undefined && (told[t.ev]?.day === w.day ? told[t.ev].today : 0) >= 2) continue; if (t.ev !== undefined && (told[t.ev]?.n ?? 0) >= 6) continue;
@@ -80,7 +83,7 @@ export function makeVoices(w0, { used = [] } = {}) {
       if (!l) continue;
       const heard = t.x !== undefined && t.x !== null && !t.front && stay[t.x]?.place === st.place && alive(P(w, t.x)); // nobody is talked about while standing there
       const c = cast.includes(t.s) ? 0.9 : 0, about = [t.x, t.y, typeof t.to === 'number' ? t.to : null].some(i => cast.includes(i)) ? 0.6 : 0, ago = w.day - (last[t.keys[0]] ?? 0), old = ago < 5 && t.keys[0] in last ? 0.6 - 0.12 * ago : -Math.min(0.9, 0.09 * ago); // what has not been heard for a while comes first
-      const lately = spoke[t.s] ? 0.25 : 0; tried.push({ t, s, l, st, x: heard ? undefined : t.x, score: t.w + c + about + lately - old - (perDay[t.s]?.day === w.day ? 0.5 : 0) + r() * 0.8 });
+      const lately = (spoke[t.s] ? 0.25 : 0) + (t.own && told[t.ev] ? 0.7 : 0); tried.push({ t, s, l, st, x: heard ? undefined : t.x, score: t.w + c + about + lately - old - (perDay[t.s]?.day === w.day ? 0.5 : 0) + r() * 0.8 });
     }
     tried.sort((a, b) => b.score - a.score || a.t.s - b.t.s);
 
@@ -94,7 +97,7 @@ export function makeVoices(w0, { used = [] } = {}) {
       const scene = w.today.scenes.find(x => x.part === part && x.place === a.st.place && (x.event !== null && x.event === a.t.ev)) ?? w.today.scenes.find(x => x.part === part && x.place === a.st.place && x.people?.includes(a.s.id) && x.people.includes(a.l.id));
       const line = (sp, li, text, answers) => { const id = `${w.day}-${part}-${count++}`; out.push({ key: a.t.keys[0], group: a.t.ev ?? `${a.st.place}:${a.t.n ?? a.t.keys[0]}`, line: { id, day: w.day, part, speaker: sp.id, listener: li?.id ?? null, text, place: a.st.place, inside: !!PLACES[a.st.place]?.inside, scene: scene?.id ?? null, answers } });
         why.set(id, { key: f.key, truth: answers ? null : a.t.truth, how: answers ? 'answer' : a.t.how, event: a.t.ev ?? null, about: a.t.x ?? null, template: f.t.id }); return id; };
-      const id = line(a.s, a.l, f.f[0], null); if (f.f[1]) line(a.l, a.s, f.f[1], id);
+      const [A, B] = f.t.sign === '<' ? [a.l, a.s] : [a.s, a.l], id = line(A, B, f.f[0], null); if (A !== a.s) why.get(id).how = 'sees'; if (f.f[1]) line(B, A, f.f[1], id);
       if (a.t.w <= 1.3) quiet++; spots[a.st.place] = (spots[a.st.place] ?? 0) + 1; spoke[a.s.id] = `${w.day}${part}`; last[a.t.keys[0]] = w.day; rested[`${a.s.id}:${a.t.keys[0]}`] = w.day;
       perDay[a.s.id] = perDay[a.s.id]?.day === w.day ? { day: w.day, n: perDay[a.s.id].n + 1 } : { day: w.day, n: 1 };
       if (a.t.ev !== undefined) { const o = told[a.t.ev]; told[a.t.ev] = { day: w.day, n: (o?.n ?? 0) + 1, today: o?.day === w.day ? o.today + 1 : 1 }; }

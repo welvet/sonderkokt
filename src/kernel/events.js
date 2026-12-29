@@ -2,7 +2,8 @@ import { clamp } from './rng.js';
 import { push, top, topDown, eff } from './engine.js';
 import { tie, alive, kin } from './world.js';
 import { stream } from './rng.js';
-import { locate, noteLine, present, whereIs, bring } from './places.js';
+import { locate, noteLine, present, whereIs, bring, homeOf } from './places.js';
+import { PLACES } from '../map.js';
 
 export const P = (w, id) => w.people[id];
 export const he = p => p.sex === 'f' ? 'she' : 'he';
@@ -85,19 +86,21 @@ const nameFor = (p, v) => v.id === p.id ? him(p) : v.name;
 // What was done, said from p's side.
 export const deed = (w, p, e, victim) => { const id = e.target ?? victim; return e.did(id === undefined ? undefined : nameFor(p, P(w, id))); };
 
-// Knowledge. A claim can be wrong. Learning who hurt you, or that you punished the wrong person, turns lives.
+// Knowledge. how, if given, says what they had to go on, as in "had seen Nora at the depot after dark". A claim can be wrong. Learning who hurt you, or that you punished the wrong person, turns lives.
 export const learn = news(function (w, p, k, from = null) {
   if (p.dead || k.actor === p.id || p.knows.some(x => x.ev === k.ev && x.actor === k.actor)) return false;
-  p.knows.push({ ev: k.ev, actor: k.actor, day: w.day, from }); if (p.knows.length > 8) p.knows.shift();
+  p.knows.push({ ev: k.ev, actor: k.actor, day: w.day, from, how: k.how }); if (p.knows.length > 8) p.knows.shift();
   const src = w.ev[k.ev], A = P(w, k.actor), t = tie(p, k.actor);
   if (src.type === 'inform') push(A, 'repute', 0.12, src.id);
   for (const m of p.mem) {
     const e = w.ev[m.ev]; if (!(m.ev === k.ev || e.source === k.ev) || m.blamed === k.actor || m.blamed === 'self') continue;
-    const before = m.blamed, v = P(w, m.victim), how = from !== null ? `${P(w, from).name} told ${him(p)}` : `${he(p)} worked out`;
+    const before = m.blamed, v = P(w, m.victim), how = from !== null ? `${P(w, from).name} told ${him(p)}` : k.how ? `${he(p)} ${k.how}, and worked out` : `${he(p)} worked out`;
+    // The one who tells may say how they know.
+    const clue = from !== null && from !== k.actor ? P(w, from).knows.find(x => x.ev === k.ev && x.actor === k.actor)?.how : null;
     m.blamed = k.actor; const wasClose = t.warmth > 0.3;
     push(p, 'anger', 0.7 * m.strength, src.id); push(p, 'grievance', 0.25 * m.strength, src.id);
     const wrong = src.actor !== k.actor;
-    say(w, p, `${Cap(how)} that it was ${from === k.actor ? he(A) : call(w, p, k.actor)} who had ${deed(w, p, src, m.victim)}.${wrong ? ` It was not true. It had been ${P(w, src.actor).name}.` : ''}${wasClose ? ` ${Cap(he(p))} had trusted ${him(A)}.` : ''}`, src.id, 5);
+    say(w, p, `${Cap(how)} that it was ${from === k.actor ? he(A) : call(w, p, k.actor)} who had ${deed(w, p, src, m.victim)}.${clue ? ` ${P(w, from).name} ${clue}.` : ''}${wrong ? ` It was not true. It had been ${P(w, src.actor).name}.` : ''}${wasClose ? ` ${Cap(he(p))} had trusted ${him(A)}.` : ''}`, src.id, 5);
     if (typeof before === 'number' && p.hurt?.[before]) {
       push(p, 'shame', 0.6, src.id); say(w, p, `${Cap(he(p))} had already made ${P(w, before).name} pay for it.`, src.id, 5); turn(w, p, src.id, 'wrong');
     }
@@ -129,13 +132,20 @@ export function die(w, p, how, { culprit = null, mystery = false, office = false
 // Who else now knows. Decided when the part of the day is over and everyone's place is settled.
 // Direct: people at that place in that part. Afterwards: whoever sleeps in the same home that night, and whoever is at work beside them the next day, may notice something.
 export function witnesses(w, p, ev, r, base = 0.15) { w.seen?.push({ p: p.id, ev: ev.id, base, place: ev.place }); }
+// What they had to go on, by how they came to see it.
+const LEFT = { // traces: at home the same night, at work the next day. n is the name
+  home: { theft: [n => `had smelled bread on ${n} that night`, n => `had found crumbs where ${n} slept`], attack: [n => `had heard ${n} washing a shirt in the middle of the night`, n => `had seen ${n} come home without a coat, and shaking`, n => `had found ${n}'s sleeves in the stove`], inform: [n => `had heard ${n} come in late and lie awake`, n => `had been told by ${n} not to ask`] },
+  work: { theft: [n => `had noticed that ${n} was not hungry the next day`, n => `had seen flour in the seams of ${n}'s coat`], attack: [n => `had seen ${n}'s knuckles the next day`, n => `had noticed ${n} work all day with gloves on`, n => `had said the name at work, and watched ${n} put down the tools`], inform: [n => `had noticed that ${n} could not look at anybody the next day`, n => `had seen ${n} nod to a guard, and the guard nod back`] } };
+const WHEN = { morning: 'that morning', work: 'during the shift', evening: 'that evening', night: 'after dark', sleep: 'in the middle of the night' };
+const where = (w, place, q) => { const [k, v] = place.split(':'), X = PLACES[place]; return k === 'home' ? (homeOf(w, q) === place ? 'at home' : `on the stairs of block ${X.block}`) : k === 'stairs' ? `on the stairs of block ${v}` : k === 'yard' ? `in yard ${v}` : k === 'queue' ? 'by the bread queue' : `${['square', 'fields', 'plantyard', 'cells'].includes(k) ? 'in' : 'at'} the ${X.name.replace(/^The /, '').toLowerCase()}`; };
+export function clue(w, q, e, actor, k) { const n = P(w, actor).name; const L = k && LEFT[k][e.type]; return L ? L[(e.id + q.id) % L.length](n) : k ? `had noticed that ${n} was not ${his(P(w, actor)) === 'her' ? 'herself' : 'himself'} ${k === 'home' ? 'that night' : 'the next day'}` : `had seen ${n} ${where(w, e.place, q)} ${WHEN[e.part] ?? 'that day'}`; }
 export const NOTICE = { there: 4.2, home: 3.7, work: 2 };
 export function settle(w) {
-  const look = (s, place, k) => { const e = w.ev[s.ev], near = present(w, place).filter(q => q.id !== s.p && !q.held && q.t.age >= 16 && q.id !== e.target);
-    for (const q of near) if (stream(w.seed, w.day, w.part, s.ev, q.id, 'see')() < Math.min(0.9, s.base * k / Math.sqrt(Math.max(1, near.length / 3)))) { learn(w, q, { ev: s.ev, actor: s.p }); bring(w, q, place, w.at[q.id].doing); } };
+  const look = (s, place, k, left) => { const e = w.ev[s.ev], near = present(w, place).filter(q => q.id !== s.p && !q.held && q.t.age >= 16 && q.id !== e.target);
+    for (const q of near) if (stream(w.seed, w.day, w.part, s.ev, q.id, 'see')() < Math.min(0.9, s.base * k / Math.sqrt(Math.max(1, near.length / 3)))) { learn(w, q, { ev: s.ev, actor: s.p, how: clue(w, q, e, s.p, left) }); bring(w, q, place, w.at[q.id].doing); } };
   for (const s of w.seen) if (s.place) look(s, s.place, NOTICE.there);
   const k = { sleep: 'home', work: 'work' }[w.part];
-  if (k) for (const s of w.traces ?? []) { const p = P(w, s.p); if (p.dead || p.gone || p.held || whereIs(w, p) === s.place) continue; look(s, whereIs(w, p), NOTICE[k]); }
+  if (k) for (const s of w.traces ?? []) { const p = P(w, s.p); if (p.dead || p.gone || p.held || whereIs(w, p) === s.place) continue; look(s, whereIs(w, p), NOTICE[k], k); }
   if (w.part === 'work') w.traces = []; (w.traces ??= []).push(...w.seen); w.seen = [];
 }
 export { eff };
