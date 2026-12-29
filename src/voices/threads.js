@@ -111,7 +111,7 @@ export function makeThreads() {
         else { const lost = w.people.find(q => q.dead && isKin(X, q.id)), away = w.people.find(q => q.held && !q.dead && isKin(X, q.id) && get(q.id)?.heard.some(h => TAKEN.test(h.key) && h.day >= q.held.since)); // the heaviest thing they carry comes first
           const small = th.heard.filter(h => /^small\.(?!pastime)/.test(h.key) && h.key).at(-1)?.key.split('.')[1], did = re => th.heard.some(h => re.test(h.key));
           if (lost) add('last.lost', x, 'any', { ...me, x: lost.id }); else if (away) add('last.waits', x, 'any', { ...me, x: away.id }); else if (X.s.illness > 0.4 || X.s.health < 0.3) add('last.ill', x, 'any', me); else if (took) add('last.back', x, 'any', me);
-          else if (small) add(`last.${small}`, x, 'any', me); else if (did(/^promotion/)) add('last.boss', x, 'any', me); else if (did(/^affair/)) add('last.pair', x, 'home', me); else if (did(/^secret\.unread/)) add('last.unread', x, 'any', me); else if (did(/^secret\.letters/)) add('last.letters', x, 'any', me); else if (did(/^(theft|hoard)/)) add('last.taker', x, 'home', me);
+          else if (small) add(`last.${small}`, x, 'any', me); else if (did(/^promotion/)) add('last.boss', x, 'any', me); else if (did(/^affair/)) add('last.pair', x, 'home', me); else if (did(/^secret\.unread/)) add('last.unread', x, 'any', me); else if (did(/^secret\.letters/)) add('last.letters', x, 'any', { ...me, slots: { word: w.sec?.find(t => t.kind === 'letters' && t.other === x)?.word } }); else if (did(/^(theft|hoard)/)) add('last.taker', x, 'home', me);
           add(X.s.hunger > 0.45 ? 'last.hungry' : 'last.plain', x, 'any', { ...me, w: 4 }); }
       }
     }

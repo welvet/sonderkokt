@@ -63,10 +63,12 @@ export function makeVoices(w0, { used = [] } = {}) {
   function hearPart(w, part) {
     const r = stream(w.seed, w.day, part, 'voices'), out = [], n = PARTS.indexOf(part), stay = {}, here = {};
     if (part === 'sleep') return out;
-    const left = new Set(w.ev.filter(e => e.day === w.day && e.part === part && ['death', 'escape', 'transfer'].includes(e.type)).map(e => e.target).filter(x => x !== undefined && !alive(P(w, x))));
+    // Whoever is dead or away by the end of this part says nothing in it, and nobody speaks to them. If no event tells when they left, they are silent all day.
+    const went = p => { const e = w.ev.find(e => e.day === w.day && ['death', 'escape', 'transfer'].includes(e.type) && [e.target, e.about].includes(p.id)); return e ? PARTS.indexOf(e.part ?? 'morning') : -1; };
+    const left = new Set(w.people.filter(p => !alive(p) && went(p) <= n).map(p => p.id));
     for (const s of w.today.stays) if (s.part === part && s.doing !== 'sleep') { stay[s.person] = s; (here[s.place] ??= []).push(s.person); }
     const dark = w.today.dark[part] ?? [];
-    const can = id => { const s = stay[id]; return s && !left.has(id) && s.doing !== 'held' && s.place !== 'cells' || (s?.place === 'cells' && P(w, id).post === 'police' && !P(w, id).held); };
+    const can = id => { const s = stay[id]; return !!s && !left.has(id) && (s.place === 'cells' ? P(w, id).post === 'police' && !P(w, id).held : s.doing !== 'held'); };
     const open = topics.filter(t => !t.used && (t.from === 0 ? t.day === w.day ? n >= t.part : w.day <= t.day + t.days : w.day >= t.day + t.from && w.day <= t.day + t.from + t.days));
     // Something that was said there and then has to be said there and then.
     const now = open.filter(t => t.days > 0 || t.from > 0 || (t.day === w.day && t.part === n));

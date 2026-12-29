@@ -299,7 +299,7 @@ Somebody ought to see to that lamp in the yard.`,
 That's my name there, isn't it? I can read that bit.
 They put up a new notice. I just nodded.`,
   'last.letters': `
-I've written back to my brother. It's a long one.
+I've written back to my {word}. It's a long one.
 There's been no letter this week. The road's bad.`,
   'last.boss': `
 It's my chair now. I still knock before I go in.

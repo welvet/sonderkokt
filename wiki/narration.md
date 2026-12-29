@@ -24,21 +24,21 @@ Kept by the story agent (`story`). It records what the owner likes and dislikes 
 ## How lines are made (`src/voices/`)
 `makeVoices(w)` reads the world and never writes to it. It gives `hear` (spoken lines), `report`, `letters`, `urgent` and `ending`. `src/game.js` calls them.
 1. **Topics.** `claims.js` turns events, new knowledge, lasting states (somebody in the cells, somebody ill), small matters from the diaries and idle moments into topics: who says it, who may hear it, about whom, how the speaker can know it, and whether it is true.
-2. **Choice.** Seven people are followed for as long as they live and stay, chosen with `telling()`, at most two from one home. Their topics come first. A small matter that has begun goes on. On an ordinary day there are about nine openings, some with an answer.
-3. **Wording.** One whole line from the topic's pool. Nothing is used twice in a run. When a pool is empty, nobody speaks. `used()` can be saved so that a later run avoids earlier lines.
+2. **Choice** (`threads.js`). A story is a person. A run follows six or seven homes at a time, never more than nine, and the people in them. `RULES` says for each pool whose story it belongs to, whether it may begin one, and what must have been heard first. A consequence without its cause is not said. `FIRST` makes the first word of an arrest, a death or a theft plain. `settle()` notices what ended without an event: got well, never found out, never came back. From day 28 the people we followed get a last line. Talk that belongs to nobody (rations, claims, the queue) is at most two openings a day.
+3. **Wording.** One whole line from the topic's pool. Nothing is used twice in a run. When a pool is empty, nobody speaks. The first time somebody is mentioned we hear who it is (`introduce` in `say.js`). Most adults have a habit of speech for the whole run (`habits.js`), which also checks age. `used()` can be saved so that a later run avoids earlier lines.
 
 Truth and the way somebody knows a thing stay inside. `why(id)` shows them to tests and writers. The screen must not ask.
 
 ### Writing a line
-- `lines/days.js` ordinary days, `lines/deeds.js` events, `lines/small.js` the small matters, `lines/office.js` report, letters, urgent choices, end.
+- `lines/turns.js` first words, reasons, endings and last lines, `lines/days.js` ordinary days, `lines/deeds.js` events, `lines/small.js` the small matters, `lines/office.js` report, letters, urgent choices, end.
 - `a / b` is a line and the answer. Slots: `{l}` listener, `{x}` the person talked about, `{y}` a third, `{he} {him} {his}` for x, `{kid}` the speaker's child, `{thing}`, `{n}`. If a slot is unknown the line is not used.
 - First sign: `*` a child, `+` old, `!` hot-headed, `~` careful, `<` the other one begins and the speaker answers.
-- A new event needs a row in `HANDLE` in `claims.js` and a pool. A new small matter needs its label in `LABEL` and rows that quote words from its diary lines. **If somebody rewords those diary lines, the spoken line falls silent** and no test says so.
+- A new event needs a row in `HANDLE` in `claims.js`, a pool, and a row in `RULES` in `threads.js`. **A pool without a row in `RULES` is switched off.** Dozens are off on purpose (factions, favours, scavenging, most secrets): they are good lines, but they opened stories nobody could follow. A new small matter needs its label in `LABEL` and rows that quote words from its diary lines. **If somebody rewords those diary lines, the spoken line falls silent** and no test says so.
 - Read whole runs, not pools. Most faults were the right line from the wrong person.
 
 ### Measured
-About 1,680 templates in 416 pools, 300 to 330 spoken lines in a run, answers included. The hardest used pools are arrests in the family, informers and illness.
-Hardly ever heard: affairs and faction searches, because the simulation seldom puts those people in one place.
+About 1,930 templates in 486 pools, of which some 95 pools were not heard in 120 runs. About 180 to 190 spoken lines in a run, answers included; the test allows 75 to 300. The hardest used pools are arrests in the family, informers and illness.
+Test for following: `test/voices.test.js` checks that causes come first, that few people are followed, and that most of them get a last line.
 
 ## The estimate from before it was built
 - Eight lines a day is about 240 in a run and 1,900 in eight runs.
