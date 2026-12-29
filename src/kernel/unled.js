@@ -8,7 +8,8 @@ import { bring, canBe, homeOf } from './places.js';
 import { boss, tell } from './orders.js';
 import { arrest, release } from './sim.js';
 
-const adult = p => p.t.age >= 16, warm = (p, q) => p.ties[q.id]?.warmth ?? 0, most = (a, f) => a.map(x => [x, f(x)]).sort((x, y) => y[1] - x[1] || x[0].id - y[0].id)[0]?.[0] ?? null;
+const adult = p => p.t.age >= 16, warm = (p, q) => p.ties[q.id]?.warmth ?? 0, idOf = x => x.id ?? x[0].id, // x: a person, or a household as a list
+  most = (a, f) => a.map(x => [x, f(x)]).sort((x, y) => y[1] - x[1] || idOf(x[0]) - idOf(y[0]))[0]?.[0] ?? null;
 const cool = (a, b, d) => { const t = a.ties[b.id] ??= { kind: 'acquaintance', warmth: 0, trust: 0.3, owes: 0 }; t.warmth = Math.max(-1, t.warmth - d); };
 const heard = o => o && (o.arrest?.length || o.release?.length || o.actions?.length || o.ration !== undefined || o.searches !== undefined || o.claim || Object.keys(o.answers ?? {}).length || o.replied);
 

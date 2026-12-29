@@ -47,10 +47,12 @@ test('nothing hidden can be reached', () => {
 });
 
 test('the grate can be closed only after the player has heard of it', () => {
+  // The place id of a line is no name: it repeats the stay of the speaker, which the screen needs to draw them.
+  const words = p => J([p.reports, p.urgent.map(u => [u.line, u.options]), ...[p.lines, p.sheet, p.letters].map(L => L.map(l => l.text))]);
   const shut = { type: 'close', place: 'grate' }, names = /\bgrat(e|es|ing)\b|\btunnel\b|\bthe (old )?drain\b/i; let heard = 0;
   for (const player of ['nothing', 'steady', 'harsh']) for (let i = 0; i < 4; i++) { const g = newGame('grate' + i); let known = false;
     for (let p; !p?.over;) { const t = g.told(), { rules, ...rest } = t; assert.equal(rules.closable.includes('grate'), known); assert.deepEqual(g.can(shut), known ? { ok: true } : { ok: false, why: 'That cannot be closed.' }); assert.equal(g.can({ type: 'open', place: 'grate' }).ok, false); if (!known) { assert.deepEqual(g.can(shut), g.can({ type: 'close', place: 'moon' })); assert.equal(g.order(shut).ok, false); assert.doesNotMatch(J(rest), names); assert.ok(!t.reports.some(r => r.place === 'grate')); }
-      PLAYERS[player](g); p = g.play(); if (!known) known = p.scenes.some(s => s.place === 'grate' && s.kind === 'arrest') || names.test(J([p.reports, p.lines, p.sheet, p.letters, p.urgent])); if (!known) assert.doesNotMatch(J({ ...p, stays: 0, scenes: 0, signs: 0 }), names); }
+      PLAYERS[player](g); p = g.play(); if (!known) known = p.scenes.some(s => s.place === 'grate' && s.kind === 'arrest') || names.test(words(p)); if (!known) { assert.doesNotMatch(J({ ...p, stays: 0, scenes: 0, signs: 0, lines: 0 }), names); for (const l of p.lines) if (l.place === 'grate') assert.ok(p.stays.some(s => s.person === l.who && s.place === 'grate')); } }
     if (known) heard++; }
   assert.ok(heard > 0, 'nobody ever hears of it');
   // A run in which it was closed can be continued, also by other voices.

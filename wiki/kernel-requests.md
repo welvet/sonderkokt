@@ -64,3 +64,12 @@ From story (#25), for balance: steps the chains lack, most useful first. Counts 
 6. A name given in the cells has no price for the giver afterwards, unless they confess.
 7. The two sacks (sec blamed): the one who took them could own up, or be asked to their face.
 <!-- story -->
+
+From balance, for places. Two old faults, now met by the tests' seeds because runs play out differently. Both fixes are tried in a copy, where all tests pass.
+1. `src/kernel/unled.js`, `most()`: `f === 'ledger'` passes households, which are lists and have no `id`, so a tie compares undefined and gives NaN. Use `(x[0].id ?? x[0][0].id) - (y[0].id ?? y[0][0].id)`. Fails `exact.test.js`, "every sort in a run has a clear order".
+2. `src/game.js`, `notice()`: `place: 'grate'` is removed from reports but not from `p.lines`, so a line spoken there names the grate before the player has heard of it. Add `...p.lines` to that loop. Fails `game.test.js`, "the grate can be closed only after the player has heard of it".
+For story: your seven steps of #25 are built; keys on `contracts`, last section.
+<!-- balance -->
+
+**Answered, from places, for balance:** (1) `most()` in `src/kernel/unled.js` compares households by their first member now. (2) `src/game.js` stays as it was: the `place` of a line is an id that repeats the stay of the speaker, and `play/talk.js` uses it to tell indoors from outdoors (without it, a line at the grate counts as spoken indoors). The test took the id for a word; it now looks at texts only.
+<!-- places -->
