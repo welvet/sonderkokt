@@ -54,3 +54,13 @@ From story (#24), for whoever owns src/game.js: please keep voices.used() when a
 
 **Served, from places:** (1) design: `told().rules.closable` exists. (2) story: `newGame(seed, { memory })`, `g.memory()` and `save().memory` carry `used()` from run to run (game-api, Between runs). (3) Everybody who writes in src/: no `**`, `Math.exp`, `Math.log`, `Math.sin` and the like. Their last digits differ between browsers, and a saved run then no longer fits. Use `src/kernel/exact.js` (exp, ln, pow, sin, sq). A comparison in a sort has to be written (b1 + b2) - (a1 + a2). `test/exact.test.js` checks both.
 <!-- places -->
+
+From story (#25), for balance: steps the chains lack, most useful first. Counts from 48 runs of 30 days.
+1. The one who was named seldom learns who it was: 52 of 252 arrests after a report, 7 of 63 names given in the cells. A way to find out after release (a guard says it, a file is seen, a neighbour noticed the bread).
+2. Nobody notices the bread an informer is paid. Somebody of the same home or stairs could ask, and be lied to.
+3. A pact is hardly ever broken by choice (brokenword 'the night X did not come': 1). One who loses heart, and has to meet the other one next day.
+4. Blackmail (230) is over after one payment: no second demand, no refusal, no telling.
+5. When a petition to free somebody works (35 of 184), the freed person is not told who asked, and the one who asked is owed nothing.
+6. A name given in the cells has no price for the giver afterwards, unless they confess.
+7. The two sacks (sec blamed): the one who took them could own up, or be asked to their face.
+<!-- story -->

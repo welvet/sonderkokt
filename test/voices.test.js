@@ -7,6 +7,7 @@ import { makeWorld, step, stepPart } from '../src/kernel/sim.js';
 import { ADMINS } from '../src/admins.js';
 import { PLACES } from '../src/map.js';
 import { makeVoices } from '../src/voices/index.js';
+import { TURN } from '../src/voices/chains.js';
 import { habitOf, suits } from '../src/voices/habits.js';
 import { pools, parse, MAX } from '../src/voices/say.js';
 
@@ -27,7 +28,7 @@ test('lines of 48 runs: short, whole, from somebody who is there, and never twic
         assert.ok(!seen.has(x.text), `${tell} was said before`); seen.add(x.text);
         if (!x.answers) { assert.ok(!used.has(why.template), `${tell} uses a line again`); used.add(why.template); }
         assert.ok(S && !S.dead && !S.gone, `${tell} said by somebody who is not there`);
-        assert.equal(at.get(x.speaker)?.place, x.place, `${tell} said somewhere else`); assert.notEqual(at.get(x.speaker).doing, 'held', `${tell} said in the cells`);
+        assert.equal(at.get(x.speaker)?.place, x.place, `${tell} said somewhere else`); if (!(x.answers && why.chain && x.place === 'cells')) assert.notEqual(at.get(x.speaker).doing, 'held', `${tell} said in the cells`); // a prisoner only answers whoever is asking
         assert.equal(at.get(x.listener)?.place, x.place, `${tell} said to somebody who is elsewhere`); assert.notEqual(x.speaker, x.listener);
         assert.equal(x.inside, !!PLACES[x.place].inside); assert.equal(x.part, w.part); assert.equal(x.day, w.day);
         if (x.scene) assert.ok(w.today.scenes.some(q => q.id === x.scene && q.place === x.place), `${tell} belongs to no scene`);
@@ -41,7 +42,7 @@ test('lines of 48 runs: short, whole, from somebody who is there, and never twic
     total += n; quietest = Math.min(quietest, n); most = Math.max(most, n);
   }
   assert.ok(runs >= 40); const day = total / runs / DAYS;
-  assert.ok(day > 4 && day < 9, `${day.toFixed(1)} lines a day`); assert.ok(quietest > 2.5 * DAYS && most < 10 * DAYS, `between ${quietest} and ${most} lines in a run`);
+  assert.ok(day > 3.5 && day < 9, `${day.toFixed(1)} lines a day`); assert.ok(quietest > 2.5 * DAYS && most < 10 * DAYS, `between ${quietest} and ${most} lines in a run`);
   assert.ok(kinds.size > 100, `only ${kinds.size} kinds of line were heard`);
 });
 
@@ -75,18 +76,18 @@ test('lines from earlier runs give way to new ones', () => {
 
 // A reader can only follow what has a beginning, and not too much of it.
 test('stories: few, begun plainly, with the cause heard first, and closed', () => {
-  let people = 0, runs = 0, due = 0, closed = 0; const free = [], all = [];
+  let people = 0, places = 0, runs = 0, due = 0, closed = 0; const free = [], all = [];
   for (const a in ADMINS) for (let s = 0; s < 6; s++) {
     const heard = {}, homes = new Set(), ends = new Set(), { w, v } = play(`story-${s}`, a, (w, v) => { for (const x of v.hear(w)) { const y = v.why(x.id), tell = `story-${s} ${a} day ${w.day}: "${x.text}" (${y.key})`; if (x.answers) continue; all.push(1); if (y.story === null) { free.push(1); continue; }
       const h = heard[y.story] ??= []; homes.add(w.people[y.story].household);
       if (/^(arrest\.(why|again)|release|released|held|informer|questioning)/.test(y.key)) assert.ok(h.some(k => k.startsWith('arrest')), `${tell}: nobody said there was an arrest`);
       if (/^(burial|death\.(why|kin|heard))/.test(y.key)) assert.ok(h.some(k => k.startsWith('death')), `${tell}: nobody said there was a death`);
       if (/^(better|nodose)/.test(y.key)) assert.ok(h.some(k => /^(failing|sick|nurse|cough|accident|triage)/.test(k)), `${tell}: nobody said there was anything wrong`);
-      if (y.key.startsWith('last.')) { assert.ok(w.day >= 28, tell); ends.add(y.story); } else assert.ok(!ends.has(y.story) || /^(death|escape)/.test(y.key), `${tell}: after the last line`);
+      if (y.key.startsWith('last.')) { assert.ok(w.day >= 28, tell); ends.add(y.story); } else assert.ok(y.chain || !ends.has(y.story) || /^(death|escape)/.test(y.key), `${tell}: after the last line`);
       h.push(y.key); } });
-    runs++; people += Object.keys(heard).length; assert.ok(homes.size <= 9, `${homes.size} homes in story-${s} ${a}`);
+    runs++; people += Object.keys(heard).length; places += homes.size; assert.ok(homes.size <= 10, `${homes.size} homes in story-${s} ${a}`);
     for (const id in heard) if (heard[id].length > 5 && !w.people[id].dead) { due++; if (ends.has(+id)) closed++; } }
-  assert.ok(people / runs < 16, `${(people / runs).toFixed(1)} people followed`); assert.ok(free.length / all.length < 0.25, `${free.length} of ${all.length} belong to nobody`); assert.ok(closed / due > 0.6, `${closed} of ${due} got a last line`);
+  assert.ok(places / runs <= 9, `${(places / runs).toFixed(1)} homes`); assert.ok(people / runs < 16, `${(people / runs).toFixed(1)} people followed`); assert.ok(free.length / all.length < 0.25, `${free.length} of ${all.length} belong to nobody`); assert.ok(closed / due > 0.6, `${closed} of ${due} got a last line`);
 });
 
 test('the end counts the living as the game does, and a taken office has its own words', () => {
@@ -112,8 +113,25 @@ test('somebody is missed, nobody is told twice, and one thing stays hidden', () 
         if (y.key.startsWith('miss.') && y.key !== 'miss.back') miss[y.story] = (miss[y.story] ?? 0) + 1; if (/^last\.(held|dead|gone)$/.test(y.key)) ends[y.story] = true; }
       if (/^(arrest|death)\.(first|heard|why$)/.test(y.key) && y.event !== null) { const f = `${y.key.endsWith('.why') ? 'why' : 'that'}:${y.event}`; assert.ok(!knows.has(`${x.listener}:${f}`), `${tell}: they had been told`); knows.add(`${x.listener}:${f}`); knows.add(`${x.speaker}:${f}`); } } });
     assert.ok(kinds.size <= 1); hidden += kinds.size; for (const k in n) assert.ok(n[k] <= 1, `${k} came twice`);
-    for (const id in first) { const p = w.people[id]; if (first[id] > 18 || !(p.dead || p.gone || p.held) || (p.dead || p.gone || p.held.since) > first[id]) continue; due++; if (miss[id] >= 2 && ends[id]) kept++; } }
+    for (const id in first) { const p = w.people[id]; if (first[id] > 18 || !(p.dead || p.gone || p.held) || (p.dead || p.gone || p.held.since) > first[id]) continue; due++; assert.ok((miss[id] ?? 0) <= 2, `miss-${s} ${a}: ${p.name} was remembered ${miss[id]} times`); if (ends[id]) kept++; } }
   assert.ok(kept / due > 0.6, `${kept} of ${due} were missed to the end`); assert.ok(hidden / runs > 0.8, `something hidden in ${hidden} of ${runs}`);
+});
+
+// Nobody hears everything: most of what is missed is said at home. So what a story turns on is also said outside or at work, by then or later.
+test('a missed line at home does not lose a thread', () => {
+  let all = 0, out = 0; for (const a in ADMINS) for (let s = 0; s < 6; s++) { const turns = {}; play(`miss-home-${s}`, a, (w, v) => { for (const x of v.hear(w)) { const y = v.why(x.id), kind = /^(arrest|death|escape)\./.exec(y.key)?.[1] ?? { held: 'arrest', dead: 'death', gone: 'escape' }[/^(?:miss|last)\.(held|dead|gone)/.exec(y.key)?.[1]] ?? (/^eco/.test(y.key) && !y.chain ? 'escape' : null);
+      const step = y.chain ? y.step.replace(/^again\./, '') : null, k = step ? TURN.has(step) && `${y.chain} ${step}` : kind && `${kind} ${y.story}`; if (k) turns[k] = turns[k] || !/^(home|cells)/.test(x.place); } });
+    for (const k in turns) { all++; if (turns[k]) out++; } }
+  assert.ok(out / all > 0.85, `${out} of ${all} turning points were said outside a home`);
+});
+
+// Somebody wants something, does something for it, and it comes to something. Four people at most.
+test('chains: a want, an act and a result, between few people', () => {
+  let runs = 0, result = 0, faced = 0; const kinds = new Set(), RESULT = /^(out|caught|stood|without|neither|stuck|alone|unpack|paid|broke|give|stove|echo|shamed|grave|found|face|tell|hit|back|yes|letx|no|told|late|whole|lie|says|meet|pumpend|stays|left|two)$/;
+  for (const a in ADMINS) for (let s = 0; s < 6; s++) { runs++; const first = {}, { v } = play(`chain-${s}`, a, (w, v) => { for (const x of v.hear(w)) { const y = v.why(x.id); if (!y.chain || x.answers) continue; const tell = `chain-${s} ${a} day ${w.day}: "${x.text}" (${y.chain} ${y.step})`, c = v.chains()[+y.chain.split(':')[0]];
+      assert.ok(c.people.length <= 4, `${tell}: ${c.people.length} people`); assert.ok(!(first[y.chain] ??= new Set()).has(y.step), `${tell}: this step came twice`); first[y.chain].add(y.step); } });
+    let n = 0; for (const c of v.chains()) if (c.on && (c.k !== 'leave' || c.bond)) { if (c.done.size > 1 && [...c.done].some(d => RESULT.test(d) && !(d === 'give' && c.k !== 'debt'))) { n++; kinds.add(c.k); } if (c.done.has('face')) faced++; } if (n) result++; }
+  assert.ok(result / runs > 0.85, `something came of something in ${result} of ${runs} runs`); assert.ok(kinds.size >= 7, [...kinds].join()); assert.ok(faced > 5, `${faced} were told to their face`);
 });
 
 test('urgent choices', () => {

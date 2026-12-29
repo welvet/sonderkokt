@@ -21,16 +21,16 @@ const INSTEAD = { letters: (t, P) => t.done && around(P(t.who)) ? ['out', t.othe
 
 export function makeHidden() {
   let it = null, wait = null; const P = w => id => w.people[id];
-  function choose(w) {
+  function choose(w, cast) {
     const r = stream(w.seed, 'voices-hidden'); wait ??= r() < 0.3 ? 12 : 0;
     const asked = w.ev.find(e => e.type === 'fac-order' && e.order === 'order-name' && e.obeyed && w.day <= 20 && around(P(w)(e.actor)) && around(P(w)(e.target)) && w.ev.some(i => i.type === 'inform' && i.actor === e.actor && i.causes?.includes(e.id)));
-    if (wait && asked && w.day <= wait + 8) { const i = w.ev.find(i => i.type === 'inform' && i.actor === asked.actor && i.causes?.includes(asked.id)); return { kind: 'order', who: asked.actor, other: asked.target, x: i.about ?? i.target, ev: asked.id, from: w.day }; }
-    if (w.day < wait) return null; const all = (w.sec ?? []).filter(t => PLAN[t.kind] && !t.done && t.born <= 1 && around(P(w)(t.who)) && (t.other === null || around(P(w)(t.other)))); r();
-    return all.length ? { ...all[Math.floor(stream(w.seed, 'voices-hidden-which')() * all.length)], from: 0, of: true } : null;
+    if (wait && asked && w.day <= wait + 8 && cast.has(asked.actor)) { const i = w.ev.find(i => i.type === 'inform' && i.actor === asked.actor && i.causes?.includes(asked.id)); return { kind: 'order', who: asked.actor, other: asked.target, x: i.about ?? i.target, ev: asked.id, from: w.day }; }
+    if (w.day < wait || w.day > 18) return null; const all = (w.sec ?? []).filter(t => PLAN[t.kind] && !t.done && t.born <= 1 && around(P(w)(t.who)) && (t.other === null || around(P(w)(t.other))) && (cast.has(t.who) || (w.day > 7 && cast.has(t.other)) || w.day > 12) && (t.other === null || cast.has(t.other) || w.day > 7)); // about people already heard of, if there is one r();
+    return all.length ? { ...all[Math.floor(stream(w.seed, 'voices-hidden-which')() * all.length)], from: w.day, of: true } : null;
   }
-  function topics(w, add) {
-    if (!it) { const t = choose(w); if (!t) return; it = { t, beat: 0, last: -9, instead: false }; }
-    const t = it.t.of ? w.sec.find(q => q.id === it.t.id) ?? it.t : it.t, p = P(w), late = it.t.from > 2, start = late ? it.t.from + [0, 1, 4, 9][it.beat] : START[it.beat];
+  function topics(w, add, cast) {
+    if (!it) { if (w.day < 4) return; const t = choose(w, cast); if (!t) return; it = { t, beat: 0, last: -9, instead: false }; }
+    const t = it.t.of ? w.sec.find(q => q.id === it.t.id) ?? it.t : it.t, p = P(w), late = it.t.from > 2, start = late ? it.t.from + (it.t.of ? [0, 4, 8, 13] : [0, 1, 4, 9])[it.beat] : START[it.beat];
     const near = (id, ...not) => w.people.filter(q => around(q) && q.t.age > 14 && q.id !== id && !not.includes(q.id) && (q.block === p(id).block || q.post === p(id).post)).map(q => q.id);
     const put = (key, s, to, x, o = {}) => { if (typeof to === 'number' && !around(p(to))) return; for (const i of [].concat(s)) if (around(p(i))) add(key, i, to, { x: x ?? undefined, hid: it.t.kind, beat: it.beat, loose: true, secret: it.t.kind !== 'credit', ev: `hid${it.t.kind}`, w: 3.2 + Math.min(0.8, (w.day - it.last) * 0.05), slots: { word: t.word }, how: 'did', truth: 'lie', ...o }); };
     if (it.last > 0 && w.day - it.last < (late ? 2 : GAP)) return;
