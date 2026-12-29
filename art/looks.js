@@ -11,7 +11,7 @@ export const LOOK = {
     sack: '#7d735f', bread: '#a5794a', crate: '#75695a', drum: '#435257', glass: '#7f9ba0', smoke: '#59666d', trim: '#4a555a', window: '#f0a852', windowCool: '#9fb9c4', windowOff: '#151c21', edge: '#a9bcc6', roof: '#2b353b', roof2: '#2f373a', roof3: '#2c3838', wet: '#6d7a80',
     flame: '#ff9a3c', lampOn: '#ffc77c', lampCool: '#c4dde8', grow: '#d6e2c0', lampOff: '#262e33',
     skin1: '#b58f76', skin2: '#8c6a53', skin3: '#c7a68e', hairGrey: '#8f918d', hairDark: '#272321', hairFair: '#86714f', hairRed: '#6b4230',
-    coatNavy: '#4a5a69', coatOlive: '#686b50', coatBrown: '#6f5d4d', coatGrey: '#747c7f', coatBone: '#97917f', shawl: '#7b5a50', scarf: '#8d8055', shirt: '#a6a89c', uniform: '#2c353b', coverall: '#76644a', coverallBlue: '#566d78', medic: '#a3aca6', apron: '#8d8a7a', leather: '#4b3f35', trousers: '#353d42', trousers2: '#463f38', childA: '#8c6f52', childB: '#a08c4c', childC: '#5f7a80', boots: '#1d2123', glove: '#393a38' },
+    coatNavy: '#4a5a69', coatOlive: '#686b50', coatBrown: '#6f5d4d', coatGrey: '#747c7f', coatBone: '#97917f', shawl: '#7b5a50', scarf: '#8d8055', shirt: '#a6a89c', uniform: '#3a464e', coverall: '#76644a', coverallBlue: '#566d78', medic: '#a3aca6', apron: '#8d8a7a', leather: '#4b3f35', trousers: '#353d42', trousers2: '#463f38', childA: '#8c6f52', childB: '#a08c4c', childC: '#5f7a80', boots: '#1d2123', glove: '#393a38' },
 };
 // The light of one day, by the clock in minutes. Between two entries everything is mixed. sky and ground light the shadows;
 // sun is colour, strength, direction (0 from the south, positive from the east) and height; fog is what the edges and the wall fade into; lamps 0 to 1.

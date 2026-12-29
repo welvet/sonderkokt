@@ -52,3 +52,11 @@ Taste known so far: nothing beyond what is decided above. Add each comment the o
 
 - The cold, dark, chamfered look is approved.
 - More space: a clearly larger ground, open concrete, and outdoor places that can be seen from every side. Readability of people and events comes before detail.
+
+## The owner on the finished screen (29 December)
+"wow. wow. wow. that's really good! Lets add chamfer and some shadows to the ui elements. I think the font looks amazing, the colors, just a bit too big and not polished. We need them to feel of the game somehow."
+
+- Done: plates like the buildings (steel, cut corners, pale upper edge, bolts), pressed keys, paper for words, short hard shadows, 16 px text and a 32 px clock. The rules are on `interface-look`.
+- No speed keys and no pause: one pace, a stop between days, one save.
+- People must be easy to see at every hour. Whoever knocks at a door carries a hand lamp, which lights the door and the people at it.
+<!-- design -->

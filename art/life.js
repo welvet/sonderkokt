@@ -53,6 +53,16 @@ export function life(k, tile, line) {
     k.rod(0.9, 0.18, -0.5, 0.22, 0.14, 'black', { seg: 8 }); k.pipe([[0.2, 0.6, 0], [0.5, 0.85, 0.2], [0.9, 0.05, 0.5]], 0.035, 'copper'); note(k, -0.2, 0.3, 0.92);
   });
   bench(k, -15, 24, 0, 1.3); k.box(-15.3, 0.49, 24, 0.4, 0.05, 0.08, 'metal', { cut: false, ry: 0.5 }); k.box(-14.8, 0.49, 24, 0.3, 0.06, 0.06, 'rust', { cut: false, ry: -0.3 });
+  // Inside the gate: where whoever comes in is stopped, weighed and looked at. The arm has been up for a long time.
+  const [ax, az] = SITES.gate; k.at(ax - 3.9, 0, az + 6.6, 0, () => { k.slab(0, 0, 0, 0.4, 1.1, 0.4, 'rib', { cut: 0.1 }); k.box(0.85, 1.9, 0, 3, 0.12, 0.12, 'wallPale', { rz: 0.95, cut: false }); k.slab(-0.1, 0, -1.6, 0.8, 0.85, 1.7, 'plate', { cut: 0.1 }); k.box(-0.1, 0.86, -1.4, 0.4, 0.03, 0.5, 'paper', { flat: true }); k.slab(-0.1, 0, -3.1, 1, 0.14, 1, 'machine2', { cut: 0.12 }); k.box(-0.5, 0.14, -3.1, 0.12, 1.3, 0.12, 'metalDark'); k.rod(-0.42, 1.45, -3.1, 0.22, 0.08, 'metal', { seg: 8 }); }); for (const z of [5.4, 7.6]) tile(ax, az + z, 5.6, 0.14, 'line', 0.021);
+  // What the machines read: squares on the floor where their lines meet, and hatches at their height beside the doors made for people.
+  for (const [x, z] of [[7.3, 2.1], [-15.6, -7.5], [7.3, 14.1]]) { tile(x, z, 0.9, 0.9, 'line', 0.021); for (let i = 0; i < 9; i++) if ((i * 5 + Math.round(x)) % 3) tile(x - 0.26 + (i % 3) * 0.26, z - 0.26 + Math.floor(i / 3) * 0.26, 0.24, 0.24, 'black', 0.023); }
+  for (const [x, z, a] of [[dx - 4.7, dz + 3.14, 0], [SITES.workshop[0] + 2.2, SITES.workshop[1] + 2.75, 0], [SITES.kitchen[0] + 1.9, SITES.kitchen[1] - 2.6, Math.PI]]) k.at(x, 0, z, a, () => { k.box(0, 0.05, 0, 0.95, 0.85, 0.08, 'metalDark', { cut: false }); for (let i = 0; i < 4; i++) k.box(0, 0.12 + i * 0.18, 0.05, 0.8, 0.13, 0.04, 'plateDark', { cut: false }); });
+  // Beside the workshop, scrap sorted into bins: wire, plate, glass. By the depot door, sand and a hose for a fire.
+  k.at(-16.4, 0, 18.2, Q, () => { for (const [i, c] of [[0, 'copper'], [1, 'metal'], [2, 'wallPale']]) { k.slab(i * 1.25 - 1.25, 0, 0, 1.1, 0.75, 0.9, 'plateDark', { cut: 0.1 }); k.slab(i * 1.25 - 1.25, 0.6, 0, 0.85, 0.3, 0.65, c, { cut: 0.2, bevel: 0.15 }); } });
+  k.at(dx - 0.9, 0, dz + 3.3, 0, () => { k.ring(0, 1.2, 0, 0.32, 0.09, 'rust', { seg: 8 }); k.box(0, 0.85, -0.08, 0.1, 0.7, 0.1, 'metalDark'); for (const x of [-0.55, 0.5]) k.cyl(x, 0, 0.1, 0.17, 0.32, 'drum', { seg: 6 }); });
+  // The bell of the hall: a cut length of rail on a post. Whoever wants people to come hits it.
+  k.at(SITES.hall[0] - 1.7, 0, SITES.hall[1] + 3.7, 0, () => { k.box(0, 0, 0, 0.14, 2.1, 0.14, 'woodDark', { cut: false }); k.box(0.3, 2, 0, 0.75, 0.12, 0.12, 'woodDark', { cut: false }); k.box(0.55, 1.15, 0, 0.12, 0.75, 0.12, 'rust', { cut: false }); });
 }
 // The front of a block, seen while it is closed. Every home has mended its own, so no two blocks look the same.
 export function doorsteps(roof, letter, H, D, uz, U) {

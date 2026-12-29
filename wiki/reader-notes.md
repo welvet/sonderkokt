@@ -77,3 +77,29 @@ Three random people from new runs, each with the person they speak with most, st
 - "Who did that to your face?" two days after he had looked at her injuries.
 - Wrong mouth: a medal "years ago" from a man of 26; a workshop foreman aged 16.
 <!-- lead -->
+
+## Round 4, 29 December: spoken lines, fewer stories at a time
+
+Same method and questions as round 3, new runs, new readers.
+
+| | can follow | care | sound like people | originality | read on |
+|---|---|---|---|---|---|
+| Freya and Berit | 4 | 5 | 7 | 6 | 5 |
+| Oskar and Gregor | 5 | 6 | 7 | 6 | 6 |
+| Casimir and Piotr | 6 | 7 | 7 | 7 | 7 |
+| **Average** | **5.0** | **6.0** | **7.0** | **6.3** | **6.0** |
+| Round 3 | 4.0 | 5.3 | 7.3 | 6.0 | 5.3 |
+
+**Works:** the tune, the held place in the queue ("Mine. Ines put it there."), "You can finish that. We'll wait.", "Signe went without her coat."
+
+**All three said**
+- The last week lets go of the people we followed. Someone taken must be missed by the person closest to them, more than once.
+- Labels nobody would say: "my mother Yara", "my sister Lena", "my son Gregor".
+- Habits of speech pasted on: "eh?", "I suppose", "Listen."
+
+**Also**
+- Two people give each other the same news. Someone who was told, knows.
+- Viktor says he is going, and the same day nobody will tell her where he is.
+- Stray lines: glove, chair, key, driver, Greta, Nils.
+- The same lines turn up in different runs: the form, upside down, hated snow, did the stairs, went without a coat, "They said, who?"
+<!-- lead -->
