@@ -1,0 +1,1 @@
+{"name":"sonderkokt","version":"0.0.1","private":true,"type":"module","scripts":{"test":"node --test","run30":"node src/cli.js run","story":"node src/cli.js story","stats":"node src/cli.js stats"},"dependencies":{"three":"^0.188.0"}}

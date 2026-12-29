@@ -1,0 +1,56 @@
+# Reader notes
+
+Random lives, given to fresh readers as outlines for short fiction. They are never told where the outlines come from. Keep it that way.
+
+## Round 1, 29 December: all packs, before balancing, every line printed
+
+| | causality | character | stakes | originality | shape | would read |
+|---|---|---|---|---|---|---|
+| Otto | 5 | 6 | 6 | 7 | 4 | 5 |
+| Hanne | 4 | 6 | 5 | 8 | 4 | 5 |
+| Florian | 4 | 5 | 5 | 7 | 4 | 5 |
+| Armin and Otto | 4 | 5 | 5 | 7 | 4 | 5 |
+| **Average** | **4.3** | **5.5** | **5.3** | **7.3** | **4.0** | **5.0** |
+
+**All four said:** the story is there, but the reader has to dig it out. Details are excellent, most beats only follow one another, the middle is crowded with names, and there is no ending, only a pile-up and a stop.
+
+**What worked:** a small act that pays off weeks later. A man hides that he cannot read, then signs a paper he should not have. "He knocked, and read out her full name" comes back at the end as "Sabine already had a coat on." Letters forged in a dead man's name. A warning given in kindness, then used as evidence.
+
+**Faults in logic or information**
+- A wife's fate is mentioned but how it happened is missing (Florian, Jana). The largest hole any reader found.
+- Someone is beaten to death and we never learn by whom or why (Hanne).
+- A guard is sent to bring in someone already reported as taken, and the same person is arrested twice with no release in between.
+- "Georg knew he had beaten Georg": blackmail by the victim, worded as a discovery.
+- Sealed letters are written to people the writer betrayed, and never opened. Three in one life, none of which mattered.
+- A petition "about the office's silence", meaning about the last petition. Accidentally funny.
+- "Said aloud what he had only thought": readers want to know what he said.
+- Someone is introduced as a partner, then becomes a lover on day 1.
+- The same person is accused twice of the same thing as if it were new.
+- An outburst names a cause that has nothing to do with the thread of the life.
+
+**Repeated within one life:** sat with him, sealed letters, the flour sack in the same words, questioned until morning, prisoners' letters, begun to keep count.
+
+## Round 2, 29 December: after balancing, with outlines that select a thread
+
+| | causality | character | stakes | originality | shape | would read |
+|---|---|---|---|---|---|---|
+| Piotr (31, soft) | 4 | 4 | 3 | 4 | 3 | 4 |
+| Olga (32, steady) | 5 | 6 | 6 | 5 | 4 | 6 |
+| Anton (33, harsh) | 5 | 6 | 6 | 7 | 6 | 6 |
+| Janek (34, squeeze) | 5 | 5 | 6 | 5 | 6 | 6 |
+| **Average** | **4.75** | **5.25** | **5.25** | **5.25** | **4.75** | **5.5** |
+| Round 1 | 4.25 | 5.5 | 5.25 | 7.25 | 4.0 | 5.0 |
+
+Four other lives and four other readers, so small differences mean little. Shape, causality and "would read" are slightly up. Originality fell by two points, the only large change: the odd, specific details are being lost.
+
+**What worked:** "They hung a sheet across the middle, and argued about where the middle was." A petty lie that covers real violence: "told Cyril that Livia smelled, and always had." A man who would not give a name is handed one, and says "get out".
+
+**Faults, most common first**
+- **No reason given** for the act that drives the story: why Janek leaves, why Liesl wrecked the machine, why Livia informed, how Olga worked it out.
+- **Listed traits play no part.** "Loose with the truth" and "without ambition" are announced and never matter.
+- **The end is missing or unearned:** an escape set for five days later is never settled; a fever is mentioned for the first time when it kills.
+- **Missing step between two lines:** Ivo's arrest avenged on day 22, Ivo free on day 26, taken on day 27. Bruno is a friend, then a lover.
+- **Vague wording that relies on another line:** "five minutes were enough" (for what?), "said yes to Ivo" (to what?), "saw the handkerchief" (what about it?), "asked him for a name" (whose?).
+- **A big act without consequence:** a guard reads the true harvest aloud and is still trusted.
+- **Quiet lives** are fragments: three beats in thirty days.
+<!-- lead -->

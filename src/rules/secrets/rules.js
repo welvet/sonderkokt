@@ -1,0 +1,93 @@
+import { witnesses, release, attach } from '../../api.js';
+import { threads, WHAT, own, P, he, his, him, Cap, say, push, eff, call, kept, warm, around, here, adult, best, shift, hear, reveal, heard, wrongedBy, listener, homeOf, event } from './_threads.js';
+// The weight of something unspoken, and the ways it gets out.
+const HEAVY = { buried: 0.3, reporter: 0.2, radio: 0.1, cuckoo: 0.1 };
+const all = (w, p) => threads(w).filter(t => t.who === p.id && !t.done);
+
+const KIND = [q => `${q.name} put the kettle on and asked nothing.`, q => `${q.name} asked how long, and then moved over to make room on the bench.`, q => `${q.name} got up, shut the window, and sat down again.`, q => `${q.name} said, "I wondered," and went on peeling.`];
+const COLD = [q => `${q.name} said it was late.`, q => `${q.name} asked who else knew, and looked at the door.`];
+const confide = { cd: 6, can: (w, p) => { if (p.s.secrecy < 0.35 || !adult(p)) return null; for (const t of all(w, p)) { if (t.confided !== undefined) continue; const bar = [wrongedBy(t), t.other, t.child]; const q = best(w.people.filter(q => q !== p && around(q) && adult(q) && !heard(t, q) && !bar.includes(q.id) && warm(p, q.id) > 0.45 && p.ties[q.id].trust > 0.4), q => p.ties[q.id].trust + 0.3 * warm(p, q.id)); if (q) return { t, q }; } return null; },
+  terms: (w, p, { t, q }) => [[-0.16], [0.75 * p.s.secrecy, t.ev], [0.25 * p.ties[q.id].trust], [-0.3 * p.s.fear], [-0.1 * p.s.numb], [-(HEAVY[t.kind] || 0)]],
+  do: (w, p, { t, q }) => { t.confided = q.id; push(p, 'secrecy', -0.55, 'life'); push(p, 'hope', 0.12, t.ev); const cold = warm(q, p.id) < 0.25 || (HEAVY[t.kind] >= 0.2 && eff(q, 'compassion') < 0.45);
+    say(w, p, `Told ${call(w, p, q.id)} that ${own(w, t)}. ${(cold ? COLD : KIND)[(q.id + t.id) % (cold ? 2 : 4)](q)}`, t.ev, 5); say(w, q, `${p.name} told ${him(q)} that ${own(w, t)}. ${cold ? `${Cap(he(q))} wished ${he(p)} had not.` : `${Cap(he(q))} said it would go no further.`}`, t.ev, 4);
+    shift(q, p.id, cold ? -0.25 : 0.12); shift(p, q.id, cold ? -0.2 : 0.12); reveal(w, t, q, 'told', p.id); } };
+
+const ownUp = { cd: 7, can: (w, p) => { for (const t of all(w, p)) { const o = wrongedBy(t) ?? (t.kind === 'credit' ? t.other : null); if (o === null || !around(P(w, o))) continue; if (t.kind !== 'credit' && heard(t, P(w, o))) continue; return { t, o: P(w, o), q: P(w, o) }; } return null; },
+  terms: (w, p, { t }) => [[-0.22], [0.5 * p.s.secrecy, t.ev], [0.45 * p.s.shame, 'shame'], [0.4 * p.t.scruple], [-0.3 * p.s.fear], [-(HEAVY[t.kind] || 0)], [p.s.health < 0.4 ? 0.15 : 0], [t.kind === 'cells' && P(w, t.from).dead ? 0.2 : 0]],
+  do: (w, p, { t, o }) => { if (t.kind === 'credit') { t.done = true; push(p, 'standing', -0.3, t.ev); push(p, 'shame', -0.5, t.ev); push(p, 'secrecy', -0.8, 'life'); push(o, 'standing', 0.3, t.ev); push(o, 'file', 0.15, t.ev); shift(o, p.id, 0.2);
+      say(w, p, `Was thanked for the pump house, and said in front of the queue that it had been ${o.name}. Went home without ${his(p)} bread.`, t.ev, 5); say(w, o, `${p.name} told the whole queue who had really gone into the pump house. By evening a guard had asked what ${he(o)} was doing there at that hour.`, t.ev, 5); return; }
+    if (t.kind === 'letters') say(w, p, `Took pen and paper to ${o.name} and wrote one line in ${t.brother}'s hand while ${o.name} watched.`, t.ev, 5);
+    if (t.kind === 'cuckoo') say(w, p, `Told ${call(w, p, o.id)} whose child ${P(w, t.child).name} was.`, t.ev, 5);
+    if (t.kind === 'words') say(w, p, `Told ${call(w, p, o.id)} what ${P(w, t.dead).name} had really said.`, t.ev, 5);
+    reveal(w, t, o, 'told', p.id); } };
+
+// Someone who knows decides that the person it was kept from ought to know.
+const carry = { cd: 5, can: (w, p) => { if (!adult(p)) return null; for (const t of threads(w)) { if (t.done || !heard(t, p) || p.id === t.other || p.id === t.who) continue; const o = wrongedBy(t); if (o === null || o === p.id) continue; const q = P(w, o); if (around(q) && !heard(t, q) && warm(p, q.id) > 0.1) return { t, q }; } return null; },
+  terms: (w, p, { t, q }) => [[0.05], [0.4 * warm(p, q.id)], [-0.45 * warm(p, t.who)], [0.25 * p.t.scruple], [0.25 * p.s.secrecy, t.ev], [0.2 * p.s.anger], [t.confided === p.id ? -0.15 : 0], [-0.2 * p.s.fear]],
+  do: (w, p, { t, q }) => { const k = P(w, t.who); push(p, 'secrecy', -0.4, 'life'); say(w, p, `Went to ${call(w, p, q.id)} and said that ${WHAT[t.kind](w, t)}.`, t.ev, 4); if (t.confided === p.id && here(k)) { shift(k, p.id, -0.7); push(k, 'anger', 0.3, t.ev); say(w, k, `Had told one person. Now ${q.name} knew.`, t.ev, 5); } reveal(w, t, q, 'heard', p.id); } };
+
+const claimBack = { cd: 9, can: (w, p) => { const t = threads(w).find(t => t.kind === 'credit' && !t.done && t.other === p.id && around(P(w, t.who))); return t && adult(p) && w.day > 6 ? { t, q: P(w, t.who) } : null; },
+  terms: (w, p, { t }) => [[-0.2], [0.5 * p.s.anger, t.ev], [0.4 * p.s.hunger, 'hunger'], [0.3 * eff(p, 'bold')], [0.2 * p.s.efficacy], [-0.4 * p.s.fear], [-0.3 * p.s.file]],
+  do: (w, p, { t, q }, r) => { t.done = true; const e = event(w, 'claimed', { actor: p.id, target: q.id, about: q.id, pub: true, causes: [t.ev], label: `the quarrel over the pump house`, did: () => `claimed the pump-house rescue` }), won = 0.5 + 0.5 * (p.s.standing - q.s.standing) + 0.3 * eff(p, 'bold') - 0.4 * p.s.repute > 0.3 + 0.4 * r(); push(p, 'file', 0.2, e.id);
+    say(w, p, `Said in the bread queue who had really gone into the pump house. ${won ? `Named the four, and what each had been wearing.` : `Someone laughed. ${q.name} had been thanked for it for three years.`}`, e.id, 5);
+    if (won) { push(q, 'standing', -0.6, e.id); push(q, 'shame', 0.5, e.id); push(p, 'standing', 0.3, e.id); push(q, 'secrecy', -0.8, 'life'); say(w, q, `Heard ${p.name} say it aloud, and did not deny it. The woman in front took her hand off ${his(q)} sleeve.`, e.id, 5); }
+    else { push(p, 'standing', -0.3, e.id); push(p, 'anger', 0.3, e.id); push(p, 'grievance', 0.2, e.id); push(q, 'secrecy', 0.3, 'life'); push(q, 'shame', 0.35 * q.t.scruple, t.ev); shift(p, q.id, -0.6); say(w, q, `Told the queue that ${p.name} had been through a hard winter and should be left alone.`, e.id, 5); } } };
+
+// Two people know. One is in the cells.
+const pair = (w, p) => { const t = threads(w).find(t => t.kind === 'buried' && !t.done && [t.who, t.other].includes(p.id)); return t && { t, q: P(w, t.who === p.id ? t.other : t.who) }; };
+const nameFirst = { cd: 9, can: (w, p) => { const x = pair(w, p); return x && x.t.named === undefined && here(x.q) && (x.q.held || x.q.s.file > 0.5 || (x.t.dug && w.day - x.t.dug < 5)) ? x : null; },
+  terms: (w, p, { t }) => [[-0.05], [0.6 * p.s.fear, t.ev], [0.35 * p.s.secrecy, t.ev], [0.25 * p.t.conform], [-0.45 * eff(p, 'scruple')], [-0.3 * eff(p, 'compassion')], [-0.25 * eff(p, 'bold')]],
+  do: (w, p, { t, q }, r) => { t.named = p.id; const e = event(w, 'inform', { actor: p.id, target: q.id, about: q.id, source: t.ev, wrong: q.id !== t.who, causes: [t.ev], label: `the report against ${q.name}`, did: () => `given the police a name for the killing` }); push(q, 'file', 0.75, e.id); push(p, 'shame', 0.5, e.id); (p.sins ??= []).push({ ev: e.id, victim: q.id }); say(w, p, `Went to the police about the dye works before ${q.name} could. Said that ${he(p)} had only seen it, and gave one name.`, e.id, 5); witnesses(w, p, e, r, 0.08); } };
+const standBy = { cd: 9, can: (w, p) => { const x = pair(w, p); return x && x.q.held && x.t.named !== p.id ? x : null; },
+  terms: (w, p, { t }) => [[0.15], [0.35 * eff(p, 'compassion')], [0.3 * p.t.scruple], [0.2 * p.s.secrecy, t.ev], [-0.2 * p.s.fear]],
+  do: (w, p, { t, q }) => { push(q, 'hunger', -0.2, t.ev); push(q, 'fear', -0.2, t.ev); shift(q, p.id, 0.3); push(p, 'file', 0.05, t.ev); say(w, p, `Stood in line at the cells with a parcel for ${q.name}. The guard asked how they knew each other. Said that they did not, much.`, t.ev, 5); say(w, q, `Was brought a parcel from ${p.name}. There was no note, and no need for one.`, t.ev, 4); } };
+
+// The printed table is wrong, and the person who let it go on is the one who must say so.
+const correct = { cd: 30, can: (w, p) => { const t = kept(w, p, 'margin'); if (!t || w.day < 12) return null; const b = w.people.find(q => q.post === 'farm' && q.rank && around(q) && q !== p); return b ? { t, b } : null; },
+  terms: (w, p, { t }) => [[-0.2], [0.45 * p.s.secrecy, t.ev], [0.4 * p.s.shame, 'shame'], [0.25 * p.s.efficacy], [0.2 * p.t.scruple], [0.12 * Math.min(2, t.names)], [-0.35 * p.s.fear]],
+  do: (w, p, { t, b }) => { t.done = true; push(p, 'secrecy', -0.8, 'life'); const ok = 0.5 * eff(b, 'scruple') + 0.4 * (1 - b.t.conform) + 0.3 * warm(b, p.id) + 0.3 * p.s.standing > 0.42, e = event(w, 'correction', { actor: p.id, target: b.id, pub: ok, causes: [t.ev], accepted: ok, label: ok ? 'the corrected table' : 'the correction nobody wanted', did: () => 'questioned the printed table' }); t.heard[b.id] ??= w.day;
+    say(w, p, `Took ${his(p)} sums to ${b.name} and said how long ${he(p)} had known. ${ok ? `${b.name} checked them twice, and then asked who else could do this.` : `${b.name} said that the table was printed.`}`, e.id, 5);
+    if (ok) { attach(w, 'city', 'sec-corrected', { cause: e.id }); push(p, 'hope', 0.3, e.id); push(p, 'shame', -0.3, e.id); push(p, 'standing', 0.1, e.id); push(b, 'belief', -0.15, e.id); say(w, b, `Rubbed out one figure on the feeding table and wrote another over it. ${Cap(he(b))} had never seen anyone do that.`, e.id, 5); }
+    else { push(p, 'efficacy', -0.25, e.id); push(p, 'grievance', 0.15, e.id); push(b, 'fear', 0.15, e.id); say(w, b, `Was shown by ${p.name} that the feeding table was wrong. Pinned it up again, a little straighter.`, e.id, 4); } } };
+
+const A = (id, a, at) => ({ kind: 'action', id, ...at, ...a });
+const has = (w, p, k, other) => threads(w).some(t => t.kind === k && !t.done && (t.who === p.id || (other && t.other === p.id)));
+const SIGNS = [[p => p.s.secrecy > 0.42, p => `a light under ${his(p)} door at three in the morning`], [p => p.past?.kind === 'lamp', () => 'stands near the north gate after work'], [(p, w) => has(w, p, 'reporter'), () => 'walks home by way of the old pump house'], [(p, w) => has(w, p, 'unread'), p => `never has ${his(p)} glasses`],
+  [(p, w) => has(w, p, 'radio') && p.s.fatigue > 0.3, () => 'hums a tune no one else knows'], [p => p.once.secLamp, () => 'keeps a lamp in the north window'], [(p, w) => has(w, p, 'letters'), () => 'buys more ink than anyone in the block'], [(p, w) => has(w, p, 'buried', true), () => 'will not walk past the dye works'], [(p, w) => has(w, p, 'cuckoo'), p => `keeps ${his(p)} child's hair cut very short`],
+  [(p, w) => has(w, p, 'credit', true) && !has(w, p, 'credit'), () => 'leaves the queue when the pump-house rescue is mentioned'], [(p, w) => has(w, p, 'steps'), () => 'sends everyone out before touching the regulator'], [(p, w) => threads(w).some(t => t.helper === p.id && !t.done), () => 'clocks in an hour before the shift'], [(p, w) => has(w, p, 'margin'), () => 'checks printed figures by hand, and says nothing'], [(p, w) => has(w, p, 'cells'), () => 'has started using the other stairs']];
+export default [
+  { kind: 'param', id: 'secrecy', base: 0, tau: 10, seen: 'never' }, // the weight of something unspoken
+  { kind: 'link', id: 'secrecy->fatigue', from: 'secrecy', to: 'fatigue', weight: 0.14, over: 0.3 },
+  { kind: 'link', id: 'secrecy->strain', from: 'secrecy', to: 'strain', weight: 0.05, over: 0.4, gain: p => 0.5 + p.t.scruple },
+  { kind: 'link', id: 'secrecy->trust', from: 'secrecy', to: 'trust', weight: -0.03, over: 0.4 },
+  { kind: 'link', id: 'hope->secrecy', from: 'hope', to: 'secrecy', weight: -0.05, over: 0.5 },
+  { kind: 'link', id: 'fear->secrecy', from: 'fear', to: 'secrecy', weight: 0.08, over: 0.45, when: (w, p) => !!kept(w, p) },
+  A('sec-confide', confide), A('sec-own-up', ownUp, { place: (w, p, { t, q }) => t.kind === 'credit' ? 'queue' : 'their home', meet: true, scene: 'confess' }), A('sec-carry', carry), A('sec-claim-back', claimBack, { place: 'queue', meet: true, scene: 'quarrel' }), A('sec-name-first', nameFirst, { place: 'police' }), A('sec-stand-by', standBy, { place: 'police', scene: 'give' }), A('sec-correct', correct, { place: 'farm', meet: (w, p, { b }) => [b] }),
+  { kind: 'modifier', id: 'sec-noted', label: 'a larger levy', days: 6, world: { levy: 1.06 } },
+  { kind: 'modifier', id: 'sec-overlooked', label: 'a levy that did not grow', days: 7, world: { levy: 0.94 } },
+  { kind: 'modifier', id: 'sec-corrected', label: 'the corrected table', days: 12, world: { grown: 1.05 } },
+  { kind: 'hook', id: 'pull', phase: 'sleep', run: w => { for (const t of threads(w)) { const p = P(w, t.who); if (!t.done && around(p)) push(p, 'secrecy', 0.02 + 0.045 * p.t.scruple, 'life'); } } },
+  // Anything learned through ordinary gossip lands here and gets its consequence.
+  { kind: 'hook', id: 'reaches', phase: 'night', run: w => { for (const t of threads(w)) for (const q of w.people) { if (!here(q) || heard(t, q) || q.id === t.who) continue; const k = q.knows.find(k => k.ev === t.ev && k.actor === t.who); if (k) hear(w, t, q, 'heard', k.from); } } },
+  // The person who gets the letters puts two and two together.
+  { kind: 'hook', id: 'adds-up', phase: 'evening', run: w => { for (const t of threads(w)) { if (t.kind !== 'letters' || t.done) continue; const o = P(w, t.other), p = P(w, t.who), away = !around(p); if (!around(o)) continue;
+    if (w.day - t.last > 8 && !t.gap) { t.gap = 1; if (away) t.clue++; push(o, 'hope', -0.2, t.ev); say(w, o, `Had no letter from ${t.brother} this week, or the week before.${away ? ` ${p.name} was gone too. ${Cap(he(o))} noticed that ${he(o)} had put the two together.` : ''}`, t.ev, 4); }
+    if (t.clue >= 2) reveal(w, t, o, 'guessed'); } } },
+  { kind: 'line', id: 'sleep-talk', param: 'secrecy', above: 0.46, weight: 5, ok: (p, w) => p.past?.kind === 'lamp' || !!kept(w, p),
+    text: (p, why, w) => { const q = listener(w, p), t = kept(w, p); return !t ? (q ? `Called out a name at night. At breakfast ${q.name} asked who Emmerich was. Nobody, ${he(p)} said.` : `Woke standing at the door in the dark, with one hand held out at the height of a child's.`) : q && !heard(t, q) ? `Woke to find ${call(w, p, q.id)} sitting up and looking at ${him(p)}. Had been talking in ${his(p)} sleep.` : `Began to sleep with a cloth between ${his(p)} teeth, because the walls were thin.`; },
+    then: (w, p) => { const t = kept(w, p), q = listener(w, p); if (t && q) reveal(w, t, q, 'sleep'); } },
+  // The floor comes up.
+  { kind: 'event', id: 'floor', place: 'queue', scope: 'city', once: true, chance: w => w.day > 7 && threads(w).some(t => t.kind === 'buried' && !t.done) ? 0.07 : 0,
+    run: w => { const t = threads(w).find(t => t.kind === 'buried' && !t.done), p = P(w, t.who), o = P(w, t.other), c = P(w, t.child), e = event(w, 'remains', { source: t.ev, about: c.id, pub: true, causes: [t.ev], label: 'the bones under the dye works', did: () => '' }); t.dug = w.day;
+      for (const q of [p, o]) if (here(q)) { push(q, 'fear', 0.4, e.id); push(q, 'secrecy', 0.3, 'life'); if (!q.held) say(w, q, `Was in the bread queue when it came down the line that a crew lifting bricks at the dye works had found a man, and a guard's belt.`, e.id, 5); }
+      if (here(c)) { push(c, 'grief', 0.5, e.id); push(c, 'anger', 0.3, e.id); if (!heard(t, c)) { c.mem.push({ ev: e.id, victim: c.id, blamed: 'unknown', strength: 0.75, day: w.day }); if (c.goal?.kind !== 'avenge') c.goal = { kind: 'truth', ev: e.id, for: c.id }; } say(w, c, `Was asked to look at a belt from under the dye works floor. ${Cap(his(c))} father had scratched an H inside the buckle.`, e.id, 5); } } },
+  { kind: 'reaction', id: 'pocket', on: 'arrest', run: (w, e, r) => { const p = P(w, e.target), t = kept(w, p, 'reporter') ?? kept(w, p, 'radio'); if (!t) return;
+    if (t.kind === 'reporter' && !t.paper) { const g = best(w.people.filter(q => around(q) && q.post === 'police'), q => q.rank); if (g) { t.paper = 1; t.pass = w.day; say(w, g, `Found a slip of cigarette paper in ${p.name}'s shoe, read it, and put it back. Had ${him(p)} moved to the warm cell.`, t.ev, 5); reveal(w, t, g, 'found'); } }
+    if (t.kind === 'radio' && w.policies.searches && r() < 0.4) { t.done = true; push(p, 'file', 0.4, t.ev); push(p, 'secrecy', -0.8, 'life'); say(w, p, `Was still in the cells when they pulled the tiles off ${his(p)} wall and carried the wireless out under a coat.`, t.ev, 5); } } },
+  { kind: 'hook', id: 'warm-cell', phase: 'morning', run: w => { for (const t of threads(w)) if (t.kind === 'reporter' && t.pass && P(w, t.who).held && w.day > t.pass) { t.pass = 0; const p = P(w, t.who); release(w, p, t.ev); say(w, p, `Was let out by a side door with no paper to sign. Told ${homeOf(w, p)[0]?.name || 'the neighbours'} there had been a mistake.`, t.ev, 4); push(p, 'repute', 0.25, t.ev); } } },
+  { kind: 'reaction', id: 'laughed', on: 'claim', run: (w, e) => { for (const t of threads(w)) if (t.kind === 'radio' && !t.done && t.n > 1 && !t.laughed) { const p = P(w, t.who); if (!around(p) || p.s.fear > 0.6) continue; t.laughed = 1; push(p, 'grievance', 0.15, e.id); push(p, 'file', 0.12, e.id); say(w, p, `Laughed when the loudspeaker gave the figures. It was a short laugh, but two people turned round.`, e.id, 4); } } },
+  { kind: 'reaction', id: 'under-the-sum', on: 'death', run: (w, e) => { if (e.how !== 'hunger' && !(e.how === 'illness' && P(w, e.target).s.hunger > 0.35)) return; for (const t of threads(w)) if (t.kind === 'margin' && !t.done) { const p = P(w, t.who), v = P(w, e.target); if (!around(p)) continue; t.names++; push(p, 'shame', 0.3, e.id); push(p, 'secrecy', 0.2, 'life'); say(w, p, t.names === 1 ? `Wrote ${v.name}'s name under the sum.` : `Wrote ${v.name}'s name under the others.`, e.id, t.names === 1 ? 5 : 4); } } },
+  // A statement signed unread comes home.
+  { kind: 'reaction', id: 'signed-unread', on: 'arrest', run: (w, e) => { for (const t of threads(w)) { if (t.kind !== 'unread' || t.paper === undefined || t.signed !== e.target || t.told || t.done) continue; const p = P(w, t.who), v = P(w, e.target); if (!around(p)) continue; t.told = 1; push(p, 'shame', 0.45, e.id); push(p, 'secrecy', 0.3, 'life'); (p.sins ??= []).push({ ev: t.paper, victim: v.id }); say(w, p, `Heard two women on the stairs say whose mark was on the paper that took ${v.name} away. Only then understood what ${he(p)} had signed.`, e.id, 5); } } },
+  ...SIGNS.map(([when, text], i) => ({ kind: 'sign', id: 'sec-sign' + i, when, text })),
+];

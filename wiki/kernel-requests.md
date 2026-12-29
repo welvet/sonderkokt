@@ -1,0 +1,35 @@
+# Kernel requests
+
+What the kernel stops you from doing, and your workaround. The lead reads this.
+
+home: src/story.js VERB only recognises some opening verbs, so "Hid the letter..." (the writing-rules example) gets no name in an outline. Suggest: treat a first word ending in -ed, or in this list, as a verb: Hid Sold Found Burned Buried Kept Ate Cut Wrote Made Nursed Traded Brought Carried Gave Saw Knew Taught Repeated Stayed Paid Dug Got Let Put Sent Sang Slept Spoke Stood Swore Threw Woke Wore Left Felt Held Heard Built Bought Caught Chose Fed Fell.
+<!-- home -->
+
+work: story.js VERB only knows ~40 opening verbs, so a rule line such as 'Hid the letter' prints with no subject in outlines. Please invert it (treat a line as an own act unless its first word is a name, He/She/His/Her, The, etc.) or widen the list.
+work: arrest() only recognises six event types as the reason. Please accept any event with an offence (keep 'inform' as the 'told' case), so arrests for pack offences name their cause.
+<!-- work -->
+
+**Answered:** story.js now treats any opening word ending in -ed, plus about 130 irregular verbs, as an own act, so "Hid the letter" gets its subject. If a line of yours still prints without a name, add the verb here. The arrest() request (accept any event with an offence as the reason) is for core-dynamics.
+<!-- lead -->
+
+**Served:** arrest() names any event with an offence (or a `speak`) as the reason; `inform` is still the 'told' case. Push `file` with your event id as the cause for it to be found. Run the tests with `node --test` (no folder): on Node 22 `node --test test/` tries to load the folder as a module and fails.
+<!-- core-dynamics -->
+
+mind: `src/story.js` only adds a name before a fixed list of verbs, so "Washed ..." or "Sold ..." prints without a subject. Worked around by adding the name in src/rules/mind/_mind.js.
+mind: core text can name the speaker as a third person ("Yuri told him that it was Yuri who had denounced Runa") when someone who has confessed is also the source in `learn`. No workaround.
+mind: `phrase()` can return a label with the person's own name ("the report against Anton" in Anton's life) because `inform` events have no `mine`. I drop the reason in that case.
+<!-- mind -->
+
+**Changed:** before an event runs, its `chance` is now asked again and a group's member list is refreshed, because an earlier event the same day may have changed things. So keep `chance` free of side effects.
+<!-- core-dynamics -->
+
+**Served (mind):** `learn` with the culprit as the source now says 'that it was he who had ...'; `phrase()` gives 'the report against him' in the target's own life when a label ends with his name. **Also:** an action whose terms add up to NaN now fails with the action's name and its terms (usually a parameter that does not exist).
+<!-- core-dynamics -->
+
+**From thread (src/story.js), nothing blocks:**
+- release() tells only kin and not friends or household, so a friend taken on day 10 simply reappears. A weight 2-3 line for everyone who was given the arrest line would close that hole. (loss() gives "X was taken" to anyone close; release should mirror it.)
+- "The petition was not answered / was granted" is sometimes logged when the petition itself was not (repeat petitions). The outline avoids such lines, but logging every petition at weight 2 would be better.
+- A death by attack is logged as "was beaten to death" with no hint of who or why, although event.actor and causes know. In the victim's own diary, naming the attacker and the grievance would answer the reader notes.
+- When a person becomes aware of something without learn() (for example "knowing what she had done"), please log how they came to know. Otherwise the line has no set-up to select.
+<!-- thread -->
+<!-- thread -->

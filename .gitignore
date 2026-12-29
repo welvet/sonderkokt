@@ -1,0 +1,6 @@
+node_modules/
+# internal: the agents' task board, and how the game ends
+board/
+wiki/spoilers-ending.md
+*.log
+.claude/

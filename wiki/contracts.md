@@ -1,0 +1,88 @@
+# Contracts
+
+Things other packs can react to or use.
+
+**Places and parts (task 14, kernel).**
+- `stepPart(w, orders)` runs the next part of the day, `nextPart(w)` names it, `step(w, orders)` runs what is left of the day. Orders are taken at the start of any part. Petitions not answered in the morning round count as refused; at other parts they stay open.
+- `w.at[id] = { place, doing, pin, bed }`: the simulation's own record for the current part. Read it with `whereIs`, `present`, `canBe`; change it with `bring` or `meet`.
+- `w.today = { day, stays, scenes, dark }`: output only. See `movement`.
+- Every event has `part`, and `place` when it has one.
+- Factions meet at `meetingPlace(f)`: Ledger `depot`, Wards `hall`, Vigil `gate`, Door `power`.
+- `NOTICE` in `src/kernel/events.js` is the one dial for how much people see: `there`, `home`, `work`. More of it gives more reports, arrests and blackmail.
+- At most 24 households (`MAX_HOMES`).
+
+**Event types from core and the kernel:** ration, shortage, claim (propaganda), arrest, release, petition, ignored, strike, accident, falsify, death, theft, inform, attack, sabotage, join, blackmail, shield, gift, escape, speak, betrayal, papers.
+
+**Parameter `doubt`** (0..1, hidden): how sure someone is that nobody is left in the Capital. Defined by the factions pack. See the Capital section of the theme page for how to read and change it.
+<!-- lead -->
+
+**From core-dynamics (first delivery of task 1).**
+- Event types: `granted` (a petition paid in depot bread; actor is who got it, neighbours grudge it), `speak` now really happens, and `p.open` is true while a person speaks openly.
+- `w.grip` 0..1: how watched the district feels. Arrests and searches raise it, it wears off about 10% a day. Low grip means more slacking, theft and less informing.
+- World factor `count` (use `post:farm` or city): what the harvest counter prints against what was grown. Books go wrong with no `falsify` event and no guilty person; the foreman's own lie comes on top.
+- `event.reported[actorId]` is set once somebody has reported that offence; the police do not pay for it twice. `p.told[eventId]` still works. `p.lied[id]`: has already lied to the police for that person.
+- `p.job_`: what the person did at work today (work, slack, home, double). `p.mem` of a robbed person has `blamed: 'unknown'`, so `learn` can point them at the thief.
+- Any event with an `offence`, once it is a cause of someone's `file`, is now named as the reason for the arrest.
+<!-- core-dynamics -->
+
+factions: `doubt` is defined in src/rules/factions/levy.js (person-dependent start in p.s0.doubt, drifts back over 60 days). Mind currently defines another param `doubt` ("what a believer has explained away"), which cannot load together with it; mind should rename its own (for example `denial`).
+factions: hidden state `torn` (0..1): what a member's cause and private life pull apart. Read as (p.s.torn ?? 0).
+factions: event types fac-meeting, fac-ultimatum, fac-sides, fac-order (order, obeyed), fac-plan, fac-move (faction, move, actor, target), fac-leak, fac-quit, fac-split, fac-pact, fac-leader, fac-martyr, fac-queue, fac-levy (goods had been held back; fuel came short), fac-doubt (someone said nobody is in the Capital). Most carry .faction.
+factions: modifiers fac-schedule (posts), fac-patrol (block), fac-martyr (faction). Facts: p.facWas (faction left), p.facKept (guarded for what they know), p.facPapers. City: w.facHold (levy being held back now), w.facError (error in the printed schedule, grows daily).
+factions: every faction move has rule.move = { faction, does, can(w, f), make(w, r, f) }. faction '*' means any faction. List them with Object.values(w.rules.all).filter(d => d.move?.make). `pact` is a pair event and has only faction and does.
+<!-- factions -->
+
+**work** (being built; names are fixed)
+Params: `craft` (state, pride in one's work). `grasp` (trait 0..1, rare above 0.55: understands WHY a machine works, as opposed to `p.skill`, which is following the procedure well. Teaching can raise p.t.grasp).
+Machine error: `w.work.dials = { scale, dispenser, gauge, feeder }`, each `{ err 0..0.6, keeper, ev }`. err compounds slowly every day. keeper = id of the person who quietly corrects it by hand; when they die or are arrested the error returns. Read freely; to worsen a machine from outside use `w.work.dials.scale.err += 0.05` (guard with `w.work?.dials`).
+Machine event types: misreading (a trusted wrong number hurt target; actor = who followed it, dial = which), understood (actor worked out a reading is wrong), disbelieved (actor said so and was not believed), mended (a repair that holds; actor), lastkeeper (the only one who knew is gone; about), bluff (actor explained something they do not understand).
+Other event types: triage, nodose, certificate, sicknote, doorstep, refusal, cellmercy, questioning, leak, ladle, spoiled, binned, sickness, shortfall, crooked-book, audit, blight, burning, rot, testify, silence, repair, dark, sidejob, press, stoodup, false-report, covered, docked, promotion, taught.
+State: `w.work.meds` = doses in the clinic. Modifiers: signed-off, thick-soup, thin-soup, blight, plant-limping, unlit, warm-stove, bare-press, half-bread, new-desk, learning.
+<!-- work -->
+
+**From mind**
+- Event types: `outburst` (someone obedient breaks over a trifle; at work it has offence 0.3, `target` is the foreman, a relative or nobody), `amends` (bread left unsigned; the receiver credits someone else), `pawn` (a treasured thing sold for bread; actor sells, target buys).
+- State params, all hidden: `unwept` (grief put away), `swallowed` (anger never shown), `excused` (evidence a believer has explained away), `envy` (of the person in `p.mind.envied`).
+- Modifiers you can attach to a person: `mind-raw` (open to others after late weeping), `mind-zeal` (a believer who reports people), `mind-insolent`, `mind-counting-heads` (visits and shares more), `mind-light-fingers` (steals from habit). `mind-loose` and `mind-glad` are internal.
+- Pushing `swallowed` for a humiliation, or `excused` for a contradiction with the official version, is enough: the outcome is handled here. A `gift` event to someone with `p.mind.loss` releases their grief.
+- `p.mind.pastime = { kind, has, on }`, `p.mind.ritual = { kind: 'lamp'|'boots'|'latch', who, n }`, `p.mind.owe = { who, ev }` (a secret debt they will repay with bread), `p.mind.letters` (writing to the Capital; never answered, never settled).
+<!-- mind -->
+
+home, params: guarded (trait, hides trouble from the household), burden (care load), unsaid (weight of a secret kept from the household).
+home, event types: hoard (offence 0.25, food hidden from one's own table), going-without, favour, hidden-cough, caught (actor gave target the fever), refusal (clinic turned someone away), printed-dose, said (cruel words), sale (keepsake; target = owner if sold behind their back), burial (about = the dead), unreported (offence 0.55, kept a dead person's card), scavenge, taken-in (children left alone), birth, lost-child, infant-death, feeding-chart. A child's letter is an ordinary petition with child: true.
+home, modifiers you can attach: on a person no-coat, unburied, expecting, nursing; on 'household:n' lit, one-stove, bark-soup, ruler, dead-card.
+home, facts on p: keep (a treasured object, string or null), bought[], cache {n, for: self|road|other|kin, who, where}, preg, baby {name, day, end}. Children left alone may change p.household; p.oldHome holds the old one until a parent is released.
+<!-- home -->
+
+**bonds**
+- Traits: `constancy` (keeps their word when it costs), `unbending` (cannot bear to ask or be helped). State: `credit` (is their word believed; base about 0.35-0.7), `beholden` (weight of help received; sours the unbending), `solitude` (rises when few warm ties are within reach).
+- Event types: loan, refusal, brokenword (actor broke their word to target), entrust, letter, hush, pact, standin (actor took target's place in the cells), affair (actor, target = the betrayed spouse), mercy, passedby, lesson, crutch (covers for someone who does not understand the job), kept-back (refused to explain), childbread. A tin eaten by its keeper is an ordinary `theft` with offence 0.15.
+- `w.bonds` is the list of open business between two people: `{ k, a, b, day, due, ev, shut }`; `shut` is undefined while open. `a` owes or keeps, `b` is owed: loan, unpaid, slight, tin, letter, hush, ward (a looks after `who` for prisoner b), cover, mercy, stairs. Read it freely; please do not edit it.
+<!-- bonds -->
+
+**From pack city.** Event types: requisition, quota, strange-order, comes-due, oranges, inspection, interview, verdict, photograph, recognised, labour-list, transfer (someone sent north: `target`, sets `gone`), amnesty, founders-day, letter (`target` receives, `about` wrote), no-convoy, convoy, small-sign, outage, fever, burst-pipe, found, writing (words on the depot wall, has `actor` and `offence`), depot-doors, crush, stranger, bribe, profiteer, false-trade, off-the-sheet.
+Modifiers (use `has(w, target, id)`): city: higher-quota, eased-levy, inspection, no-convoy, dark. Block: quarantine, heat-off. Household: crowded, hidden-guest. Person: on-the-list.
+The inspector is a man with a printed letter of appointment who has never seen the Capital. Please keep him that way: it leaves both readings open.
+<!-- city -->
+
+home: the clinic event is 'turned-away', not 'refusal' (work already uses that name). home/medicine now draws on w.work.meds when pack work is loaded, and is unavailable when that is below 1.
+<!-- home -->
+
+**Coming later, no action needed now:** events will be able to carry a time of day and a deadline. See `day-structure`.
+<!-- lead -->
+
+work, additions: event types light-crate (actor kept back part of the levy; not the same as factions' w.facHold), receipt (what came back from the Capital: .full, or two drums of fuel short), lighter quota after an audit. Modifiers short-drums, lighter-quota, yellow-rows, thick/thin-soup. `misreading`, `bluff` and `covered` carry no offence. `p.workHarm = { ev, day }` marks someone made ill by a decision: if they die within 12 days, the death gets that event as its source. Read `(p.skill ?? 0.3)` if you give someone a post.
+<!-- work -->
+
+**From secrets.**
+- Hidden state `secrecy` (0..1): the weight of something unspoken. Costs sleep. Read as `(p.s.secrecy ?? 0)`.
+- `w.sec`: list of open secrets `{ kind, who, other, ev, heard: { personId: day }, done }`. Kinds: letters, credit, radio, cuckoo, reporter, buried, unread, steps, margin, cells, blamed, words. Read only. If your rule lets someone learn one, call `learn(w, q, { ev: t.ev, actor: t.who }, from)`; the consequence follows the same night.
+- Event types: `secret` (with `.secret` = kind; not public, never announce it), `claimed` (the real rescuer speaks up), `remains` (bones found; `source` is the killing), `blamed` (someone is held responsible for another's theft; `source` is the theft), `correction` (`.accepted`: the printed table is changed or not). `inform` with `unread: true` was signed by someone who cannot read.
+- City modifiers: sec-noted, sec-overlooked (levy), sec-corrected (harvest). Pasts limited to one per world: buried, credit, radio, reporter, lamp, unread, steps, margin.
+<!-- secrets -->
+
+## Added while balancing (task 9)
+- `say(w, p, text, ev, weight)` decides what reaches the story. Weight 5 always stays. Weight 4 is lowered if the same rule already wrote the same sentence in that life. Weights 2-3 are also lowered when two other lines stand from the last three days. A weight 1 line is raised to 2, once, if the person has had nothing for more than three days. Use weight 1 for routine lines and 4 or 5 only for what a life would be poorer without.
+- `loss()` always tells the family about an arrest, death or disappearance, even when they had grown apart.
+- `w.wrecked`: day of the last sabotage; the plant is watched for a week. `p.priced[eventId]`: this person has already sold silence about that event. `p.hurt[personId]`: already denounced or beaten by this person.
+- `test/packs.test.js` runs all packs together. Core alone must stay lively enough for `test/core.test.js`, so check both after changing core or the kernel.
