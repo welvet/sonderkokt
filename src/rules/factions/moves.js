@@ -27,7 +27,7 @@ export default [
         else { push(k, 'file', 0.12, e.id); push(k, 'standing', 0.1, e.id); w.condition = clamp(w.condition + 0.2 * err); F.rift += 0.15; say(w, k, `Did the schedule over again in pencil, found it a day out at bearing four, and told ${l.name}. ${l.name} asked ${him(k)} who had checked the pencil.`, e.id, 4); } }
       const hurt = r() < err * 1.6 && most(crew.filter(p => p !== k), p => p.s.fatigue + 0.3 * r());
       if (hurt) { const a = event(w, 'accident', { target: hurt.id, about: hurt.id, pub: true, causes: [e.id], label: `${hurt.name}'s accident`, mine: 'the accident', fate: 'was hurt at work', did: () => 'followed the printed schedule' }); push(hurt, 'health', -0.35, a.id); push(hurt, 'strain', 0.2, a.id);
-        say(w, hurt, `Did what the schedule said, at the hour it said, and lost two fingers. The report had a line for whose mistake it was. It was left empty.`, a.id, 5); loss(w, a, hurt, 0.4, { office: false }); push(l, 'shame', 0.3 * l.t.scruple, a.id);
+        say(w, hurt, `Did what the schedule said, at the hour it said, and ${hurt.once.facHurt ? 'was burned to the elbow this time' : 'lost two fingers'}. The report had a line for whose mistake it was. It was left empty.`, a.id, 5); hurt.once.facHurt = 1; loss(w, a, hurt, 0.4, { office: false }); push(l, 'shame', 0.3 * l.t.scruple, a.id);
         if (k?.facSaw === e.id) { push(k, 'shame', 0.45, a.id); say(w, k, `${hurt.name} was hurt at bearing four. ${k.name} had seen the error on the first day and told no one.`, a.id, 5); } } } }),
 
   move({ id: 'ledger-books', place: 'depot', f: 'ledger', does: 'Read the true harvest figures aloud and name whoever signed the false ones. Corrects the office’s books; ruins the signer.', cooldown: 9,

@@ -1,47 +1,28 @@
-// Every colour, light and material of the three looks. Buildings and people only use the role names below.
-const same = (keys, v) => Object.fromEntries(keys.split(' ').map(k => [k, v]));
-
-export const LOOKS = {
-  // Blue hour. Cold concrete after sunset, and light only where the plant still reaches.
-  dusk: {
-    id: 'dusk', accent: '#ffd27a', surface: 'matte', shade: 0.68, vary: 0.05, edges: null, exposure: 1.12, shadow: true,
-    sky: ['#8fb0d8', '#39404a', 2.15], sun: ['#a9c4ee', 1.65], lamp: ['#ffab52', 15], cool: ['#cfe6ff', 11], pools: 0.55,
-    c: { earth: '#232c34', earth2: '#1a2229', ground: '#4c5a65', paving: '#596873', road: '#3b4751', line: '#c9b98d', line2: '#4c5a65', frost: '#8fa3b3',
-      wall: '#71818c', wallDark: '#4d5b66', cap: '#1b2329', innerWarm: '#a68d6d', innerGreen: '#73897a', innerBlue: '#647c92', innerWhite: '#b4c0c4', innerGrey: '#7c868c',
-      floorHome: '#7d6650', floorWork: '#5d666c', floorClean: '#8fa0a4', floorTile: '#87796a', perimeter: '#5f6f7b', seal: '#8a969c', sealDark: '#424d56',
-      wood: '#946f49', woodDark: '#604732', metal: '#8d9ba4', metalDark: '#485660', machine: '#4f7d74', machine2: '#a9573a', rust: '#96553a', copper: '#b9764a', brick: '#8f5142',
-      white: '#dde3e2', paper: '#f4ecd2', tape: '#e8c65a', soil: '#4a382c', leaf: '#6f9a58', leaf2: '#94b562', dead: '#7b7468', red: '#b8473a', blue: '#3f6d96', yellow: '#d9a63d', black: '#22282d',
-      sack: '#a59372', bread: '#c98d4c', crate: '#a07d52', drum: '#3f6b75', glass: '#a8c8d4', cross: '#5fa984', smoke: '#93a3b1', trim: '#8d9ba4', window: '#ffbf66', windowOff: '#27323c', roof: '#3f4c58', roof2: '#6b4a45', roof3: '#4b6660', snow: '#b9c9d6',
-      flame: '#ffb04a', lampOn: '#ffd592', lampCool: '#e2f1ff', grow: '#f3e6b4', alarm: '#ff6a42', police: '#6fb4ff', lampOff: '#39434b',
-      skin1: '#dcae8c', skin2: '#c18f6a', skin3: '#efc9ab', hairGrey: '#b9bcbc', hairDark: '#3a2d28', hairFair: '#c39a5a', hairRed: '#99502f',
-      coatNavy: '#34506e', coatOlive: '#74764a', coatBrown: '#7c5b42', coatGrey: '#77838b', shirt: '#dfe0d6', uniform: '#2f4d70', coverall: '#c4793a', coverallBlue: '#4a7b98', apron: '#e9e6da', trousers: '#39434d', trousers2: '#57483d', shawl: '#a8483c', childRed: '#c9543f', childYellow: '#dfae45', boots: '#262b2f', scarf: '#c7a03f' },
-  },
-
-  // The office's model. White card and ink, and only the people have colour.
-  paper: {
-    id: 'paper', accent: '#d8341f', surface: 'card', shade: 0.93, vary: 0.0, edges: '#3a4046', exposure: 1, shadow: true,
-    sky: ['#ffffff', '#d9dcdc', 2.3], sun: ['#fff8ec', 1.75], lamp: null, cool: null, pools: 0,
-    c: { ...same('earth earth2', '#b89b74'), ground: '#e6e6e0', paving: '#efefea', road: '#d3d5d1', line: '#8d9391', line2: '#d9dad5', frost: '#f6f7f5',
-      ...same('wall wallDark perimeter innerWarm innerGreen innerBlue innerWhite innerGrey', '#fafaf6'), cap: '#50575c', ...same('floorHome floorWork floorClean floorTile', '#e9e9e3'), seal: '#dfe1de', sealDark: '#b8bdbb',
-      ...same('wood metal machine machine2 brick crate copper rust', '#f1f0ea'), ...same('woodDark metalDark drum', '#ced1cd'), white: '#ffffff', paper: '#ffffff', tape: '#f0c53a', soil: '#cfcbc0', leaf: '#dfe6da', leaf2: '#e9eee4', dead: '#bdbab0', red: '#efeee8', blue: '#dfe2e0', yellow: '#efeee8', black: '#565c60',
-      sack: '#e4e0d3', bread: '#e6dcc4', glass: '#dbe5e6', cross: '#a9b1ae', smoke: '#ffffff', trim: '#d9dbd8', window: '#fff3c4', windowOff: '#7d868b', ...same('roof roof2 roof3', '#f4f3ee'), snow: '#ffffff',
-      ...same('flame lampOn lampCool grow police', '#ffffff'), alarm: '#d8341f', lampOff: '#7a8185',
-      skin1: '#e0ae88', skin2: '#bf8a62', skin3: '#efc6a4', hairGrey: '#a9adad', hairDark: '#2f2826', hairFair: '#c4954e', hairRed: '#a04e29',
-      coatNavy: '#26497e', coatOlive: '#6e7a34', coatBrown: '#8a5a37', coatGrey: '#6f7d88', shirt: '#7db4c9', uniform: '#1f3f78', coverall: '#e0772b', coverallBlue: '#2f86b0', apron: '#f4d98a', trousers: '#333c47', trousers2: '#5d4a3b', shawl: '#c23a2b', childRed: '#d8402b', childYellow: '#eeb02d', boots: '#23272a', scarf: '#d59b1f' },
-  },
-
-  // Late sun. Painted tin in strong flat colours, warm and a little too cheerful.
-  poster: {
-    id: 'poster', accent: '#fff4dc', surface: 'tin', shade: 0.86, vary: 0.02, edges: null, exposure: 1.02, shadow: true,
-    sky: ['#ffe9c9', '#8c6a86', 1.7], sun: ['#ffd9a0', 2.9], lamp: ['#ffd070', 5], cool: ['#ffffff', 3], pools: 0,
-    c: { earth: '#7a3b3a', earth2: '#5d2c35', ground: '#e0ad68', paving: '#eabf80', road: '#c98c55', line: '#fff0cb', line2: '#dba865', frost: '#f3d39c',
-      wall: '#f1dcb2', wallDark: '#d8b682', cap: '#5d2c35', innerWarm: '#e98d5b', innerGreen: '#5aa58c', innerBlue: '#4b93a8', innerWhite: '#f7ecd3', innerGrey: '#d6b98d',
-      floorHome: '#c77a4c', floorWork: '#b7986f', floorClean: '#e6dcc0', floorTile: '#d9b47c', perimeter: '#2f7f86', seal: '#e7583c', sealDark: '#9c3030',
-      wood: '#b56d3c', woodDark: '#7c4230', metal: '#8fb2ad', metalDark: '#3d5f68', machine: '#2a8f8a', machine2: '#dd4f35', rust: '#b4552f', copper: '#dc8443', brick: '#c44b34',
-      white: '#fff4dc', paper: '#fff8e2', tape: '#ffd04a', soil: '#6d3d30', leaf: '#5d9c4a', leaf2: '#9dbd45', dead: '#a58a62', red: '#dd4330', blue: '#24708e', yellow: '#f2b233', black: '#3b2530',
-      sack: '#dbb983', bread: '#d48b3e', crate: '#d9964f', drum: '#1f6f7a', glass: '#a9dcd3', cross: '#2a9472', smoke: '#fff1d6', trim: '#fff1cf', window: '#ffe08a', windowOff: '#4a5b6a', roof: '#b23f36', roof2: '#23707e', roof3: '#e29a3a', snow: '#f7dfae',
-      flame: '#ffc34d', lampOn: '#fff0b8', lampCool: '#ffffff', grow: '#fff6c4', alarm: '#ff4a2a', police: '#4fc0e8', lampOff: '#74545a',
-      skin1: '#e6a97d', skin2: '#bd7c52', skin3: '#f4c9a2', hairGrey: '#d6cfc4', hairDark: '#3a2329', hairFair: '#dfa347', hairRed: '#a8432a',
-      coatNavy: '#234a78', coatOlive: '#6f7d2f', coatBrown: '#8a4a34', coatGrey: '#7c8590', shirt: '#fff6e4', uniform: '#1c4675', coverall: '#ef7b2a', coverallBlue: '#2182a6', apron: '#fff4dc', trousers: '#3c3a4e', trousers2: '#6b3f38', shawl: '#d13b36', childRed: '#e2442f', childYellow: '#f7bd2f', boots: '#33222b', scarf: '#f0b02c' },
-  },
+// Every colour and every light in one place. Buildings and people only use the role names in c.
+// The rule of this look: steel, soot and wet concrete. Warm light is rare and small. One sharp colour, signal, belongs to the office: seal, police, urgent orders.
+export const LOOK = {
+  id: 'soot', accent: '#e9e2cc', shade: 0.55, vary: 0.09, lamp: ['#ffb765', 1.5], cool: ['#a9c6d6', 1.15],
+  c: { signal: '#d2402b', signalDark: '#6e2a22', signalLight: '#ff5a3c',
+    earth: '#14191d', earth2: '#0c1013', ground: '#3d464b', paving: '#4a5459', road: '#30383d', seam: '#23292d', line: '#8e8a74', track: '#6f7a7c', path: '#525650', drain: '#171c1f',
+    wall: '#5d686c', wallDark: '#3b4549', wallPale: '#737c7c', patch: '#6c706a', rib: '#465156', cap: '#1b2125', plate: '#566266', plateDark: '#333d42', perimeter: '#434d52', seal: '#667277', sealDark: '#2b3338',
+    innerWarm: '#6f6a5e', innerGreen: '#5a6a62', innerBlue: '#56646d', innerWhite: '#8b9490', innerGrey: '#60696c', floorHome: '#4f4a42', floorWork: '#454d50', floorClean: '#69736f', floorTile: '#59564e',
+    wood: '#6e6151', woodDark: '#443d35', metal: '#7f8b8f', metalDark: '#3a454a', machine: '#4b615e', machine2: '#6b564a', rust: '#744b38', copper: '#7f6047', brick: '#574b47', lag: '#7b7c72',
+    white: '#a9aea6', paper: '#d8d0b4', tape: '#b59d55', soil: '#2f2925', leaf: '#55704a', leaf2: '#728553', dead: '#57544c', yellow: '#a98c48', black: '#14181b', coal: '#1b1d1f',
+    sack: '#7d735f', bread: '#a5794a', crate: '#75695a', drum: '#435257', glass: '#7f9ba0', smoke: '#59666d', trim: '#4a555a', window: '#f0a852', windowCool: '#9fb9c4', windowOff: '#151c21', roof: '#2d363b', roof2: '#353b3e', roof3: '#323e3f', wet: '#6d7a80',
+    flame: '#ff9a3c', lampOn: '#ffc77c', lampCool: '#c4dde8', grow: '#d6e2c0', lampOff: '#262e33',
+    skin1: '#b58f76', skin2: '#8c6a53', skin3: '#c7a68e', hairGrey: '#8f918d', hairDark: '#272321', hairFair: '#86714f', hairRed: '#6b4230',
+    coatNavy: '#4a5a69', coatOlive: '#686b50', coatBrown: '#6f5d4d', coatGrey: '#747c7f', coatBone: '#97917f', shawl: '#7b5a50', scarf: '#8d8055', shirt: '#a6a89c', uniform: '#2c353b', coverall: '#76644a', coverallBlue: '#566d78', medic: '#a3aca6', apron: '#8d8a7a', leather: '#4b3f35', trousers: '#353d42', trousers2: '#463f38', childA: '#8c6f52', childB: '#a08c4c', childC: '#5f7a80', boots: '#1d2123', glove: '#393a38' },
 };
+// The light of one day, by the clock in minutes. Between two entries everything is mixed. sky and ground light the shadows;
+// sun is colour, strength, direction (0 from the south, positive from the east) and height; fog is what the edges and the wall fade into; lamps 0 to 1.
+export const LIGHT = [
+  { t: 330, sky: '#5f7a92', ground: '#161c22', fill: 0.95, sun: ['#8fb0cc', 0.75, 1.2, 0.8], fog: '#0b1015', lamps: 1 },
+  { t: 390, sky: '#7e8ea0', ground: '#23282e', fill: 1.25, sun: ['#c3b2a6', 1.0, 1.25, 0.55], fog: '#1a2127', lamps: 0.9 },
+  { t: 480, sky: '#93a4ae', ground: '#2f3539', fill: 1.6, sun: ['#c8d3d6', 1.7, 0.95, 0.75], fog: '#2a343a', lamps: 0.15 },
+  { t: 720, sky: '#9babb2', ground: '#363c3f', fill: 1.75, sun: ['#d3dcdc', 1.85, 0.4, 0.95], fog: '#333e44', lamps: 0 },
+  { t: 930, sky: '#8f9fa8', ground: '#33383a', fill: 1.55, sun: ['#cdcfc6', 1.7, -0.3, 0.75], fog: '#29343a', lamps: 0.1 },
+  { t: 1010, sky: '#7b8fa2', ground: '#262c32', fill: 1.3, sun: ['#b9b3ac', 1.35, -0.55, 0.6], fog: '#1a232a', lamps: 0.75 },
+  { t: 1070, sky: '#6d89a3', ground: '#1c2329', fill: 1.12, sun: ['#93b3cd', 1.15, -0.35, 0.8], fog: '#10181e', lamps: 1 },
+  { t: 1230, sky: '#57718a', ground: '#141a20', fill: 0.9, sun: ['#86a7c4', 0.8, 0.2, 0.9], fog: '#0a0f14', lamps: 1 },
+  { t: 1770, sky: '#526b83', ground: '#12181d', fill: 0.82, sun: ['#7f9fbb', 0.65, 0.7, 0.85], fog: '#080c10', lamps: 1 },
+];

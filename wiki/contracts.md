@@ -86,3 +86,12 @@ work, additions: event types light-crate (actor kept back part of the levy; not 
 - `loss()` always tells the family about an arrest, death or disappearance, even when they had grown apart.
 - `w.wrecked`: day of the last sabotage; the plant is watched for a week. `p.priced[eventId]`: this person has already sold silence about that event. `p.hurt[personId]`: already denounced or beaten by this person.
 - `test/packs.test.js` runs all packs together. Core alone must stay lively enough for `test/core.test.js`, so check both after changing core or the kernel.
+
+## Added with motives and pay-offs (task 16)
+- **Claims.** An event may carry `claims`: `{ by, to, act, about, what, ev, believes, why, mood, reason? }`, in the order of speaking. `act`: accuse, deny, confess, excuse, ask, promise, agree, refuse, warn, threaten, tell, thank, name, part. `believes: false` is a lie and always has a `why`. Carried by inform (core, vigil table), shield, theft that was seen, petition, attack, blackmail, confession, join, pact, loan, refusal, turned-away, said, hidden-cough, hush, armband, reprimand and small.
+- `src/rules/core/_why.js`: `grudge(w, p, q)` says what p holds against q, `motive([[weight, key, sentence]])` picks the heaviest motive, `manner(p, { 'bold+': '...', 'bold-': '...' })` shows the act through the strongest trait that has a sentence.
+- `p.wish`: the thing somebody who wants to leave has kept since before day 1. Its event is `p.goal.ev`.
+- Event types: `failing` (`.how`: hunger, fever, grief, cell, worn; always comes before a death by illness, hunger or the cells), `armband` (a guard loses the post and becomes a grower; `p.demoted`), `reprimand`, `confession`, `cough`, `sheet`, `wish`, `small`.
+- `src/rules/mind/small.js`: a person's own small matter in a quiet week, chosen by trait, five steps on one event, ended by the other person's trait. Add one as an entry in `SMALL`. No month has all of them, and none happens twice in a month. `mind(p).small` is the state.
+- A plan made for a day must be settled by day 29 and leave a line for everyone alive in it. `test/packs.test.js` checks pacts.
+<!-- balance -->

@@ -5,6 +5,8 @@ import { runHooks, runEvents, flush, applyMods, modsOn, factor, count, within, r
 import { PARTS } from '../map.js';
 import { cycle, record, canBe, bring, resolve, whereIs, homeOf, mark } from './places.js';
 import { witnesses, settle, P, event, say, loss, die, turn, learn, phrase, causeIds, call, he, his, him, Cap } from './events.js';
+import { carryOut, lost, tell } from './orders.js';
+import { raiseUrgent, settleUrgent } from './urgent.js';
 
 export { makeWorld };
 const NEED = p => p.t.age < 14 ? 0.7 : p.t.age > 66 ? 0.75 : ['farm', 'power'].includes(p.post) ? 1.2 : 1;
@@ -30,7 +32,8 @@ function choose(w, p, r) {
   let z = r() * ws.reduce((a, b) => a + b, 0); return near.find((x, i) => (z -= ws[i]) <= 0) || near[0];
 }
 
-// Orders: ration, arrest[], release[], grant(petitionEvent)->bool, claim, searches. first: the morning round, when unanswered petitions count as refused.
+// Orders: ration, arrest[], release[], grant(petitionEvent)->bool, claim, searches, actions[] (orders.js), answers {urgent id: option},
+// patient (an unanswered petition waits one more day; a no is final at once). first: the morning round, when unanswered petitions count as refused.
 export function applyOrders(w, o = {}, first = true) {
   if (o.ration !== undefined && Math.abs(o.ration - w.ration) > 0.02) {
     const down = o.ration < w.ration; w.rationEv = event(w, 'ration', { pub: true, label: down ? 'the ration cut' : 'the ration increase', from: w.ration, to: o.ration }).id; w.ration = o.ration;
@@ -43,17 +46,18 @@ export function applyOrders(w, o = {}, first = true) {
     const e = event(w, 'claim', { pub: true, label: 'the announcement that rations had never been better' });
     for (const p of alive(w)) { const x = Math.abs(o.claim - (1 - p.s.hunger)); if (x < 0.3) push(p, 'blame', -0.05 * p.s.belief, e.id); else { push(p, 'belief', -0.12 * x, e.id); push(p, 'blame', 0.1 * x, e.id); if (x > 0.5 && p.s0.belief > 0.6 && !p.once.lie) { p.once.lie = 1; say(w, p, `Heard on the loudspeaker that rations had never been better. ${Cap(he(p))} looked at ${his(p)} plate.`, e.id, 3); } } }
   }
-  for (const id of o.arrest || []) arrest(w, P(w, id));
+  for (const id of o.arrest || []) if (P(w, id).dead || P(w, id).gone) lost(w, P(w, id)); else arrest(w, P(w, id));
   for (const id of o.release || []) release(w, P(w, id));
+  for (const a of o.actions || []) carryOut(w, a);
   // The answer is told if the asking was.
   const answer = (p, id, text, ev) => say(w, p, text, ev, p.diary.some(d => d.ev === id && d.weight >= 2) ? 3.5 : 1);
   const left = [];
   for (const id of w.petitions || []) {
-    const e = w.ev[id], p = P(w, e.actor); if (p.dead || p.gone) continue;
-    if (o.grant?.(w, e)) { if (e.free !== undefined) { if (P(w, e.free).held) release(w, P(w, e.free), e.id); } else { const n = Math.min(1.5, w.food), g = event(w, 'granted', { actor: p.id, about: p.id, pub: true, causes: [id], label: `the extra bread for ${p.name}`, mine: 'the extra bread' }).id; p.stash += n; w.food -= n; // the bread comes from the depot, and others hear of it
+    const e = w.ev[id], p = P(w, e.actor); if (p.dead || p.gone) continue; const yes = o.grant?.(w, e);
+    if (yes) { if (e.free !== undefined) { if (P(w, e.free).held) release(w, P(w, e.free), e.id); } else { const n = Math.min(1.5, w.food), g = event(w, 'granted', { actor: p.id, about: p.id, pub: true, causes: [id], label: `the extra bread for ${p.name}`, mine: 'the extra bread' }).id; p.stash += n; w.food -= n; // the bread comes from the depot, and others hear of it
         for (const q of free(w)) if (q !== p && q.household !== p.household && (q.ties[p.id] || q.block === p.block)) push(q, 'grievance', 0.08 * q.t.greed, g); } push(p, 'efficacy', 0.25, id); push(p, 'trust', 0.3, id); push(p, 'grievance', -0.25, id); answer(p, id, `The office granted ${his(p)} petition.`, id); for (const q in p.ties) push(P(w, q), 'efficacy', 0.05, id); }
-    else if (!first) left.push(id);
-    else { const x = event(w, 'ignored', { about: p.id, label: `the office's silence`, causes: [id] }); push(p, 'efficacy', -0.12, x.id); push(p, 'trust', -0.25, x.id); push(p, 'grievance', 0.2, x.id); push(p, 'anger', 0.25, x.id); answer(p, id, `The office did not answer ${his(p)} petition.`, x.id); }
+    else if (o.patient ? yes === undefined && (!first || e.day >= w.day - 1) : !first) left.push(id);
+    else { const x = event(w, 'ignored', { about: p.id, label: `the office's silence`, causes: [id] }); push(p, 'efficacy', -0.12, x.id); push(p, 'trust', -0.25, x.id); push(p, 'grievance', 0.2, x.id); push(p, 'anger', 0.25, x.id); answer(p, id, o.patient && yes === false ? `The office said no to ${his(p)} petition.` : `The office did not answer ${his(p)} petition.`, x.id); }
   }
   w.petitions = left;
 }
@@ -85,12 +89,20 @@ export function release(w, p, cause) {
 export const nextPart = w => PARTS[w.next ?? 0];
 export function stepPart(w, orders) {
   const part = nextPart(w); if (part === 'morning') { w.day++; w.small = 0; } w.partFrom = w.ev.length;
-  cycle(w, part); const o = typeof orders === 'function' ? orders(w) : orders;
+  cycle(w, part); const o = typeof orders === 'function' ? orders(w) : orders; settleUrgent(w, o?.answers); if (w.opts.urgent) unheard(w, o);
   if (part === 'morning') morning(w, o); else { if (o) applyOrders(w, o, false); ({ work, evening, night, sleep })[part](w); }
-  record(w); w.next = (PARTS.indexOf(part) + 1) % PARTS.length; return w;
+  record(w); if (w.opts.urgent) raiseUrgent(w); w.next = (PARTS.indexOf(part) + 1) % PARTS.length; return w;
 }
 export function step(w, orders) { stepPart(w, orders); while (w.next) stepPart(w); return w; }
 const finish = w => { settle(w); flush(w); };
+
+// Days without a single order or answer. After four, people notice: they do less, take more, and nobody checks the scales.
+function unheard(w, o) {
+  if (o?.arrest?.length || o?.release?.length || o?.actions?.length || o?.ration !== undefined || o?.searches !== undefined || o?.claim || Object.keys(o?.answers ?? {}).length || o?.replied) w.silent = 0;
+  if (w.part !== 'morning') return; w.silent = (w.silent ?? 0) + 1; if (w.silent < 5) return;
+  if (w.silent === 5) { w.silentEv = event(w, 'nobody-there', { pub: true, label: 'the office where nobody answers' }).id; const by = free(w).find(p => p.post === 'police' && p.rank); tell(w, 'Nobody has heard from you. People ask if you are still there.', { by: by?.id ?? null }); }
+  w.grip *= 0.8; w.food = Math.max(0, w.food - 5); for (const p of free(w)) { push(p, 'trust', -0.05, w.silentEv); push(p, 'grievance', 0.035 * (0.3 + 0.7 * p.s.blame), w.silentEv); push(p, 'hope', -0.03, w.silentEv); }
+}
 
 function morning(w, orders) {
   const D = w.day, wr = stream(w.seed, D, 'world');
@@ -149,7 +161,9 @@ function work(w) {
   w.food += grown * 0.96 - 5; w.bookFood += claimed * 0.96 - 5; w.goods += made;
   const maint = Math.min(w.goods, 11); w.goods -= maint; w.condition = clamp(w.condition - 0.035 * w.condition + 0.045 * maint / 11); // the less that still runs, the less there is to wear out
  
-  const paid = Math.min(w.goods, levy); w.goods -= paid; w.levyMiss = 0.6 * w.levyMiss + 0.4 * (1 - paid / levy); w.fuel = 12 * (1 - 0.45 * w.levyMiss) * factor(w, 'fuel'); w.goods *= 0.8;
+  // The office may send less (w.send). What stays is traded for food and shared out as blankets and coal.
+  const full = Math.min(w.goods, levy), paid = Math.min(w.goods, levy * (w.send ?? 1)), kept = full - paid; w.goods -= full; if (kept > 0) { w.food += 0.5 * kept; w.bookFood += 0.5 * kept; for (const p of free(w)) push(p, 'chill', -0.12 * kept / levy, 'cold'); }
+  w.sent = (w.sent ?? 0) + paid; w.owed = (w.owed ?? 0) + levy; w.unpaid = paid < levy / 3 ? (w.unpaid ?? 0) + 1 : Math.max(0, (w.unpaid ?? 0) - 1); w.levyMiss = 0.6 * w.levyMiss + 0.4 * (1 - paid / levy); w.fuel = 12 * (1 - 0.45 * w.levyMiss) * factor(w, 'fuel'); w.goods *= 0.8;
   w.power = power; w.grown = grown; w.claimed = claimed;
   finish(w);
 }

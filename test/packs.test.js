@@ -1,6 +1,6 @@
 // All packs together: faults readers found, and the shape of a month. Run with: node --test test/
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { load } from '../src/load.js'; import { ADMINS } from '../src/admins.js'; import { run } from '../src/kernel/sim.js'; import { kin } from '../src/kernel/world.js'; import { chronicle } from '../src/story.js';
+import { load } from '../src/load.js'; import { ADMINS } from '../src/admins.js'; import { run } from '../src/kernel/sim.js'; import { kin } from '../src/kernel/world.js'; import { chronicle, telling } from '../src/story.js';
 const R = await load(), N = 6, runs = Object.fromEntries(Object.keys(ADMINS).map(a => [a, Array.from({ length: N }, (_, i) => run('p' + i, 30, ADMINS[a], R))]));
 const all = Object.values(runs).flat(), n = (a, type) => runs[a].reduce((s, w) => s + w.ev.filter(e => e.type === type).length, 0) / N;
 
@@ -21,3 +21,19 @@ test('the four administrators make four districts, none of them flat or flooded'
   assert.ok(n('soft', 'strike') < 6, `soft strikes ${n('soft', 'strike')}`); assert.ok(n('harsh', 'arrest') < 35 && n('harsh', 'arrest') > 2 * n('steady', 'arrest'));
   for (const a in runs) { const b = runs[a].flatMap(w => w.people.filter(p => p.t.age >= 16).map(p => chronicle(w, p).length)).sort((x, y) => x - y), m = b[b.length >> 1]; assert.ok(m >= 9 && m <= 32, `${a}: median ${m} lines`); }
 });
+
+test('nobody dies of illness, hunger or the cells without a warning', () => {
+  let n = 0, seen = 0; for (const w of all) for (const e of w.ev) if (e.type === 'death' && ['illness', 'hunger', 'grief', 'cell'].includes(e.how)) { n++; if (w.ev.some(f => f.type === 'failing' && f.about === e.about && f.day <= e.day)) seen++; }
+  assert.ok(seen >= 0.9 * n, `${seen} of ${n}`);
+});
+test('a plan made for a day is settled, and everyone alive in it has a line about it', () => {
+  for (const w of all) for (const t of (w.bonds || []).filter(t => t.k === 'pact')) { assert.ok(t.shut, `${w.seed} pact of day ${t.day}, due ${t.due}`);
+    for (const id of [t.a, t.b]) { const p = w.people[id]; if (p.dead && p.dead <= t.due || p.gone && p.gone < t.due) continue; assert.ok(p.diary.some(d => d.day >= t.due && d.day <= t.due + 4 && d.by === 'bonds/pact-day' && d.weight >= 2), `${w.seed} ${p.name} due ${t.due}`); } }
+});
+test('a guard pays for a bold public act', () => { const paid = all.flatMap(w => w.ev.filter(e => ['armband', 'reprimand'].includes(e.type))); assert.ok(paid.length > 0); for (const e of paid) assert.ok(e.causes.length); });
+test('claims are whole, and every lie has a reason', () => {
+  const ACTS = ['accuse', 'deny', 'confess', 'excuse', 'ask', 'promise', 'agree', 'refuse', 'warn', 'threaten', 'tell', 'thank', 'name', 'part']; let n = 0;
+  for (const w of all) for (const e of w.ev) for (const c of e.claims ?? []) { n++; assert.ok(ACTS.includes(c.act), c.act); assert.ok(c.what && c.mood && typeof c.believes === 'boolean', JSON.stringify(c)); assert.ok(c.by === null || w.people[c.by]); if (!c.believes) assert.ok(c.why, JSON.stringify(c)); }
+  assert.ok(n > 40 * all.length, `${n} claims`);
+});
+test('most lives in the calmer districts hold together as a story', () => { for (const a of ['soft', 'steady']) { const t = runs[a].flatMap(w => w.people.filter(p => p.t.age >= 16).map(p => telling(w, [p]).quiet)); const q = t.filter(Boolean).length / t.length; assert.ok(q < 0.45, `${a}: ${q.toFixed(2)} quiet`); } });

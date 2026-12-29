@@ -10,6 +10,7 @@ test('the map is one connected graph with links both ways', () => {
   for (const [id, p] of Object.entries(PLACES)) { assert.ok(p.kind && p.name && typeof p.inside === 'boolean', id); for (const [to, min] of Object.entries(p.links)) { assert.ok(min > 0); assert.equal(PLACES[to].links[id], min, `${id} - ${to}`); } }
   const seen = new Set(['square']), todo = ['square']; while (todo.length) for (const n in PLACES[todo.pop()].links) if (!seen.has(n)) { seen.add(n); todo.push(n); }
   assert.equal(seen.size, Object.keys(PLACES).length);
+  assert.ok(!PLACES.gate.links.grate && route('gate', 'grate').length > 2, 'the grate is out of sight of the gate');
   const way = route('home:0', 'grate'); assert.equal(way[0], 'home:0'); assert.equal(way.at(-1), 'grate'); for (let i = 1; i < way.length; i++) assert.ok(PLACES[way[i - 1]].links[way[i]]);
 });
 

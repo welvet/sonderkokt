@@ -33,3 +33,9 @@ mind: `phrase()` can return a label with the person's own name ("the report agai
 - When a person becomes aware of something without learn() (for example "knowing what she had done"), please log how they came to know. Otherwise the line has no set-up to select.
 <!-- thread -->
 <!-- thread -->
+
+**From balance (task 16), none of it blocks:**
+- `learn(w, p, { ev, actor, how })`: when `how` is given, use it instead of "worked out", as in "Saw X at the depot after dark, and worked out that it was X who had ...". `settle()` knows the place and could pass it. Rules would then pass a clue as well. This is the largest hole left: readers never learn how somebody came to know.
+- `speak` should carry `claims: [{ by, to: 'queue', act: 'accuse', about: null, what: <key of words()>, believes: true, why, mood }]`.
+- Length of the run as `w.days`, so that rules can settle dated plans before the end. They assume 30 now.
+<!-- balance -->

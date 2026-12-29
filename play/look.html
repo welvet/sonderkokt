@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Look</title><style>html,body{margin:0;height:100%;background:#0b1015;overflow:hidden}#s{position:fixed;inset:0}</style><div id="s"></div>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js" } }</script>
+<script type="module">
+import { createStage } from './stage.js'; import { person } from '../art/people.js'; import { dress } from '../art/dress.js'; import { LOOK } from '../art/looks.js';
+const s = window.stage = createStage(document.getElementById('s')); const posts = ['police', 'power', 'depot', 'workshop', 'kitchen', 'clinic', 'farm', null, null, null];
+[...Array(20)].forEach((_, i) => { const p = person(LOOK, dress({ id: i, name: 'Name' + i + ' Last' + (i % 7), age: [34, 45, 28, 9, 70, 13][i % 6], sex: i % 2 ? 'm' : 'f', post: [3, 5].includes(i % 6) ? null : posts[i % 10] })); p.userData.joints.loaf.visible = p.userData.joints.bucket.visible = false; p.position.set(-7 + (i % 10) * 1.1, 0.04, 1.6 + Math.floor(i / 10) * 1.4); p.rotation.y = 0.6; s.scene.add(p); });
+window.set = (t, o = {}) => { s.setTime(t); for (const id in s.buildings) { const l = o.lit ?? (t < 420 || t > 1000 ? 1 : 0); if (id.startsWith('block')) for (const k of [0, 1, 2, 3, 4, 5, 'stairs']) s.setWindow(id, l && (id.charCodeAt(6) + (+k || 0) * 3) % 5 > 2 ? 1 : 0, k); else if (s.buildings[id].windows) s.setWindow(id, l && ['police', 'power', 'kitchen', 'clinic'].includes(id) ? 1 : 0); } if (o.turn) s.S.az += o.turn * Math.PI / 2; if (o.open !== undefined || o.turn) s.open(o.open ?? null); if (o.at) s.focus(...o.at); s.spot(-4, 3, t > 1000 || t < 400 ? 0.8 : 0); s.draw(); }; set(1070); window.ready = 1;
+</script></html>

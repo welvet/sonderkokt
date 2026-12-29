@@ -18,5 +18,4 @@
 ## What it asks of the kernel
 - Done (task 14): `stepPart(w, orders)` runs one part of the day and takes orders at its start. `step()` still runs the whole day. The same seed and the same orders at the same parts give the same result.
 - Done (task 14): every event has a `part`. The exact minute within it is up to the screen.
-- Not yet:
-- An event can be marked time-sensitive, with a deadline and what happens if nobody answers.
+- An urgent choice has a deadline in a later part of the same day, and a stated option that happens if nobody answers. The kinds are in `src/kernel/urgent.js`, see `game-api`.

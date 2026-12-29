@@ -42,6 +42,7 @@ export function cycle(w, part) {
   for (const p of living(w)) {
     if (p.held) { w.at[p.id] = { place: 'cells', doing: 'held', pin: true }; continue; }
     const bed = ailing(p); let [place, doing] = CYCLE[part](w, p, stream(w.seed, w.day, p.id, part, 'place'), on);
+    if (shut(w, p, place)) { place = homeOf(w, p); doing = 'rest'; }
     if (bed && place !== 'clinic' && part !== 'sleep') { place = homeOf(w, p); doing = 'ill'; }
     w.at[p.id] = { place, doing, pin: false, bed };
   }
@@ -49,8 +50,10 @@ export function cycle(w, part) {
 export const whereIs = (w, p) => w.at?.[p.id]?.place ?? null;
 export const doingNow = (w, p) => w.at?.[p.id]?.doing ?? null;
 export const present = (w, place) => living(w).filter(p => w.at?.[p.id]?.place === place);
+// A place the office has closed. Only those who work there still go in.
+const shut = (w, p, place) => w.closed?.[place] !== undefined && p.post !== place;
 // Someone can come if nothing has claimed them in this part of the day. The very ill stay in bed.
-export function canBe(w, p, place) { const s = w.at?.[p.id]; if (!s || p.dead || p.gone) return !w.at; if (s.place === place) return true; return !s.pin && !(s.bed && place !== homeOf(w, p) && place !== 'clinic'); }
+export function canBe(w, p, place) { const s = w.at?.[p.id]; if (!s || p.dead || p.gone) return !w.at; if (s.place === place) return true; if (shut(w, p, place)) return false; return !s.pin && !(s.bed && place !== homeOf(w, p) && place !== 'clinic'); }
 export function bring(w, p, place, doing) { if (!place || !w.at?.[p.id] || !canBe(w, p, place)) return false; const s = w.at[p.id]; if (doing) s.doing = doing; else if (s.place !== place) s.doing = w.run?.doing ?? 'talk'; s.place = place; s.pin = true; return true; }
 // A claimed place under one of these names depends on the person: home, post, stairs, yard. their: the same, for the other person.
 export function resolve(w, x, p, q) {

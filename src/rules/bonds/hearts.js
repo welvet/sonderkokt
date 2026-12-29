@@ -1,4 +1,4 @@
-import { P, he, his, him, Cap, call, say, event, push, eff, kin, loose, here, adult, warm, near, best, open, threads, shut, bump, owe, wed, meet, homeOf, overnight } from './_t.js';
+import { deed, P, he, his, him, Cap, call, say, event, push, eff, kin, loose, here, adult, warm, near, best, open, threads, shut, bump, owe, wed, meet, homeOf, overnight } from './_t.js';
 // Love, rivalry, and the things two people decide not to say.
 const affair = (w, p) => threads(w, 'affair', t => t.a === p.id || t.b === p.id)[0];
 const grown = p => p.t.age >= 21;
@@ -37,7 +37,7 @@ export default [
   { kind: 'action', id: 'say-nothing', cd: 6, can: (w, p) => { const g = p.goal; if (g?.kind !== 'avenge' || g.ev === undefined) return null; const q = P(w, g.who), t = p.ties[q.id]; return loose(q) && t && (kin(t) || t.kind === 'friend') ? { q, t, ev: g.ev } : null; },
     terms: (w, p, { t }) => [[0.16], [0.4 * eff(p, 'compassion')], [0.25 * p.t.constancy], [0.25 * p.s.solitude], [kin(t) ? 0.25 : 0], [-0.4 * p.s.anger], [-0.15 * p.t.unbending]],
     do: (w, p, { q, ev }) => { p.goal = { kind: 'quiet' }; const src = w.ev[ev].source !== undefined ? w.ev[w.ev[ev].source] : w.ev[ev]; open(w, 'known', p, q, 4, { ev: src.id }); bump(p, q, 0.35); push(p, 'solitude', 0.2, src.id); push(p, 'anger', -0.3, src.id);
-      say(w, p, q.household === p.household ? `Sat across from ${call(w, p, q.id)} at supper, knowing what ${he(q)} had done, and passed ${him(q)} the salt.` : `Went to ${call(w, p, q.id)}'s as on any other evening, knowing what ${he(q)} had done. They played two hands of cards.`, src.id, 5); } },
+      say(w, p, q.household === p.household ? `Sat across from ${call(w, p, q.id)} at supper, knowing that ${he(q)} had ${deed(w, p, src)}, and passed ${him(q)} the salt.` : `Went to ${call(w, p, q.id)}'s as on any other evening, knowing that ${he(q)} had ${deed(w, p, src)}. They played two hands of cards.`, src.id, 5); } },
   { kind: 'hook', id: 'known-all-along', phase: 'evening', run: (w, r) => { for (const t of threads(w, 'known', t => w.day >= t.due)) { const p = P(w, t.a), q = P(w, t.b); if (!here(p) || !here(q)) { shut(t, 'gone'); continue; } if (!loose(p) || !loose(q) || r() > 0.2 + 0.4 * q.s.shame || !meet(w, 'their home', [q, p])) continue; shut(t, 'said');
     if (w.ev[t.ev].actor !== q.id) { push(q, 'anger', 0.35, t.ev); push(q, 'solitude', 0.2, t.ev); bump(q, p, -0.3, -0.4); say(w, q, `Asked ${call(w, q, p.id)} what was wrong between them. ${p.name} said it was all right, it was forgiven. ${Cap(he(q))} had not done it.`, t.ev, 5); say(w, p, `Told ${call(w, p, q.id)} it was forgiven. ${q.name} asked what was, and would not stop asking.`, t.ev, 5); continue; }
     for (const s of q.sins || []) if (s.ev === t.ev) s.told = true;

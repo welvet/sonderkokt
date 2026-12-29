@@ -1,0 +1,170 @@
+// Short spoken lines for the day the simulation has just run. Reads the world, never writes to it, and needs no files.
+//   const v = makeVoices(w);        once per run
+//   stepPart(w, orders); v.hear(w)  lines of every part not heard yet: { id, day, part, speaker, listener, text, place, inside, scene, answers }
+//   v.report(w)                     the morning report, after the morning part
+//   v.letters(w)                    what the Capital and the office have written since the last call
+//   v.urgent(w, { kind, who, about }), v.ending(w)
+// speaker and listener are ids of people. In written texts the speaker can also be 'capital' or 'office'.
+import { stream } from '../kernel/rng.js';
+import { PARTS, PLACES } from '../map.js';
+import { telling } from '../story.js';
+import days from './lines/days.js';
+import deeds from './lines/deeds.js';
+import office from './lines/office.js';
+import { parse, pool, fits, fill, slotsOf, address, isKin, spoken, MAX } from './say.js';
+import { EAR, fromEvent, fromKnowledge, lasting, idle } from './claims.js';
+parse(days); parse(deeds); parse(office);
+
+const ROOM = { morning: 1, work: 3, evening: 3, night: 2, sleep: 0 };  // lines on an ordinary day
+const SPACE = { morning: 2, work: 4, evening: 5, night: 3, sleep: 0 }; // and at most, when a lot has happened
+const LATE = new Set(['arrest.taken', 'attack.victim', 'doorstep.guard', 'accident.to', 'released', 'speak.hush', 'gift.to']);
+const CAST = 7, LETTER = 100;
+const alive = p => !p.dead && !p.gone;
+
+export function makeVoices(w0, { used = [] } = {}) {
+  const said = new Set(used), texts = new Set(), seen = new Set(), why = new Map(), topics = [];
+  const last = {}, rested = {}, spoke = {}, told = {}, perDay = {}; // when a pool, a person with a pool, a person and an event were last used
+  let evs = 0, done = '', cast = [], castDay = -9, written = 0, reported = 0, book = null, count = 0;
+  const P = (w, id) => w.people[id];
+
+  // The people worth following: whoever has the best story so far. They stay until something ends them.
+  function follow(w) {
+    if (w.day - castDay < 3) return; castDay = w.day;
+    const now = { ...w }, score = p => { try { return telling(now, [p]).weight ?? 0; } catch { return 0; } }; // a copy, so that story.js does not remember half a run
+    const busy = {}; for (const e of w.ev) for (const id of [e.actor, e.target, e.about]) if (id !== undefined && id !== null) busy[id] = (busy[id] ?? 0) + 1;
+    cast = cast.filter(id => alive(P(w, id)));
+    const pick = w.people.filter(p => alive(p) && p.t.age > 9 && !cast.includes(p.id)).sort((a, b) => (busy[b.id] ?? 0) - (busy[a.id] ?? 0) || a.id - b.id).slice(0, 14).map(p => [score(p), p.id]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    const homes = {}; for (const id of cast) homes[P(w, id).household] = (homes[P(w, id).household] ?? 0) + 1; // at most two from one home
+    for (const [, id] of pick) { const h = P(w, id).household; if (cast.length < CAST && (homes[h] ?? 0) < 2) { cast.push(id); homes[h] = (homes[h] ?? 0) + 1; } }
+  }
+
+  // The best line for a topic, or null: every slot known, short enough, never said before in this run, and right for this speaker.
+  function phrase(w, keys, s, l, o, r, max = MAX, ages = true) {
+    const slots = slotsOf(w, s, l, o); if (ages && max === MAX) for (const k of ['n', 'm']) if (slots[k] !== undefined) slots[k] = spoken(slots[k]);
+    for (const k of keys) { const ok = [];
+      for (const t of pool(k) ?? []) { if (said.has(t.id) || (ages && s && !fits(t, s))) continue; if (t.parts[1] && (!l || l.held || (l.t.age <= 12 && !k.startsWith('kid') && k !== 'childbread.ask') || o.alone)) continue;
+        const f = fill(t, slots); if (!f || f.some(x => x.length > max || texts.has(x))) continue; ok.push([r() + (t.sign && t.sign !== '*' ? 0.35 : 0) + (/\{(l|x|y|kid|thing)/.test(t.id) ? 0.2 : 0), t, f]); }
+      if (ok.length) { const [, t, f] = ok.sort((a, b) => b[0] - a[0])[0]; return { t, f, key: k }; } }
+    return null;
+  }
+  const take = x => { said.add(x.t.id); for (const f of x.f) texts.add(f); };
+
+  function gather(w) { // new events and new knowledge become topics
+    for (; evs < w.ev.length; evs++) { const e = w.ev[evs], r = stream(w.seed, e.id, 'voices-event'); const fresh = fromEvent(w, e, r); if (fresh.replaces) for (const t of topics) if (fresh.replaces.test(t.keys[0])) t.used = true; for (const t of fresh) topics.push({ ...t, day: e.day, part: PARTS.indexOf(e.part ?? 'morning'), n: topics.length }); }
+    const part = PARTS.indexOf(w.part ?? 'morning');
+    for (const p of w.people) for (const k of p.knows) { const id = `${p.id}:${k.ev}:${k.actor}`; if (seen.has(id)) continue; seen.add(id); for (const t of fromKnowledge(w, p, k)) topics.push({ ...t, day: w.day, part, n: topics.length }); }
+    for (let i = topics.length - 1; i >= 0; i--) if (topics[i].used || topics[i].day + topics[i].from + topics[i].days < w.day) topics.splice(i, 1);
+  }
+
+  function hearPart(w, part) {
+    const r = stream(w.seed, w.day, part, 'voices'), out = [], n = PARTS.indexOf(part), stay = {}, here = {};
+    if (part === 'sleep') return out;
+    const left = new Set(w.ev.filter(e => e.day === w.day && e.part === part && ['death', 'escape', 'transfer'].includes(e.type)).map(e => e.target).filter(x => x !== undefined && !alive(P(w, x))));
+    for (const s of w.today.stays) if (s.part === part && s.doing !== 'sleep') { stay[s.person] = s; (here[s.place] ??= []).push(s.person); }
+    const dark = w.today.dark[part] ?? [];
+    const can = id => { const s = stay[id]; return s && !left.has(id) && s.doing !== 'held' && s.place !== 'cells' || (s?.place === 'cells' && P(w, id).post === 'police' && !P(w, id).held); };
+    const open = topics.filter(t => !t.used && (t.from === 0 ? t.day === w.day ? n >= t.part : w.day <= t.day + t.days : w.day >= t.day + t.from && w.day <= t.day + t.from + t.days));
+    // Something that was said there and then has to be said there and then.
+    const now = open.filter(t => t.days > 0 || t.from > 0 || (t.day === w.day && t.part === n));
+    const list = now.concat(lasting(w, r)); for (const id in stay) if (can(+id) && (cast.includes(+id) || r() < 0.4)) for (const t of idle(w, P(w, +id), stay[id], r)) list.push(t);
+
+    const tried = []; for (const t of list) {
+      if (t.s === undefined || !can(t.s) || spoke[t.s] === `${w.day}${part}` || (perDay[t.s]?.day === w.day && perDay[t.s].n >= 2)) continue; const s = P(w, t.s), st = stay[t.s];
+      if ((s.held && s.held.since < w.day) || (t.place && st.place !== t.place) || (t.in && !t.in.test(st.place)) || (t.doing && st.doing !== t.doing) || (t.dark && !dark.length) || (st.doing === 'ill' && !t.bed && t.keys[0] !== 'cough')) continue;
+      const cd = t.cd ?? (t.w <= 1.3 ? 1 : 0); if (cd && t.keys.some(k => w.day - (last[k] ?? -99) < cd)) continue; if (t.rest && w.day - (rested[`${t.s}:${t.keys[0]}`] ?? -99) < t.rest) continue;
+      if (t.ev !== undefined && (told[t.ev]?.day === w.day ? told[t.ev].today : 0) >= 2) continue; if (t.ev !== undefined && (told[t.ev]?.n ?? 0) >= 6) continue;
+      let l = null, best = null;
+      for (const q of here[st.place]) { if (q === t.s || q === t.x || q === t.y || q === t.victim || left.has(q) || (stay[q].doing === 'held' && t.to !== q)) continue; const Q = P(w, q); if (typeof t.to !== 'number' && Q.t.age < 6) continue;
+        if (t.secret && Q.post === 'police' && t.to !== 'police' && t.to !== q && Q.household !== s.household) continue;
+        const v = typeof t.to === 'number' ? (t.to === q ? 1 : null) : (typeof t.to === 'function' ? t.to : EAR[t.to])(s, Q); if (v === null) continue; const z = v + (cast.includes(q) ? 0.3 : 0) + r() * 0.5; if (best === null || z > best) { best = z; l = Q; } }
+      if (!l) continue;
+      const heard = t.x !== undefined && t.x !== null && !t.front && stay[t.x]?.place === st.place && alive(P(w, t.x)); // nobody is talked about while standing there
+      const c = cast.includes(t.s) ? 0.9 : 0, about = [t.x, t.y, typeof t.to === 'number' ? t.to : null].some(i => cast.includes(i)) ? 0.6 : 0, ago = w.day - (last[t.keys[0]] ?? 0), old = ago < 5 && t.keys[0] in last ? 0.6 - 0.12 * ago : -Math.min(0.9, 0.09 * ago); // what has not been heard for a while comes first
+      const lately = spoke[t.s] ? 0.25 : 0; tried.push({ t, s, l, st, x: heard ? undefined : t.x, score: t.w + c + about + lately - old - (perDay[t.s]?.day === w.day ? 0.5 : 0) + r() * 0.8 });
+    }
+    tried.sort((a, b) => b.score - a.score || a.t.s - b.t.s);
+
+    const room = Math.max(part === 'morning' ? 0 : 1, ROOM[part] + (r() < 0.25 ? 1 : 0) - (r() < 0.25 ? 1 : 0)), spots = {}; let quiet = 0;
+    for (const a of tried) {
+      const big = a.t.w >= 2.6, full = out.length >= room; if (out.length >= SPACE[part] || (full && !big)) { if (!big) break; continue; }
+      if (spoke[a.s.id] === `${w.day}${part}` || (spots[a.st.place] ?? 0) >= 2 || (a.t.w <= 1.3 && quiet >= 2)) continue; if (a.t.ev !== undefined && told[a.t.ev]?.day === w.day && told[a.t.ev].today >= 2) continue;
+      if (a.t.w <= 1.3 && a.t.keys.some(k => last[k] === w.day)) continue; if (out.some(x => x.key === a.t.keys[0])) continue;
+      const f = phrase(w, a.t.keys, a.s, a.l, { ...a.t, x: a.x }, r); if (!f) continue; take(f); a.t.used = true;
+      if (a.t.n !== undefined) for (const o of topics) if (o.ev === a.t.ev && o.keys[0] === a.t.keys[0] && o.s === a.t.s) o.used = true;
+      const scene = w.today.scenes.find(x => x.part === part && x.place === a.st.place && (x.event !== null && x.event === a.t.ev)) ?? w.today.scenes.find(x => x.part === part && x.place === a.st.place && x.people?.includes(a.s.id) && x.people.includes(a.l.id));
+      const line = (sp, li, text, answers) => { const id = `${w.day}-${part}-${count++}`; out.push({ key: a.t.keys[0], group: a.t.ev ?? `${a.st.place}:${a.t.n ?? a.t.keys[0]}`, line: { id, day: w.day, part, speaker: sp.id, listener: li?.id ?? null, text, place: a.st.place, inside: !!PLACES[a.st.place]?.inside, scene: scene?.id ?? null, answers } });
+        why.set(id, { key: f.key, truth: answers ? null : a.t.truth, how: answers ? 'answer' : a.t.how, event: a.t.ev ?? null, about: a.t.x ?? null, template: f.t.id }); return id; };
+      const id = line(a.s, a.l, f.f[0], null); if (f.f[1]) line(a.l, a.s, f.f[1], id);
+      if (a.t.w <= 1.3) quiet++; spots[a.st.place] = (spots[a.st.place] ?? 0) + 1; spoke[a.s.id] = `${w.day}${part}`; last[a.t.keys[0]] = w.day; rested[`${a.s.id}:${a.t.keys[0]}`] = w.day;
+      perDay[a.s.id] = perDay[a.s.id]?.day === w.day ? { day: w.day, n: perDay[a.s.id].n + 1 } : { day: w.day, n: 1 };
+      if (a.t.ev !== undefined) { const o = told[a.t.ev]; told[a.t.ev] = { day: w.day, n: (o?.n ?? 0) + 1, today: o?.day === w.day ? o.today + 1 : 1 }; }
+    }
+    // What belongs together stands together, and in the order it can be said.
+    const order = []; for (const x of out) if (!order.includes(x.group)) order.push(x.group);
+    return out.map((x, i) => [order.indexOf(x.group), LATE.has(x.key) ? 1 : 0, i, x.line]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).map(x => x[3]);
+  }
+
+  function hear(w) {
+    if (!w.today) return []; follow(w); gather(w); const out = [];
+    for (const part of PARTS) { const id = `${w.day}:${part}`; if (!w.today.stays.some(s => s.part === part) || (done && order(done) >= order(id))) continue; done = id; out.push(...hearPart(w, part)); }
+    return out;
+  }
+  const order = id => { const [d, p] = id.split(':'); return +d * 10 + PARTS.indexOf(p); };
+
+  // Written texts. The forms may return, everything else is used once.
+  const chief = (w, post) => w.people.filter(p => alive(p) && !p.held && p.post === post).sort((a, b) => (b.rank ?? 0) - (a.rank ?? 0) || a.id - b.id)[0] ?? null;
+  function write(w, speaker, keys, o, r, form, extra = {}, max = MAX) {
+    let f = phrase(w, [].concat(keys), speaker, null, o, r, max, false); if (f) take(f);
+    else if (form) { const t = pool(form)[0], x = fill(t, slotsOf(w, speaker, null, o)); if (x) f = { t, f: x, key: form }; }
+    if (!f) return null; const id = `w${w.day}-${count++}`; why.set(id, { key: f.key, template: f.t.id, truth: o.truth ?? 'true', event: o.ev ?? null }); return { id, day: w.day, text: f.f[0], ...extra };
+  }
+  function report(w) {
+    const r = stream(w.seed, w.day, 'voices-report'), out = [], add = (post, keys, o, form) => { const p = chief(w, post), x = write(w, p, keys, o, r, form, { speaker: p?.id ?? 'office', post, form: false }); if (x) { x.form = why.get(x.id).key.endsWith('.form'); out.push(x); } };
+    const n = Math.round(w.bookFood), m = book; book = n; const since = w.ev.slice(reported).filter(e => e.pub && !(e.day === w.day && ['petition', 'ration', 'claim'].includes(e.type))); reported = w.ev.length;
+    const lied = w.ev.some(e => e.type === 'falsify' && w.day - e.day < 12), st = { slots: { n: String(n), m: m === null ? undefined : String(Math.abs(n - m)), k: m === null ? undefined : String(m) }, truth: lied ? 'mistaken' : 'true' };
+    if (m === null || m !== n) add('depot', n >= (m ?? 0) ? 'report.stock.up' : 'report.stock.down', st, m === null ? undefined : 'report.stock.form'); else add('depot', [], st, 'report.stock.form');
+    const cells = w.people.filter(p => p.held).length, one = t => since.filter(e => e.type === t).slice(0, 2), room = () => out.length < 5;
+    for (const e of one('death')) if (room()) { const x = P(w, e.target); add('clinic', 'report.death', { x: x.id, ev: e.id, slots: { n: String(x.t.age) } }, 'report.death.form'); }
+    for (const e of one('escape')) if (room()) { const x = e.about ?? e.actor; add('police', P(w, x).gone ? 'report.escape' : 'report.escape.failed', { x, ev: e.id }); }
+    for (const e of one('sabotage')) if (room()) add('power', 'report.wrecked', { ev: e.id });
+    for (const e of one('strike')) if (room()) add(e.post, 'report.strike', { x: e.actor, ev: e.id, slots: { n: String(e.n) } });
+    for (const e of one('accident')) if (room() && alive(P(w, e.target))) { const post = P(w, e.target).post ?? 'workshop'; if (chief(w, post)?.id !== e.target) add(post, 'report.accident', { x: e.target, ev: e.id }); }
+    for (const e of w.ev.filter(e => e.type === 'misreading' && e.day === w.day - 1)) if (room() && w.ev.some(d => d.type === 'disbelieved' && d.dial === e.dial)) add(e.place, 'report.warned', { ev: e.id, truth: 'lie' });
+    for (const e of one('arrest')) if (room() && P(w, e.target).held) add('police', 'report.arrest', { x: e.target, ev: e.id, slots: cells > 1 ? { m: String(cells) } : {} }, 'report.arrest.form');
+    for (const e of one('release')) if (room() && alive(P(w, e.about)) && !P(w, e.about).held) add('police', 'report.release', { x: e.about, ev: e.id }, 'report.release.form');
+    if (out.length === 1 && w.day > 1 && r() < 0.5) add('police', 'report.quiet', {});
+    return out;
+  }
+  // [pool, slots] for each event that arrives on paper.
+  const PAPER = {
+    'strange-order': e => e.block ? ['capital.beds', { b: e.block }] : ['capital.trade'], quota: () => ['capital.quota'], oranges: () => ['capital.oranges'], 'labour-list': () => ['capital.list'], amnesty: () => ['capital.amnesty'],
+    'comes-due': e => /receipt/.test(e.label) ? ['capital.receipt'] : /glass/.test(e.label) ? ['capital.glass'] : /oranges/.test(e.label) ? ['capital.oranges.bill'] : null,
+    receipt: e => [e.full ? 'capital.receipt.full' : 'capital.receipt.short'], inspection: (e, w) => ['capital.inspection', { name: inspector(w) }], requisition: e => ['capital.sacks', { n: String(Math.round(e.sacks)) }], photograph: () => ['capital.photograph'], 'founders-day': () => ['capital.day'],
+    ration: e => [e.to < e.from ? 'office.down' : 'office.up', { n: String(Math.round(e.to * 100)) }, 'office'], claim: () => ['office.claim', {}, 'office'],
+  };
+  // The packs keep their own notes under names that can change, so look for the name instead of the place.
+  const inspector = w => { for (const v of Object.values(w)) if (v && typeof v === 'object' && v.inspector?.name) return v.inspector.name; return undefined; };
+  function letters(w) {
+    const out = [], r = stream(w.seed, w.day, w.part, 'voices-letters');
+    for (; written < w.ev.length; written++) { const e = w.ev[written], a = PAPER[e.type]?.(e, w); if (!a) continue; const x = write(w, null, a[0], { slots: a[1] ?? {}, ev: e.id }, r, null, { speaker: a[2] ?? 'capital', event: e.id, part: e.part }, LETTER); if (x) out.push(x); }
+    return out;
+  }
+  // kind: bread, free, arrest, accused, strike, levy, sick, speak, fence. who asks, about whom, and n if there is a number.
+  function urgent(w, { kind, who, about, n }) {
+    const s = P(w, who), key = `urgent.${kind}`; if (!s || !pool(key)) return null; const x = about !== undefined ? P(w, about) : null, home = w.people.filter(q => alive(q) && !q.held && q.household === s.household).length;
+    return write(w, s, key, { x: about, slots: { n: n !== undefined ? String(n) : kind === 'free' ? (x?.held && w.day - x.held.since > 1 ? String(w.day - x.held.since) : undefined) : kind === 'bread' && home > 1 ? String(home) : undefined } }, stream(w.seed, w.day, who, kind, 'voices-urgent'), null, { speaker: who, kind });
+  }
+  // A few people, on an evening like any other, and a count of names.
+  function ending(w) {
+    const r = stream(w.seed, 'voices-ending'), out = [], here = cast.concat(w.people.map(p => p.id)).filter((id, i, a) => a.indexOf(id) === i && alive(P(w, id)) && !P(w, id).held && P(w, id).t.age > 12), homes = new Set();
+    for (const id of here) { if (out.length >= 4) break; const s = P(w, id); if (homes.has(s.household)) continue; const lost = w.people.find(q => q.dead && isKin(s, q.id)), held = w.people.find(q => q.held && !q.dead && isKin(s, q.id));
+      const key = lost && !out.some(x => x.kind === 'lost') ? 'lost' : held && !out.some(x => x.kind === 'held') ? 'held' : 'plain', l = w.people.find(q => q !== s && alive(q) && !q.held && q.t.age > 12 && q.household === s.household);
+      const f = phrase(w, [key === 'plain' ? 'end' : `end.${key}`, 'end'], s, l, { x: (lost && key === 'lost' ? lost : held)?.id, alone: !l }, r); if (!f) continue; take(f); homes.add(s.household);
+      const put = (sp, li, text, answers) => { const no = `e${count++}`; out.push({ id: no, day: w.day, speaker: sp.id, listener: li?.id ?? null, text, kind: key, answers }); return no; }; const a = put(s, l, f.f[0], null); if (f.f[1]) put(l, s, f.f[1], a); }
+    out.push({ id: `e${count++}`, day: w.day, speaker: 'office', listener: null, text: fill(pool('end.office')[0], { n: String(w.people.length), m: String(w.people.filter(p => alive(p) && !p.held).length) })[0], kind: 'count', answers: null });
+    return out;
+  }
+  // For tests and for whoever writes the lines. Nothing on screen may ask.
+  return { hear, report, letters, urgent, ending, used: () => [...said], cast: () => [...cast], why: id => why.get(id) ?? null };
+}
+export { address };

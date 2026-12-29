@@ -12,10 +12,12 @@ for (const [id, name] of Object.entries({ square: 'Square', queue: 'Bread queue'
 for (const b of BLOCKS) { put(`yard:${b}`, 'yard', `Yard ${b}`, false, b); put(`stairs:${b}`, 'stairs', `Stairs, block ${b}`, true, b); link(`yard:${b}`, `stairs:${b}`, 1); }
 for (let h = 0; h < MAX_HOMES; h++) { const b = BLOCKS[h % 4]; put(`home:${h}`, 'home', `Home ${h}, block ${b}`, true, b); link(`home:${h}`, `stairs:${b}`, 1); }
 
+// The district is less than a hundred metres across: next door is one minute, the other side of a yard or the square is two.
+// The grate lies in a corner behind the plant yard. Nothing leads there from the gate.
 for (const [a, near] of Object.entries({
-  square: { queue: 1, 'yard:A': 3, 'yard:B': 3, 'yard:C': 3, gate: 4, police: 2, kitchen: 2, workshop: 3, clinic: 2, hall: 2, depot: 3, farm: 3, fields: 4 },
-  queue: { kitchen: 1, 'yard:C': 2 }, gate: { grate: 2, 'yard:C': 3, 'yard:D': 2, depot: 2 }, grate: { 'yard:C': 2 }, police: { cells: 1, 'yard:A': 2, 'yard:C': 2 },
-  fields: { farm: 1 }, plantyard: { power: 1, 'yard:C': 2, 'yard:A': 2 }, 'yard:A': { 'yard:B': 2 }, workshop: { 'yard:B': 2 }, depot: { 'yard:D': 2 },
+  square: { queue: 1, 'yard:A': 1, 'yard:B': 2, 'yard:C': 2, gate: 2, police: 1, kitchen: 1, workshop: 1, clinic: 1, hall: 1, depot: 2, farm: 2, fields: 2 },
+  queue: { kitchen: 1, police: 1, 'yard:C': 1 }, gate: { 'yard:C': 1, 'yard:D': 1, depot: 1 }, grate: { plantyard: 1, 'yard:C': 2 }, police: { cells: 1, 'yard:A': 1, 'yard:C': 1 },
+  fields: { farm: 1 }, plantyard: { power: 1, 'yard:C': 1, 'yard:A': 1 }, 'yard:A': { 'yard:B': 1 }, workshop: { 'yard:B': 1 }, depot: { 'yard:D': 1, farm: 1 },
 })) for (const [b, minutes] of Object.entries(near)) link(a, b, minutes);
 
 // The way from one place to another by the shortest walk: ids, both ends included.
