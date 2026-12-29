@@ -1,10 +1,11 @@
 // What a passer-by could see of the state of the district, for the screen to show instead of a report (wiki: game-api, Signs). True, but
 // coarse: no causes, no names of who did it, and nothing about what is planned.
 import { alive } from './kernel/world.js'; import { NEED } from './kernel/sim.js'; import { homeOf } from './kernel/places.js'; import { has } from './kernel/mods.js';
+const MENDED = { turbine: 'power', gauge: 'power', scale: 'depot', dispenser: 'clinic', feeder: 'farm' };
 const step = (x, n) => Math.max(0, Math.min(n, Math.ceil(x - 0.05)));
 
 export function makeSigns(w) {
-  const hurt = {}, dead = {}; // person: { n: the part in which it happened, place }
+  const hurt = {}, dead = {}, born = {}; // person (for a birth the mother): { n: the part in which it happened, place }
   let n = 0;
   return function look(paid) {
     n++; const L = [], add = (kind, place, level, people = [], fresh = false) => L.push({ kind, place, people, level, fresh }), at = p => w.at?.[p.id]?.place ?? homeOf(w, p), group = (kind, items) => { const G = {}; for (const [p, place, level, fresh] of items) (G[`${place} ${level} ${fresh}`] ??= [place, level, [], fresh])[2].push(p.id); for (const [place, level, ids, fresh] of Object.values(G)) add(kind, place, level, [...new Set(ids)], fresh); };
@@ -12,6 +13,9 @@ export function makeSigns(w) {
     for (const e of now) { const p = whom(e); if (!p) continue; const place = e.place ?? at(p);
       if (e.type === 'death' && !p.kept) dead[p.id] = { n, place }; else if (['accident', 'attack', 'crush', 'long-shift'].includes(e.type) || (e.type === 'misreading' && e.dial === 'gauge') || (e.type === 'loudest' && e.faction === 'vigil')) hurt[p.id] = { n, place }; }
     for (const r of w.office ?? []) if (r.seen === 'hurt') hurt[r.person] = { n, place: r.place };
+    for (const e of now) if (e.type === 'birth') born[e.about] = { n }; else if (e.type === 'infant-death') delete born[e.about];
+    for (const [id, b] of Object.entries(born)) if (n - b.n < 10 && !gone(P(id))) add('birth', homeOf(w, P(id)), b.n === n ? 2 : 1, [+id, ...alive(w).filter(q => q.id !== +id && !q.held && q.household === P(id).household).map(q => q.id)], b.n === n);
+    for (const e of now) if (e.type === 'mended') add('mended', MENDED[e.dial] ?? 'power', 1, [e.actor], true);
     const loud = w.ev.slice(w.partFrom).filter(e => e.type === 'speak' && e.pub).map(e => P(e.actor)).filter(p => !gone(p)); if (loud.length) add('loud', 'queue', loud.length > 4 ? 3 : loud.length > 1 ? 2 : 1, loud.map(p => p.id), true);
     if (w.part === 'work') { const S = {}; for (const s of w.today.stays) if (s.part === 'work' && s.doing === 'strike') (S[s.place] ??= []).push(s.person); for (const place in S) { const crew = alive(w).filter(p => p.post === place && !p.held).length, x = S[place].length / Math.max(1, crew); add('strike', place, x > 0.6 ? 3 : x > 0.3 ? 2 : 1, S[place], true); } }
     if (w.crowded && !['morning', 'work'].includes(w.part)) add('crowd', 'square', Math.min(4, w.crowded), [], w.part === 'evening');

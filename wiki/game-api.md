@@ -39,6 +39,8 @@ The day has five parts: `morning, work, evening, night, sleep`. `play()` calcula
 | `hurt` | where it happened, then wherever they are | 2 hurt now, 1 bandage | four days |
 | `ill` | wherever they are | 1 coughing, 2 in bed | while ill |
 | `dead` | where it happened, then their home | 2 stretcher, 1 dark window | two days |
+| `birth` | the family's home | 2 just born, 1 a light in the window; `people` is the mother first, then the household | two days |
+| `mended` | power, depot, clinic or farm | 1, `people` is whoever repaired something there | this part |
 | `depot` | depot | crates in sight, 0 none to 5 full | always |
 | `fuel` | power | the heap, 0 none to 5 full | always |
 | `power` | power | 0 out, 1 flickers, 2 steady | always |
