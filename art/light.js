@@ -23,7 +23,7 @@ const body = `
   vec2 off = max(max(edge.xy - vWorld.xz, vWorld.xz - edge.zw), 0.0); float fogAmount = max(smoothstep(fogY.x, fogY.y, vWorld.y), 1.0 - exp(-length(off) * 0.5 - max(0.0, -vWorld.y) * 0.55)); outgoingLight = mix(outgoingLight, fogColor, fogAmount);
 `;
 export function patch(mat) {
-  mat.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;').replace('#include <project_vertex>', '#include <project_vertex>\nvWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  mat.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;').replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_INSTANCING\nvWorld = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#else\nvWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + head).replace('#include <opaque_fragment>', body + '#include <opaque_fragment>'); };
   return mat;
 }

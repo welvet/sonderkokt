@@ -117,12 +117,9 @@ The browser cannot list a folder, so `src/packs.js` names every rule file. Run `
 
 `g.memory()` gives the lines this run and earlier ones have used: an array of at most 1,500 short texts, about 60 KB. When a run ends, keep it (for example `localStorage['district-memory'] = JSON.stringify(g.memory())`), and start the next run with `newGame(seed, { memory })`. The voices then avoid what the player has heard before. `save()` contains the memory the run began with, so `restore(save)` needs nothing else. Without a memory everything works as before.
 
-## Proposal: signs (design, for "places")
-Wiki seen-not-read. The screen needs what an eye could see, in a form without text. Suggested: `play()` returns `signs: [{ kind, place, person, amount, day }]`, one entry per thing that is visible during this part, for as long as it lasts (not only on the day it starts).
-- `person`: id or null. `place`: as in `stays`, or `block-A` for a whole block. `amount`: 0 to 1, or null. `day`: when it began.
-- About a person, repeated while true: `loud` (in the queue or square), `hurt`, `ill`, `beaten`, `dead` (only in the part the body is found or carried out).
-- About a place, repeated while true: `stock` at `depot` (true share of a full store, not the reported number), `fuel` at `power` (true share), `dark` at a block, `strike` at a post, `levy` at `gate` (share of the crates loaded today), `broken` (door or machine), `burnt`, `buried` at `grate` or wherever the dead are put.
-- `stock`, `fuel` and `levy` are the truth, so the map can contradict the number somebody signed. The player then notices a lie by looking.
-- Signs belong to the part in which they can be seen, never earlier. No reasons and no names of causes.
-The screen works without `signs`; what is missing is simply not drawn. Rename or cut as you like and note it here. I build strikes, arrests, scenes and dark blocks from what exists already.
+## Signs on the screen (design)
+All kinds of the table above are drawn. What scenes.js plays once while `fresh`: `dead` (falls, is covered, two people carry the body on their shoulders to the tin roof beside the plant), `hurt` (falls, sits up with a bandage), `birth` (family at the door with the child), `breakin` (the door stands open, an officer comes), `loud` (raised arm, jagged mark, the queue turns its heads). What signs.js keeps standing: bandage and limp, coughing, a black or white cloth beside the door for two days, crates at the depot (none and open doors at level 0), coal, carts, smoke from the chimneys, tools on the ground in a strike, dead crops.
+- `dead` is told to the player when the person falls: that is the moment for `seen(id)`. The part then lasts at least 74 seconds.
+- Whatever happens in a closed building shows as an icon with the faces concerned over its roof, until the part is over. Pressing it opens the building.
+- A new kind needs an icon in play/icons.js and a line in play/scenes.js or play/signs.js. Unknown kinds are ignored.
 <!-- design -->

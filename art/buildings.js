@@ -143,7 +143,7 @@ export function depot(look, fuel = 8) {
   e.at(3.3, 0, 4.15, 0, () => { for (const x of [-1.9, 0, 1.9]) for (const z of [-0.35, 0.35]) e.box(x, 0, z, 0.1, 0.75, 0.1, 'metalDark'); for (const z of [-0.45, 0.45]) e.box(0, 0.7, z, 4.4, 0.16, 0.08, 'plate', { edge: false }); for (let i = 0; i < 13; i++) e.rod(-2.05 + i * 0.34, 0.78, 0, 0.07, 0.8, i % 4 ? 'metal' : 'rust', { along: 'z', seg: 6 }); crate(e, -0.9, 0.86, 0, 0.55, 0.12); note(e, 1.2, 0.5, 0.5); });
   // Charging bays on the yard side. The carts have gone for spare parts, all but one.
   for (let i = 0; i < 4; i++) { const x = -3.9 + i * 1.7; e.slab(x, 0, -D / 2 - 0.35, 0.5, 1.15, 0.4, i === 2 ? 'plateDark' : 'plate', { cut: 0.09 }); e.box(x, 0.55, -D / 2 - 0.58, 0.2, 0.2, 0.05, 'black'); e.box(x + 0.85, 0.02, -D / 2 - 0.9, 0.06, 0.03, 1.4, 'line', { flat: true }); } e.slab(-2.2, 0.16, -D / 2 - 1.05, 1, 0.42, 0.85, 'machine2', { cut: 0.14 }); for (const [a, c] of [[-1, -1], [1, -1], [1, 1]]) e.rod(-2.2 + a * 0.4, 0.14, -D / 2 - 1.05 + c * 0.38, 0.15, 0.1, 'black', { along: 'z' }); e.box(-2.35, 0.58, -D / 2 - 1.1, 0.4, 0.1, 0.4, 'copper');
-  drum(e, 5.0, 0, 3.6); drum(e, 5.0, 0, 4.5, 'rust'); crate(e, -5, 0, 3.7, 0.8, 0.1); crate(e, -5.05, 0.8, 3.7, 0.6, 0.4);
+  drum(e, 5.0, 0, 3.6); drum(e, 5.0, 0, 4.5, 'rust');
   k.box(0, 0, 0, W, 0.08, D, 'floorTile', { flat: true });
   for (let s = 0; s < 3; s++) k.at(-3.2 + s * 2.9, 0.08, -2.5, 0, () => { for (const x of [-1.2, 1.2]) k.box(x, 0, 0, 0.1, 2.3, 0.6, 'metalDark'); for (const y of [0.35, 1.05, 1.75]) k.box(0, y, 0, 2.5, 0.08, 0.7, 'plateDark'); });
   crate(k, -3.9, 0.51, -2.5, 0.5); crate(k, -3.2, 0.51, -2.5, 0.5); crate(k, -0.8, 1.21, -2.5, 0.45); sack(k, 2.4, 0.5, -2.5); crate(k, 3.2, 1.91, -2.5, 0.42);

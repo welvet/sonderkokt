@@ -7,7 +7,7 @@ export const LOOK = {
     wall: '#667277', wallDark: '#414c51', wallPale: '#737c7c', patch: '#6c706a', rib: '#465156', cap: '#4c585e', plate: '#566266', plateDark: '#333d42', perimeter: '#4c585e', seal: '#7d8a8f', sealDark: '#39444a',
     innerWarm: '#6f6a5e', innerGreen: '#5a6a62', innerBlue: '#56646d', innerWhite: '#8b9490', innerGrey: '#60696c', floorHome: '#4f4a42', floorWork: '#454d50', floorClean: '#69736f', floorTile: '#59564e',
     wood: '#6e6151', woodDark: '#443d35', metal: '#7f8b8f', metalDark: '#3a454a', machine: '#4b615e', machine2: '#6b564a', rust: '#744b38', copper: '#7f6047', brick: '#574b47', lag: '#7b7c72',
-    white: '#a9aea6', paper: '#d8d0b4', tape: '#b59d55', soil: '#2f2925', leaf: '#55704a', leaf2: '#728553', dead: '#57544c', yellow: '#a98c48', black: '#14181b', coal: '#1b1d1f',
+    white: '#a9aea6', linen: '#d9d6c8', paper: '#d8d0b4', tape: '#b59d55', soil: '#2f2925', leaf: '#55704a', leaf2: '#728553', dead: '#57544c', yellow: '#a98c48', black: '#14181b', coal: '#1b1d1f',
     sack: '#7d735f', bread: '#a5794a', crate: '#75695a', drum: '#435257', glass: '#7f9ba0', smoke: '#59666d', trim: '#4a555a', window: '#f0a852', windowCool: '#9fb9c4', windowOff: '#151c21', edge: '#a9bcc6', roof: '#2b353b', roof2: '#2f373a', roof3: '#2c3838', wet: '#6d7a80',
     flame: '#ff9a3c', lampOn: '#ffc77c', lampCool: '#c4dde8', grow: '#d6e2c0', lampOff: '#262e33',
     skin1: '#b58f76', skin2: '#8c6a53', skin3: '#c7a68e', hairGrey: '#8f918d', hairDark: '#272321', hairFair: '#86714f', hairRed: '#6b4230',

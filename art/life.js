@@ -7,7 +7,6 @@ export function life(k, tile, line) {
   k.at(-28.3, 0, -3.1, 0, () => {
     for (const [x, z, w, d] of [[-2.5, 0, 0.35, 3.2], [2.5, 0, 0.35, 3.2], [0, 1.6, 5.3, 0.35]]) k.slab(x, 0, z, w, 1.25, d, 'wallDark', { cut: 0.1 });
     for (const x of [-1.2, 1.2]) k.slab(x, 0, 1.85, 0.3, 1.35, 0.3, 'rib', { cut: 0.07 });
-    k.slab(-1.1, 0, 0.35, 2.5, 1.3, 2.2, 'coal', { cut: 0.6, bevel: 0.6 }); k.slab(0.8, 0, 0.6, 2.2, 0.8, 1.8, 'coal', { cut: 0.6, bevel: 0.5 });
     for (const [x, z, s] of [[1.9, -1.1, 0.3], [0.2, -1.3, 0.24], [-0.7, -1.5, 0.34], [1.1, -1.9, 0.2]]) k.ball(x, s * 0.5, z, s, 'coal');
   });
   const cart = (x, z, ry, load) => k.at(x, 0, z, ry, () => {
@@ -36,7 +35,7 @@ export function life(k, tile, line) {
   // The place for the dead: a tin roof beside the plant, nothing written on it. Whoever lies there is covered.
   k.at(-21.1, 0, -19.2, Q, () => {
     for (const x of [-1.5, 1.5]) for (const z of [-0.8, 0.8]) k.box(x, 0, z, 0.14, z < 0 ? 1.9 : 1.6, 0.14, 'rib', { cut: false }); k.box(0, 1.72, 0, 3.4, 0.07, 2, 'patch', { rx: 0.17, cut: false }); k.box(0, 0, -0.85, 3.1, 1.75, 0.06, 'plateDark', { cut: false });
-    for (const [x, c] of [[-0.9, 'white'], [0.05, 'sack'], [1, null]]) { k.box(x, 0.32, 0, 0.72, 0.07, 1.6, 'woodDark', { cut: false }); for (const z of [-0.6, 0.6]) k.box(x, 0, z, 0.6, 0.32, 0.07, 'metalDark', { cut: false }); if (c) { k.slab(x, 0.39, 0.02, 0.5, 0.26, 1.3, c, { cut: 0.12, bevel: 0.12 }); k.slab(x, 0.39, -0.62, 0.3, 0.24, 0.3, c, { cut: 0.09, bevel: 0.09 }); } }
+    for (const x of [-0.9, 0.05, 1]) { k.box(x, 0.32, 0, 0.72, 0.07, 1.6, 'woodDark', { cut: false }); for (const z of [-0.6, 0.6]) k.box(x, 0, z, 0.6, 0.32, 0.07, 'metalDark', { cut: false }); }
   });
   // The channel that drains the square runs past the police to the corner of the grate. There the slabs are stained, and a rag has caught.
   const run = [[-9.5, 9.2], [-9.5, 7.6], [-17, 7.6], [-17, -21.6]], [gx, gz] = SITES.grate; line(run, 0.34, 'drain', 0.014); line(run, 0.3, 'metalDark', 0.02, 1.5);
@@ -44,9 +43,8 @@ export function life(k, tile, line) {
   k.box(gx - 0.22, 0.42, gz + 0.42, 0.2, 0.5, 0.05, 'shawl', { rz: 0.25, cut: false }); k.box(gx + 0.42, 0.02, gz + 2, 0.24, 0.1, 0.12, 'coatBrown', { ry: 0.7 });
   // Where the heat pipes pass the gate, under plates that rattle when a wagon crosses them.
   for (const [x, z, w, d] of [[4.1, -22, 0.9, 2.6], [9.5, -20.8, 11.7, 0.9], [14.9, -22, 0.9, 2.6]]) tile(x, z, w, d, 'plateDark', 0.012); for (let i = 0; i < 9; i++) if (i !== 4 && i !== 3) tile(4.6 + i * 1.22, -20.8, 0.06, 0.9, 'black', 0.014); valve(k, 4.1, 0.9, -22.7, 0, 0.8); valve(k, 14.9, 0.9, -22.7, 0, 0.8);
-  // Beside the depot: what came in, counted and covered. Food comes from outside, and there is less of it each time.
-  const [dx, dz] = SITES.depot; for (const [x, n] of [[-6.5, 2], [-7.5, 3], [-8.5, 1]]) for (let i = 0; i < n; i++) crate(k, dx + x, 0.03 + i * 0.86, dz + 3, 0.86, (i % 2) * 0.12);
-  k.box(dx - 7.5, 2.62, dz + 3, 1.1, 0.04, 1.1, 'coatOlive', { cut: false, ry: 0.1 }); for (let i = 0; i < 4; i++) sack(k, dx - 6.6 - (i % 2) * 0.8, 0.02 + Math.floor(i / 2) * 0.3, dz + 4, 0.1 * i);
+  // Beside the depot: places for what comes in. play/signs.js puts the crates there, as many as there are.
+  const [dx, dz] = SITES.depot; for (const x of [-6.5, -7.5, -8.5]) k.box(dx + x, 0, dz + 3, 0.94, 0.04, 0.94, 'woodDark', { cut: false });
   // One of the machines, lying where it was taken apart, and the hand tools of whoever is still at it.
   k.at(-14.9, 0, 21.9, 0.3, () => {
     k.slab(0, 0, 0, 1.3, 0.6, 1.8, 'machine', { cut: 0.28 }); k.box(0.1, 0.6, 0.2, 0.7, 0.03, 0.9, 'black', { flat: true }); k.slab(-0.95, 0, 0.5, 0.5, 0.3, 0.8, 'machine2', { cut: 0.14, ry: 0.5 });
