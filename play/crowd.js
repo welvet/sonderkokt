@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { person } from '../art/people.js';
-import { dress } from '../art/dress.js';
+import { dressAll } from '../art/dress.js';
 import { material } from '../art/kit.js';
 import { LOOK } from '../art/looks.js';
 // All bodies in one mesh. Each frame every person gets a pose: sixteen angles, mixed from what they do and how they walk.
@@ -25,7 +25,7 @@ export const POSES = {
 };
 export function makeCrowd(stage, people) {
   const root = new THREE.Group(), bones = [], pos = [], nor = [], col = [], si = [], index = [], figs = [];
-  for (const p of people) { const g = person(LOOK, dress(p)), J = g.userData.joints; root.add(g); g.rotation.order = 'YXZ'; g.updateMatrixWorld(true);
+  const worn = dressAll(people); for (const [i, p] of people.entries()) { const g = person(LOOK, worn[i]), J = g.userData.joints; root.add(g); g.rotation.order = 'YXZ'; g.updateMatrixWorld(true);
     const old = clamp((p.age - 45) / 30), h = (p.id * 0.618) % 1; figs.push({ id: p.id, g, J, size: g.userData.size, leg: g.userData.leg, height: g.userData.height, stoop: 0.03 + old * 0.27 + h * 0.05, pose: STAND.slice(), walk: 0, phase: h, swing: 1 - old * 0.55, wide: p.post === 'police' ? 1.1 : 1 });
     for (const part of [J.torso, J.head, ...J.thigh, ...J.shin, ...J.up, ...J.low, J.loaf, J.bucket, J.hold].filter(Boolean)) { const b = bones.push(part) - 1; part.children.filter(c => c.isGroup && c.children.some(m => m.isMesh)).slice(0, 1).forEach(kit => kit.children.forEach(m => { const G = m.geometry, base = pos.length / 3; for (const [a, n] of [[pos, 'position'], [nor, 'normal'], [col, 'color']]) for (const v of G.attributes[n].array) a.push(v); for (let i = 0; i < G.attributes.position.count; i++) si.push(b, 0, 0, 0); for (const i of G.index.array) index.push(base + i); })); } }
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); const sw = new Float32Array(si.length); for (let i = 0; i < sw.length; i += 4) sw[i] = 1; G.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); G.setIndex(index);
