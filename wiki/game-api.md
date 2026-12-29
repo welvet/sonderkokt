@@ -35,7 +35,7 @@ The day has five parts: `morning, work, evening, night, sleep`. `play()` calcula
 - `next`: `{ day, part }` that `play()` will run.
 - `people`: every person: `{ id, name, first, sex, age, job, post, block, household, home, family: [{ id, kind }], status, file, signs }`. `status` is `free | in custody | dead | missing`. It is the office's belief: somebody whose death nobody reported is still `free`, and simply has no stay. `file` is `clean | amber | red`. `signs` are up to three short observations.
 - `numbers`: `[{ key, value, unit, by }]` with key `food, harvest, medicine, levy, fuel, ill`. **Each is somebody's claim and may be false.** `by` is the id of the person who counted, null for a printed slip.
-- `rules`: orders in force: `{ ration, levy, patrols, closed: [places] }`.
+- `rules`: orders in force: `{ ration, levy, patrols, closed: [places], closable: [places] }`. Offer only what `closable` lists.
 - `petitions`: `{ id, person, day, free }`. `free` is the prisoner they ask for, or null when they ask for bread. Unanswered ones count as refused after a full day.
 - `warnings`: what will end the run if it goes on: `{ kind, text }`.
 - `reports`: all of the last three days.
@@ -49,7 +49,7 @@ The day has five parts: `morning, work, evening, night, sleep`. `play()` calcula
 | `{ type: 'levy', to: 'all' \| 'half' \| 'none' }` | what stays is shared out here. Less fuel comes back, and somebody up there counts |
 | `{ type: 'announce' }` | the loudspeaker says the bread has never been better. Whoever knows better believes less |
 | `{ type: 'patrols', on }` | less theft and talk, more fear |
-| `{ type: 'close', place }`, `{ type: 'open', place }` | `hall, square, clinic, grate`. Nobody goes there |
+| `{ type: 'close', place }`, `{ type: 'open', place }` | Places in `rules.closable`: `hall, square, clinic`, and `grate` once a text named it or an arrest was seen there. Nobody goes to a closed place |
 | `{ type: 'question', person }` | takes them to the police for this part. They may name someone, and it may be wrong |
 | `{ type: 'arrest', person }`, `{ type: 'release', person }` | |
 | `{ type: 'search', home }` | food found goes to the depot. What was found comes back as a report, by the guard |
@@ -83,3 +83,7 @@ Kinds: `thief` (a guard about somebody he caught, perhaps the wrong one), `strik
 
 ## For whoever builds the page
 The browser cannot list a folder, so `src/packs.js` names every rule file. Run `node tools/packs.js` after adding or removing one; a test fails if it is out of date. `newGame(seed, { voices: null })` plays without spoken lines.
+
+## Build
+
+`node tools/build.js` joins `play/index.html` and all it imports into `build/sonderkokt.html`, which opens with a double click. It stops with a reason if something cannot be joined.

@@ -99,7 +99,7 @@ export default [
       if (no) { k.facTaught = 99; say(w, k, `Was asked by the Door to teach the pumps to the others. Said ${he(k)} would think about it. As long as few others knew, nobody would let ${him(k)} go hungry.`, e.id, 4); push(k, 'shame', 0.15, e.id); return; }
       for (const p of pupils) { p.skill = clamp(p.skill + 0.15); push(p, 'efficacy', 0.12, e.id); cool(p, k.id, 0.15); } if (pupils.length > 1) w.condition = clamp(w.condition + 0.04); push(k, 'hope', 0.2, e.id); push(k, 'fear', 0.08, e.id);
       say(w, k, `Took the instruction card off the wall and made ${pupils.length === 1 ? pupils[0].name : names(pupils.map(p => p.name))} start the pump without it.${k.facKept !== undefined ? ` The Vigil's guard stood outside and pretended not to hear.` : ''}`, e.id, 4);
-      const s = most(pupils, p => p.t.age + 20 * p.t.ambition); if (!s.once.facCard) say(w, s, `Had started the pump by the card for years. Asked ${k.name}, very quietly, what the third line on it meant.`, e.id, 4); s.once.facCard = 1; push(s, 'shame', 0.1, e.id); } }),
+      const s = most(pupils, p => p.t.age + 20 * p.t.ambition); if (!s.once.facCard) say(w, s, `Had ${s.t.age > 27 ? 'started the pump by the card for years' : 'always started the pump by the card'}. Asked ${k.name}, very quietly, what the third line on it meant.`, e.id, 4); s.once.facCard = 1; push(s, 'shame', 0.1, e.id); } }),
 
   move({ id: 'door-tunnel', place: 'grate', f: 'door', does: 'Offer a hunted person a guide through the old drain. They may go, or stay for somebody.', cooldown: 8,
     can: (w, F, ms) => w.day > 5 && most(free(w).filter(q => adult(q) && !q.facOffered && q.s.file > 0.4 && (q.faction === 'door' || ms.some(m => (m.ties[q.id]?.warmth || 0) > 0.15))), q => q.s.file),

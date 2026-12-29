@@ -19,7 +19,7 @@
 ## Contract
 **Parts of the day:** `morning`, `work`, `evening`, `night`, `sleep` (the kernel's phases).
 
-**Places:** `src/map.js` exports `PLACES = { id: { kind, name, inside, block, links: { otherId: minutes } } }`. The graph is connected. Nearly every link is 1 to 2 minutes. The simulation does not read them; only the screen does.
+**Places:** `src/map.js` exports `PLACES = { id: { kind, name, inside, block, links: { otherId: minutes } } }`. The graph is connected. Nearly every link is 1 to 2 minutes. Yard D has a direct way to the square (2 minutes). The simulation does not read them; only the screen does.
 - Inside: `home:<household>` (0 to 23, block = number % 4), `farm`, `workshop`, `power`, `depot`, `police`, `cells`, `kitchen`, `clinic`, and `hall` for meetings.
 - Shared inside each block: `stairs:<A-D>`.
 - Outside: `yard:<A-D>`, `square`, `queue`, `fields`, `plantyard`, `gate` (where the convoy loads) and `grate` (the drainage tunnel, in a corner behind the plant yard and yard C, out of sight of the gate).

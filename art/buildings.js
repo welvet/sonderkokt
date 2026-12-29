@@ -1,3 +1,4 @@
+import { doorsteps } from './life.js';
 import { Building } from './kit.js';
 // One function per building. Each stands on its own, centred on 0,0, with its front to +z. layout.js says where it goes.
 // b.e is the outside, b.roof goes when the building is opened, b.k is the inside.
@@ -48,6 +49,7 @@ export function housing(look, letter = 'A') {
   const top = 2 * H + 0.18; flat(roof, W, U, top, 'roof', uz, seed, 'cap'); roof.slab(-2.6, top + 0.3, uz, 2.1, 1.05, 1.5, 'plate', { cut: 0.2 }); for (let i = 0; i < 5; i++) roof.box(-3.4 + i * 0.4, top + 0.5, uz + 0.77, 0.22, 0.6, 0.04, 'black'); roof.slab(-2.6, top + 1.35, uz, 1.3, 0.14, 0.9, 'rust', { cut: 0.1 }); duct(roof, [[-1.5, top + 0.75, uz], [1.2, top + 0.75, uz], [1.2, top + 0.3, uz]], 0.42, 'metal'); vent(roof, 2.7, top + 0.32, uz + 0.3, 0.9); roof.box(3.7, top + 0.3, uz - 0.7, 0.05, 1.9, 0.05, 'metalDark'); roof.box(3.7, top + 1.9, uz - 0.7, 0.8, 0.04, 0.04, 'metalDark');
   // The heat comes in here: a lagged pipe from the street, a valve somebody has to turn by hand.
   roof.pipe([[3.9, 5.3, D / 2 + 0.6], [3.9, 5.3, D / 2 + 0.34], [3.9, 0.3, D / 2 + 0.34]], 0.11, 'lag'); valve(roof, 3.9, 1.25, D / 2 + 0.44, 0, 0.8);
+  doorsteps(roof, letter, H, D, uz, U);
   // Stair tower: closed it is a slim slab with the letter stencilled on it, open it shows the steps.
   const sx = W / 2 + 0.72; roof.slab(sx, 0, -0.75, 1.3, 6.6, 3.5, 'wall', { cut: 0.22 }); roof.slab(sx, 6.6, -0.75, 1.5, 0.2, 3.7, 'edge', { cut: 0.26 }); roof.slab(sx, 6.78, -0.75, 1.28, 0.05, 3.48, 'roof', { cut: 0.2, bevel: 0 }); roof.box(sx, 0, 1.03, 0.8, 1.95, 0.06, 'black', { cut: false }); roof.slab(sx, 1.98, 1.15, 1.1, 0.16, 0.6, 'plateDark', { cut: 0.08 }); b.screen(sx - 0.3, 2.5, 1.01, 0.16, 1.5, 0.04, 'window', 'r'); reader(roof, sx + 0.56, 1.02, seed);
   roof.letters(letter, sx, 4.75, 1.0, 0.27, 'white'); roof.at(sx + 0.65, 0, -0.75, Q, () => roof.letters(letter, 0, 4.4, 0, 0.36, 'white')); for (let i = 0; i < 12; i++) roof.box(sx + 0.72, 0.6 + i * 0.32, -1.9, 0.05, 0.04, 0.4, 'metalDark');
@@ -90,7 +92,7 @@ function crops(k, z, x0, n, kind, seed, y = 0) { const w = n * 0.58; if (!y) k.s
 export function farm(look) {
   const b = new Building('farm', 'Farm', look), { k, e, roof } = b, W = 10.6, D = 5.8, R = D / 2, rise = 1.1, L = Math.hypot(R, rise), A = Math.atan2(rise, R);
   for (const [s, len, x, z] of [['S', W, 0, R], ['N', W, 0, -R], ['E', D, W / 2, 0], ['W', D, -W / 2, 0]]) b.wall(s, { x, z, len: len + 0.2, h: 0.75, low: 0.35, inn: 'innerGreen', out: 'brick', ribs: false, holes: s === 'S' ? [{ x: 0.66, w: 1.1, from: 0, to: 2.2, gap: true }] : [] });
-  e.box(0, 0, 0, W, 0.08, D, 'floorTile', { flat: true }); crops(e, -2.1, -4.6, 15, 'tall', 0); crops(e, -2.1, -4.6, 15, 'low', 5, 1.15); crops(e, -2.1, -4.6, 15, 'low', 17, 1.95); crops(e, -0.35, -4.2, 14, 'low', 31); crops(e, 1.75, -4.6, 6, 'low', 33); crops(e, 1.75, -4.6, 6, 'low', 41, 1.15); crops(e, 1.75, 1.5, 6, 'grey', 60); // glass hides little, so the beds are always drawn
+  e.box(0, 0, 0, W, 0.08, D, 'floorTile', { flat: true }); crops(e, -2.1, -4.6, 15, 'tall', 0); crops(e, -2.1, -4.6, 15, 'low', 5, 1.15); crops(e, -2.1, -4.6, 15, 'low', 17, 1.95); crops(e, -0.35, -4.2, 14, 'low', 31); crops(e, 1.75, -4.6, 6, 'low', 33); crops(e, 1.75, -4.6, 6, 'low', 41, 1.15); crops(e, 1.75, 1.5, 6, 'grey', 60); crops(e, -0.35, -4.2, 14, 'low', 71, 1.05); crops(e, 1.75, 1.5, 6, 'low', 77, 1.15); for (const [x, n] of [[-5.75, 6], [-6.35, 4]]) for (let i = 0; i < n; i++) e.box(x, i * 0.16, 1.9, 0.5, 0.12, 0.8, i % 3 ? 'plateDark' : 'machine2', { cut: false, ry: (i % 2) * 0.06 }); // glass hides little, so the beds are always drawn
   for (const x of [-4.8, -1.6, 1.6, 4.1]) for (const z of [-2.5, -1.7]) e.box(x, 0, z, 0.07, 2.3, 0.07, 'metalDark');
   // The picking arm, seized on its rail in mid reach.
   e.box(0, 2.62, 0.4, W - 0.4, 0.14, 0.16, 'metal', { cut: false }); e.slab(1.9, 2.2, 0.4, 0.7, 0.42, 0.5, 'machine2', { cut: 0.1 }); e.box(1.95, 1.65, 0.05, 0.16, 0.7, 0.16, 'machine2', { rx: 0.75 }); e.box(1.95, 1.05, -0.35, 0.12, 0.7, 0.12, 'metal', { rx: -0.25 }); for (const s of [-1, 1]) e.box(1.95 + s * 0.1, 0.86, -0.3, 0.05, 0.28, 0.06, 'metalDark', { rz: s * 0.3 }); note(e, 1.9, 2.25, 0.67);
@@ -98,7 +100,7 @@ export function farm(look) {
   for (const [y, z] of [[2.5, -R], [2.5, R], [3.6, 0]]) e.box(0, y - 0.05, z, W + 0.2, 0.16, 0.16, y > 3 ? 'edge' : 'rib', { cut: false });
   for (const s of [-1, 1]) { roof.box(0, 3.02, s * R / 2, W, 0.02, L, 'glass', { kind: 'glass', rx: s * A }); roof.box(0, 0.75, s * R, W, 1.75, 0.02, 'glass', { kind: 'glass' }); roof.box(s * W / 2, 0.75, 0, 0.02, 1.75, D, 'glass', { kind: 'glass' }); for (const z of [-1, 1]) roof.box(s * W / 2, 0.75, z, 0.1, 2.3, 0.1, 'rib', { cut: false }); }
   for (const [i, s] of [[0, 1], [5, 1], [6, 1], [2, -1], [7, -1]]) roof.box(-4.64 + i * 1.325, 3.05, s * R / 2, 1.25, 0.04, L * 0.5, i % 2 ? 'plateDark' : 'patch', { rx: s * A, cut: false }); for (const [i, c] of [[1, 'woodDark'], [6, 'plateDark']]) roof.box(-4.64 + i * 1.325, 0.85, R + 0.03, 1.22, 0.9, 0.04, c); // panes that broke and were not replaced with glass
-  for (const z of [-1.3, 1.1]) { e.box(0, 2.42, z, 8.6, 0.1, 0.3, 'metalDark', { cut: false }); b.screen(-1.4, 2.38, z, 5.2, 0.04, 0.16, 'grow', 'e'); } valve(e, -5.2, 1.0, R + 0.2, 0, 0.8);
+  for (const [z, x, w] of [[-2.0, 0, 8.4], [-0.4, -1.4, 5.2], [1.6, 1.2, 3.6]]) { e.box(0, 2.42, z, 8.8, 0.1, 0.34, 'metalDark', { cut: false }); b.screen(x, 2.38, z, w, 0.04, 0.2, 'grow', 'e'); } valve(e, -5.2, 1.0, R + 0.2, 0, 0.8);
   return b.light(-2.4, 2.2, 0, 'cool', 1.5, 7).light(2.6, 2.2, 0, 'cool', 1, 6);
 }
 // The fields: rows under the open sky, one of them grey, a water tank, the feeder that decides what each row gets, and the compost.

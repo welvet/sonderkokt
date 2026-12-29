@@ -54,7 +54,7 @@ export function makeWorld(seed, rules, opts = {}, n = 50) {
   for (let i = 0; i < 5; i++) { const a = pick(r, adults), b = pick(r, adults); if (a.household !== b.household && !a.ties[b.id] && Math.abs(a.t.age - b.t.age) < 14) { link(a, b, 'sibling', 'sibling', 0.4, 0.95); a.last === b.last || (b.wasBorn = a.last); } }
   const slots = shuffle(r, Object.entries(POSTS).flatMap(([k, c]) => Array(c).fill(k)));
   for (const p of shuffle(r, w.people.filter(p => p.t.age >= 16 && p.t.age < 68))) { if (!slots.length) break; p.post = slots.pop(); p.skill = 0.3 + 0.6 * r(); }
-  for (const post in POSTS) { const c = w.people.filter(p => p.post === post).sort((a, b) => b.t.ambition + b.s.standing - a.t.ambition - a.s.standing); if (c[0]) { c[0].rank = 1; c[0].s.standing = clamp(c[0].s.standing + 0.2); } }
+  for (const post in POSTS) { const c = w.people.filter(p => p.post === post).sort((a, b) => b.t.ambition + b.s.standing - a.t.ambition - a.s.standing); const a = c.find(p => p.t.age >= 25) ?? c.sort((a, b) => b.t.age - a.t.age)[0]; if (a) { a.rank = 1; a.s.standing = clamp(a.s.standing + 0.2); } }
   // Friends, rivals, workmates.
   for (const p of w.people) {
     const near = shuffle(r, w.people.filter(q => q !== p && !p.ties[q.id] && (q.block === p.block || (p.post && q.post === p.post)) && Math.abs(q.t.age - p.t.age) < 25));

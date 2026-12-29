@@ -11,6 +11,15 @@ export const about = (s, l, x) => { const m = x.sex === 'f' ? 'mother' : 'father
   if (isParent(x, s)) return l && (isParent(x, l) || (isKin(l, x.id) && isParent(l, s))) ? (x.sex === 'f' ? 'Mum' : 'Dad') : `my ${m}`;
   return l && isParent(x, l) && l.t.age < 16 ? `your ${m}` : x.name; };
 
+// The first time somebody is spoken of, we hear who they are: my brother Viktor, Viktor from the depot, old Viktor. Null if there is nothing to add.
+const KIN = { sibling: ['sister', 'brother'], spouse: ['wife', 'husband'], child: ['daughter', 'son'] }, FROM = { farm: 'the farm', depot: 'the depot', kitchen: 'the kitchen', workshop: 'the workshop', clinic: 'the clinic', power: 'the power station', police: 'the police' };
+export function introduce(s, l, x) {
+  const f = x.sex === 'f' ? 0 : 1, mine = KIN[s.ties[x.id]?.kind], yours = l && KIN[l.ties[x.id]?.kind], home = l && l.household === s.household;
+  if (isParent(x, s)) return home ? null : { full: `my ${f ? 'father' : 'mother'} ${x.name}`, kin: true }; if ((l && isParent(x, l) && l.t.age < 16)) return null; if (mine) return home ? null : { full: `my ${mine[f]} ${x.name}`, kin: true }; if (yours && !home) return { full: `your ${yours[f]} ${x.name}`, kin: true }; if (home && yours) return null;
+  if (x.household === s.household) return null;
+  if (x.t.age < 11) return { full: `little ${x.name}`, kin: true }; if (x.t.age > 67) return { full: `old ${x.name}`, kin: true };
+  if (FROM[x.post] && l?.post !== x.post) return { full: `${x.name} from ${FROM[x.post]}` }; return l && l.block !== x.block ? { full: `${x.name} from Block ${x.block}` } : null; }
+
 export const MAX = 60;
 const POOL = {};
 // "a / b" is a line and its answer. A sign in front says who would talk like that; < turns it round, and the other one begins.
@@ -27,13 +36,14 @@ const ONES = 'no one two three four five six seven eight nine ten eleven twelve 
 export const spoken = v => { const n = Number(v); return !Number.isInteger(n) || n < 0 || n > 99 ? v : n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''); };
 
 // Every slot must be known, or the template is not used: that is how a template asks for what it needs.
-export function fill(t, slots) {
-  const out = []; for (const part of t.parts) { let ok = true; const s = part.replace(/\{(\w+)\}/g, (m, k) => { const v = slots[k]; if (v === undefined || v === null || v === '') ok = false; return v; }); if (!ok) return null; out.push(cap(s)); } return out; }
-export function slotsOf(w, s, l, { x, y, slots = {} } = {}) {
+export function fill(t, slots, intro = {}) {
+  const out = [], first = { ...intro }; for (const part of t.parts) { let ok = true; const s = part.replace(/\{(\w+)\}/g, (m, k, at) => { const own = part.startsWith("'s", at + m.length), i = first[k]; let v = slots[k]; if (i && v && (i.kin || !own) && part[at + m.length] !== '!' && !/(wrong|[Oo]ur) $/.test(part.slice(0, at))) { v = i.full; delete first[k]; } if (v === undefined || v === null || v === '') ok = false; return v; }); if (!ok) return null; out.push(cap(s)); } return out; }
+export function slotsOf(w, s, l, { x, y, v, slots = {} } = {}) {
   const P = id => w.people[id], o = {};
   if (l) { o.l = address(s, l); o.last = l.last; }
   if (x !== undefined && x !== null) { const X = P(x); Object.assign(o, { x: s ? about(s, l, X) : X.name, he: he(X), him: him(X), his: his(X), He: cap(he(X)), His: cap(his(X)) }); }
   if (y !== undefined && y !== null) o.y = s ? about(s, l, P(y)) : P(y).name;
+  if (v !== undefined && v !== null && s && v !== s.id) o.v = v === l?.id ? 'you' : about(s, l, P(v));
   if (s) { const kids = w.people.filter(q => s.ties[q.id]?.kind === 'child' && q.t.age < 14 && !q.dead && !q.gone && !q.held && q.id !== l?.id && q.id !== x && q.id !== y).sort((a, b) => a.t.age - b.t.age); if (kids[0]) o.kid = kids[0].name; o.b = s.block; }
   if (l) { const kids = w.people.filter(q => l.ties[q.id]?.kind === 'child' && q.t.age < 14 && !q.dead && !q.gone && q.id !== s?.id); if (kids[0] && !isKin(s, kids[0].id)) o.kid2 = kids[0].name; }
   return { ...o, ...slots };

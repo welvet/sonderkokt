@@ -24,10 +24,19 @@ const NOTE = { death: (w, p) => `${full(p)} is dead.`, birth: (w, p, e) => `${Ca
 for (const k of ['burial', 'misreading', 'dark', 'no-convoy', 'receipt', 'outburst', 'promotion', 'inspection', 'outage', 'convoy', 'stranger', 'verdict', 'sabotage', 'fever', 'mended', 'shortfall', 'strange-order', 'audit', 'fac-levy', 'correction', 'photograph', 'quota', 'oranges', 'burst-pipe', 'remains', 'labour-list', 'founders-day', 'sickness', 'requisition', 'amnesty', 'certificate', 'taken-in', 'infant-death']) NOTE[k] = (w, p, e) => `${Cap(e.label)}.`;
 const DESK = { farm: 'farm', workshop: 'workshop', power: 'power', depot: 'depot', kitchen: 'kitchen', clinic: 'clinic', hall: 'clinic', plantyard: 'power', fields: 'farm' };
 
-export function newGame(seed, { voices = makeVoices, rules = allRules() } = {}) {
+// The way out is no secret any more once a text the player was shown names it, or an arrest is seen there.
+const NAMES_IT = /\bgrat(e|es|ing)\b|\btunnel\b|\bthe (old )?drain\b/i;
+
+export function newGame(seed, { voices = makeVoices, rules = allRules(), knows = null } = {}) {
   seed = String(seed); const w = makeWorld(seed, rules, { urgent: true }), log = [], voice = voices?.(w) ?? null;
   let queue = [], answers = {}, done = 0, over = null, n = 0, reports = [], idle = 0, asked = [], numbers = count();
   const person = id => Number.isInteger(id) ? w.people[id] : undefined, next = () => { const part = nextPart(w); return { day: part === 'morning' ? w.day + 1 : w.day, part }; };
+
+  // knows: after how many parts the player had heard of the grate. A saved run brings it along, in case the voices say other things now.
+  const closable = () => Object.keys(CLOSABLE).filter(k => k !== 'grate' || (knows !== null && done >= knows));
+  const notice = p => { if ((knows === null || done < knows) && (p.scenes.some(s => s.place === 'grate' && s.kind === 'arrest') || [...p.reports, ...p.lines, ...p.sheet, ...p.letters, ...p.urgent.flatMap(u => [u.line, ...u.options])].some(x => NAMES_IT.test(x.text)))) knows = done;
+    // Until then a report from there says nothing about where.
+    if (knows === null || done < knows) for (const r of [...p.reports, ...reports]) if (r.place === 'grate') r.place = null; return p; };
 
   // --- what the office is told ---
   function count() { // each figure as the person who signs it gives it
@@ -60,8 +69,8 @@ export function newGame(seed, { voices = makeVoices, rules = allRules() } = {}) 
       case 'levy': return !Object.hasOwn(LEVY, o.to) ? 'No such order.' : (w.send ?? 1) === LEVY[o.to] ? 'That is the order now.' : null;
       case 'announce': return w.lastClaim !== undefined && w.day - w.lastClaim < 4 ? 'They heard it this week.' : null;
       case 'patrols': return !!w.policies.searches === !!o.on ? (o.on ? 'They are walking already.' : 'Nobody is walking.') : null;
-      case 'close': return !Object.hasOwn(CLOSABLE, o.place) ? 'That cannot be closed.' : w.closed?.[o.place] !== undefined ? 'It is closed.' : null;
-      case 'open': return w.closed?.[o.place] === undefined ? 'It is open.' : null;
+      case 'close': return !closable().includes(o.place) ? 'That cannot be closed.' : w.closed?.[o.place] !== undefined ? 'It is closed.' : null;
+      case 'open': return !closable().includes(o.place) ? 'That cannot be closed.' : w.closed?.[o.place] === undefined ? 'It is open.' : null;
       case 'question': return p ? null : 'Question whom?';
       case 'arrest': return !p ? 'Arrest whom?' : p.held ? `${p.name} is in the cells.` : w.people.filter(q => q.held).length + queue.filter(q => q.type === 'arrest').length >= CELLS ? 'The cells are full.' : null;
       case 'release': return !p ? 'Release whom?' : !p.held ? `${p.name} is not in the cells.` : null;
@@ -89,15 +98,15 @@ export function newGame(seed, { voices = makeVoices, rules = allRules() } = {}) 
     const heard = hear(); reports = [...reports, ...heard].filter(r => r.day > w.day - 3);
     if (living(w).length < 35) over = { kind: 'empty', day: w.day }; else if ((w.crowded ?? 0) >= 4) over = { kind: 'stormed', day: w.day }; else if (idle >= 3) over = { kind: 'stopped', day: w.day }; else if ((w.unpaid ?? 0) >= 8) over = { kind: 'replaced', day: w.day }; else if (w.day === DAYS && part === 'sleep') over = { kind: 'done', day: w.day };
     if (over) for (const u of w.urgent?.open ?? []) u.shut = true;
-    return clone({ day: w.day, part, stays: w.today.stays.filter(s => s.part === part).map(s => ({ person: s.person, place: s.place, doing: doing(s.doing), with: s.with })), scenes: w.today.scenes.filter(s => s.part === part).map(s => ({ id: s.id, place: s.place, people: s.people, kind: scene(s), weight: s.weight })).sort((a, b) => b.weight - a.weight),
-      dark: w.today.dark[part] ?? [], lines: lines(), sheet: part === 'morning' ? papers(voice?.report?.(w)) : [], letters: papers(voice?.letters?.(w)), urgent: over ? [] : (w.urgent?.new ?? []).map(show), reports: heard, over });
+    return notice(clone({ day: w.day, part, stays: w.today.stays.filter(s => s.part === part).map(s => ({ person: s.person, place: s.place, doing: doing(s.doing), with: s.with })), scenes: w.today.scenes.filter(s => s.part === part).map(s => ({ id: s.id, place: s.place, people: s.people, kind: scene(s), weight: s.weight })).sort((a, b) => b.weight - a.weight),
+      dark: w.today.dark[part] ?? [], lines: lines(), sheet: part === 'morning' ? papers(voice?.report?.(w)) : [], letters: papers(voice?.letters?.(w)), urgent: over ? [] : (w.urgent?.new ?? []).map(show), reports: heard, over }));
   }
   const lines = () => (voice?.hear(w) ?? []).map(l => ({ who: l.speaker ?? null, to: l.listener ?? null, text: String(l.text), place: l.place ?? null, scene: l.scene ?? null }));
   const papers = L => (L ?? []).filter(l => !w.people.some(p => p.kept && l.text.includes(p.name))).map(l => ({ who: l.speaker ?? null, text: String(l.text) }));
 
   function told() {
     const held = queue.map(({ ref, ...o }) => ({ id: ref, ...o }));
-    return clone({ day: w.day, part: w.part ?? null, over, next: over ? null : next(), people: w.people.map(card), numbers, rules: { ration: Object.keys(RATIONS).find(k => RATIONS[k] === w.ration) ?? 'full', levy: Object.keys(LEVY).find(k => LEVY[k] === (w.send ?? 1)), patrols: !!w.policies.searches, closed: Object.keys(w.closed ?? {}) },
+    return clone({ day: w.day, part: w.part ?? null, over, next: over ? null : next(), people: w.people.map(card), numbers, rules: { ration: Object.keys(RATIONS).find(k => RATIONS[k] === w.ration) ?? 'full', levy: Object.keys(LEVY).find(k => LEVY[k] === (w.send ?? 1)), patrols: !!w.policies.searches, closed: Object.keys(w.closed ?? {}), closable: closable() },
       petitions: (w.petitions ?? []).map(id => w.ev[id]).filter(e => !gone(w.people[e.actor])).map(e => ({ id: e.id, person: e.actor, day: e.day, free: e.free ?? null })), urgent: over ? [] : (w.urgent?.open ?? []).map(show), orders: held, reports, warnings: warnings() });
   }
   function end() { // facts only. The people are those the office had to do with, then the dead and the missing.
@@ -114,12 +123,12 @@ export function newGame(seed, { voices = makeVoices, rules = allRules() } = {}) 
     order(o) { const why = refuse(o); if (why) return { ok: false, why }; const x = { type: o.type }; for (const k of FIELDS[o.type]) x[k] = k === 'on' ? !!o[k] : o[k]; const a = about(x); if (a) queue = queue.filter(q => about(q) !== a); x.ref = ++n; queue.push(x); return { ok: true, id: n }; },
     cancel(id) { const was = queue.length; queue = queue.filter(o => o.ref !== id); return { ok: queue.length < was }; },
     answer(id, option) { const u = !over && w.urgent?.open.find(u => u.id === id); if (!u) return { ok: false, why: 'It is too late.' }; if (!u.options.some(o => o.id === option)) return { ok: false, why: 'That was not offered.' }; answers[id] = option; return { ok: true }; },
-    save: () => clone({ v: VERSION, seed, done, sum: sum(), log, now: { orders: queue.map(({ ref, ...o }) => o), answers } }), sum,
+    save: () => clone({ v: VERSION, seed, done, sum: sum(), knows, log, now: { orders: queue.map(({ ref, ...o }) => o), answers } }), sum,
   };
 }
 // Plays the saved orders again from the first morning.
 export function restore(save, opts) {
-  const old = () => new Error('This run was saved with other rules and cannot be continued.'); if (save?.v !== VERSION) throw old(); const g = newGame(save.seed, opts), by = new Map(save.log.map(l => [l.at, l]));
+  const old = () => new Error('This run was saved with other rules and cannot be continued.'); if (save?.v !== VERSION) throw old(); const g = newGame(save.seed, { ...opts, knows: save.knows ?? null }), by = new Map(save.log.map(l => [l.at, l]));
   const give = l => { for (const o of l?.orders ?? []) if (!g.order(o).ok) throw old(); for (const [id, a] of Object.entries(l?.answers ?? {})) if (!g.answer(id, a).ok) throw old(); };
   for (let i = 0; i < save.done; i++) { give(by.get(i)); if (!g.play()) throw old(); } if (g.sum() !== save.sum) throw old(); give(save.now); return g;
 }

@@ -22,3 +22,32 @@ Asked for by the owner (29 December). Two fresh readers, a production designer a
 
 ## Distances
 The picture is under 100 metres across, while the plan speaks of four minutes. "design" sets the final layout; "places" then sets the link minutes in src/map.js to match it, 1 to 2 for nearly everything, with the grate farther from the gate. On screen the walking pace belongs to the screen.
+
+## Second check, 29 December: the larger map
+
+Two new blind readers, same film framing. Layout 7 and 7 (was 7 and 6). Film reader: scale 5 (4), daily life 5 (6), control 6 (4), believability 6 (5), 75% threatening (was "60% cosy"). Different readers, so a difference of one point means little.
+
+**Keep:** the space, gate-rails-crane-depot, police beside the queue, the plant in a corner, the watchtower.
+
+### Decisions by the lead
+The space stays open. New things stand in groups at walls and buildings, never on the walking routes or in front of standing spots. Run `node play/sight.mjs` afterwards; hidden spots must not rise above today's 5.9%.
+
+**Must**
+1. Fuel: a large bunker or heap at the plant, and a worn cart track to it from the rails.
+2. Water: a pump house or wellhead with a pipe to the tank.
+3. The heating pipe crosses the gate, so that block D is heated.
+4. Food: more beds and stacked trays, grow lamps, convoy crates at the depot. The greenhouse is a supplement; the convoy feeds people.
+5. Homes: curtains, stovepipes, door numbers, shoes, repairs. No two blocks alike.
+6. Light by time of day: cold dawn for the morning queue, few lamps and empty streets at night. Both readers took the queue for a night scene.
+7. A washhouse with latrines, and a place for the dead by the plant.
+8. The grate: a visible hint in the plant corner, with the channel from the square leading towards it.
+
+**Should**
+9. Machine traces: charging bays with cut cables, machine-height hatches beside human doors, floor codes, a stripped machine, hand tools beside it.
+10. Inspection area inside the gate, loudspeakers, scrap sorting, fire sand and hoses, a chimney above the wall.
+11. Signs that tell the clinic and the hall apart.
+
+**Simulation (places):** yard D has no direct way to the square although the ground is open: add a link of 2 minutes. Walking times include checks and queues.
+
+**Not now:** larger housing blocks, a morgue interior, quarantine.
+<!-- lead -->

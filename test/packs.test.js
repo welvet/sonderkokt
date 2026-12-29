@@ -1,6 +1,6 @@
 // All packs together: faults readers found, and the shape of a month. Run with: node --test test/
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { load } from '../src/load.js'; import { ADMINS } from '../src/admins.js'; import { run } from '../src/kernel/sim.js'; import { kin } from '../src/kernel/world.js'; import { chronicle, telling } from '../src/story.js';
+import { load } from '../src/load.js'; import { ADMINS } from '../src/admins.js'; import { run } from '../src/kernel/sim.js'; import { kin, makeWorld } from '../src/kernel/world.js'; import { chronicle, telling } from '../src/story.js';
 const R = await load(), N = 6, runs = Object.fromEntries(Object.keys(ADMINS).map(a => [a, Array.from({ length: N }, (_, i) => run('p' + i, 30, ADMINS[a], R))]));
 const all = Object.values(runs).flat(), n = (a, type) => runs[a].reduce((s, w) => s + w.ev.filter(e => e.type === type).length, 0) / N;
 
@@ -37,3 +37,18 @@ test('claims are whole, and every lie has a reason', () => {
   assert.ok(n > 40 * all.length, `${n} claims`);
 });
 test('most lives in the calmer districts hold together as a story', () => { for (const a of ['soft', 'steady']) { const t = runs[a].flatMap(w => w.people.filter(p => p.t.age >= 16).map(p => telling(w, [p]).quiet)); const q = t.filter(Boolean).length / t.length; assert.ok(q < 0.45, `${a}: ${q.toFixed(2)} quiet`); } });
+
+// Ages. A line that says "years ago" needs somebody who was there.
+const PAST = { rebel: 36, buried: 38, famine: 32, papers: 30, betrayer: 28, margin: 34, steps: 26, credit: 21, reporter: 25, letters: 18 }, DEED = { buried: 36, margin: 34 };
+test('nobody carries a past, or is blamed for one, that they are too young for', () => {
+  for (const w of all) { for (const p of w.people) if (p.past) assert.ok(p.t.age >= (PAST[p.past.kind] ?? 18), `${w.seed} ${p.name}, ${p.t.age}: ${p.past.kind}`);
+    for (const p of w.people) for (const k of p.knows) { const e = w.ev[k.ev], q = w.people[k.actor]; if (q && DEED[e.secret]) assert.ok(q.t.age >= DEED[e.secret], `${w.seed} ${q.name}, ${q.t.age}, is thought to have done ${e.secret}`); } }
+});
+test('young people do not look back on years of anything', () => {
+  for (const w of all) for (const p of w.people) if (p.t.age < 26) for (const d of p.diary) assert.ok(!/for nine years|for years now|since (he|she) was young|all those years|the medal (he|she) had once|not spoken to \w+ for years/.test(d.text), `${p.name}, ${p.t.age}: ${d.text}`);
+});
+test('a foreman or captain is at least 25, or nobody at the post was on the first day, or people talk about it', () => {
+  for (const w of all) { const start = makeWorld(w.seed, R, {}).people, none = new Set(start.filter(p => p.rank && p.t.age < 25).map(p => { const post = start.filter(q => q.post === p.post).map(q => q.t.age); assert.equal(p.t.age, Math.max(...post), `${w.seed} ${p.name} leads at ${p.t.age}`); assert.ok(Math.max(...post) < 25); return p.id; }));
+    for (const p of w.people) if (p.rank && p.t.age < 25 && !none.has(p.id)) assert.ok(p.diary.some(d => d.text.startsWith(`Was put in charge at ${p.t.age}`)), `${w.seed} ${p.name}, ${p.t.age}, ${p.post}`); }
+});
+test('everyone who speaks out in the queue leaves a claim', () => { for (const w of all) for (const e of w.ev) if (e.type === 'speak') assert.equal(e.claims?.length, 1, `${w.seed} ${e.id}`); });

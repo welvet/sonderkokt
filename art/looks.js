@@ -3,7 +3,7 @@
 export const LOOK = {
   id: 'soot', accent: '#e9e2cc', shade: 0.55, vary: 0.09, lamp: ['#f0b478', 1.3], cool: ['#a9c6d6', 1.15],
   c: { signal: '#d2402b', signalDark: '#6e2a22', signalLight: '#ff5a3c',
-    earth: '#14191d', earth2: '#0c1013', ground: '#535e63', paving: '#626d71', road: '#465055', seam: '#333b3f', line: '#8e8a74', track: '#6f7a7c', path: '#6b6d64', drain: '#171c1f',
+    earth: '#14191d', earth2: '#0c1013', ground: '#535e63', paving: '#626d71', road: '#465055', seam: '#333b3f', line: '#8e8a74', track: '#6f7a7c', path: '#5a6468', drain: '#171c1f',
     wall: '#667277', wallDark: '#414c51', wallPale: '#737c7c', patch: '#6c706a', rib: '#465156', cap: '#4c585e', plate: '#566266', plateDark: '#333d42', perimeter: '#4c585e', seal: '#7d8a8f', sealDark: '#39444a',
     innerWarm: '#6f6a5e', innerGreen: '#5a6a62', innerBlue: '#56646d', innerWhite: '#8b9490', innerGrey: '#60696c', floorHome: '#4f4a42', floorWork: '#454d50', floorClean: '#69736f', floorTile: '#59564e',
     wood: '#6e6151', woodDark: '#443d35', metal: '#7f8b8f', metalDark: '#3a454a', machine: '#4b615e', machine2: '#6b564a', rust: '#744b38', copper: '#7f6047', brick: '#574b47', lag: '#7b7c72',
@@ -16,13 +16,15 @@ export const LOOK = {
 // The light of one day, by the clock in minutes. Between two entries everything is mixed. sky and ground light the shadows;
 // sun is colour, strength, direction (0 from the south, positive from the east) and height; fog is what the edges and the wall fade into; lamps 0 to 1.
 export const LIGHT = [
-  { t: 330, sky: '#5f7a92', ground: '#161c22', fill: 0.95, sun: ['#8fb4d4', 1.5, 1.2, 0.72], fog: '#0b1015', lamps: 1 },
-  { t: 390, sky: '#74889c', ground: '#20262c', fill: 1.1, sun: ['#d0b8a4', 1.9, 1.25, 0.5], fog: '#192127', lamps: 0.9 },
-  { t: 480, sky: '#8597a4', ground: '#2a3035', fill: 1.2, sun: ['#d2dcdf', 2.9, 0.95, 0.68], fog: '#2a353b', lamps: 0.15 },
+  { t: 330, sky: '#8fb0c8', ground: '#1f2932', fill: 1.15, sun: ['#a9cbe4', 2.2, 1.15, 0.55], fog: '#131d25', lamps: 0.7 },
+  { t: 365, sky: '#a9c0ce', ground: '#2a3640', fill: 1.4, sun: ['#c9dce6', 2.9, 1.1, 0.55], fog: '#24323b', lamps: 0.3 },
+  { t: 410, sky: '#a9bac4', ground: '#2f3940', fill: 1.4, sun: ['#e2d9cc', 3.1, 1.1, 0.6], fog: '#2f3d45', lamps: 0.04 },
+  { t: 480, sky: '#8fa1ae', ground: '#2c3338', fill: 1.25, sun: ['#d6dfe1', 2.9, 0.95, 0.68], fog: '#303c43', lamps: 0 },
   { t: 720, sky: '#8b9ca6', ground: '#2f3539', fill: 1.25, sun: ['#dde5e4', 3.2, 0.4, 0.85], fog: '#35424a', lamps: 0 },
-  { t: 930, sky: '#8191a0', ground: '#2c3134', fill: 1.15, sun: ['#d8d4c4', 2.9, -0.3, 0.68], fog: '#2a363d', lamps: 0.1 },
-  { t: 1010, sky: '#6f8499', ground: '#22282e', fill: 1.05, sun: ['#bcb8b4', 2.2, -0.55, 0.55], fog: '#1a242b', lamps: 0.75 },
-  { t: 1070, sky: '#64819d', ground: '#1a2127', fill: 1.0, sun: ['#93b7d6', 1.95, -0.35, 0.7], fog: '#10191f', lamps: 1 },
-  { t: 1230, sky: '#536e88', ground: '#141a20', fill: 0.88, sun: ['#84a9cb', 1.5, 0.2, 0.8], fog: '#0a1015', lamps: 1 },
-  { t: 1770, sky: '#4f6982', ground: '#12181d', fill: 0.82, sun: ['#7c9fc0', 1.3, 0.7, 0.75], fog: '#080d11', lamps: 1 },
+  { t: 900, sky: '#8f9eab', ground: '#30363a', fill: 1.3, sun: ['#dccfb8', 3.0, -0.6, 0.6], fog: '#2d383f', lamps: 0 },
+  { t: 965, sky: '#7690ab', ground: '#222a32', fill: 1.15, sun: ['#a9bed4', 2.1, -0.8, 0.6], fog: '#151e26', lamps: 0.85 },
+  { t: 1000, sky: '#6b88a6', ground: '#1e2730', fill: 1.12, sun: ['#9ab8d4', 1.95, -0.6, 0.65], fog: '#111a22', lamps: 1.05 },
+  { t: 1110, sky: '#6283a4', ground: '#1b232c', fill: 1.05, sun: ['#8fb2d2', 1.8, -0.3, 0.7], fog: '#0e161e', lamps: 1.05 },
+  { t: 1230, sky: '#4f6b88', ground: '#141a21', fill: 0.9, sun: ['#84a9cb', 1.5, 0.2, 0.8], fog: '#0a1017', lamps: 1 },
+  { t: 1770, sky: '#4c6886', ground: '#12181f', fill: 0.88, sun: ['#7c9fc4', 1.45, 0.7, 0.75], fog: '#080d13', lamps: 1 },
 ];

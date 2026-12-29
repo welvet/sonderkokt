@@ -9,6 +9,6 @@ const WISH = [
 ];
 export default [
   { kind: 'hook', id: 'wish', phase: 'morning', run: (w, r) => { if (w.day !== 1) return; let i = Math.floor(r() * WISH.length);
-    for (const p of w.people) { if (p.goal?.kind !== 'leave' || p.goal.ev !== undefined) continue; const [thing, label, text] = WISH[i++ % WISH.length]; p.wish = thing;
+    for (const p of w.people) { if (p.goal?.kind !== 'leave' || p.goal.ev !== undefined) continue; const [thing, label, text] = (p.t.age < 28 ? WISH.filter(x => !['tram ticket', 'letter'].includes(x[0])) : WISH)[i++ % (p.t.age < 28 ? 3 : WISH.length)]; p.wish = thing;
       const e = event(w, 'wish', { actor: p.id, about: p.id, label, did: () => `kept ${label}` }); p.goal.ev = e.id; say(w, p, text(p), e.id, 3); } } },
 ];

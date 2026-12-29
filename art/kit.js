@@ -62,7 +62,7 @@ export function fuse(look, groups, matrix) {
     for (const g of list) { for (const i of g.index.array) index.push(base + i); base += g.attributes.position.count; } b.setIndex(index); if (matrix) b.applyMatrix4(matrix); const m = out[kind] = new THREE.Mesh(b, mat); m.castShadow = m.receiveShadow = kind === 'solid'; }
   return out;
 }
-const FONT = { A: ['###', '# #', '###', '# #', '# #'], B: ['## ', '# #', '## ', '# #', '## '], C: ['###', '#  ', '#  ', '#  ', '###'], D: ['## ', '# #', '# #', '# #', '## '] };
+const FONT = { A: ['###', '# #', '###', '# #', '# #'], B: ['## ', '# #', '## ', '# #', '## '], C: ['###', '#  ', '#  ', '#  ', '###'], D: ['## ', '# #', '# #', '# #', '## '], 0: ['###', '# #', '# #', '# #', '###'], 1: [' # ', '## ', ' # ', ' # ', '###'], 2: ['###', '  #', '###', '#  ', '###'], 3: ['###', '  #', '###', '  #', '###'], 4: ['# #', '# #', '###', '  #', '  #'], 5: ['###', '#  ', '###', '  #', '###'], 6: ['###', '#  ', '###', '# #', '###'], 7: ['###', '  #', '  #', '  #', '  #'], 8: ['###', '# #', '###', '# #', '###'], 9: ['###', '# #', '###', '  #', '###'] };
 
 // A building. It stands closed, roof on. Opened, the roof goes and the walls between the camera and the rooms drop to a low edge.
 //   k   the inside, seen only when open        roof  seen only when closed

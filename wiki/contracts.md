@@ -95,3 +95,8 @@ work, additions: event types light-crate (actor kept back part of the levy; not 
 - `src/rules/mind/small.js`: a person's own small matter in a quiet week, chosen by trait, five steps on one event, ended by the other person's trait. Add one as an entry in `SMALL`. No month has all of them, and none happens twice in a month. `mind(p).small` is the state.
 - A plan made for a day must be settled by day 29 and leave a line for everyone alive in it. `test/packs.test.js` checks pacts.
 <!-- balance -->
+
+### From balance: harsh rule and ages
+New in `work/breaking.js`. Modifiers: `crank` (made x1.15, 5 days), `shorter-list` (levy x0.88, 8 days). Event types: `called-up` (actor takes the place of the arrested target), `by-hand`, `shorter-list`, `cell-fever`, `long-strike` (claim: ask, `stay-home`). A family leaving uses the ordinary `escape`.
+Ages: a new leader is 25 or over, unless nobody is. A line that says "years ago" needs a speaker old enough; a past sets its own limit in `init`, a small matter with `from`. Tested in `test/packs.test.js`.
+<!-- balance -->

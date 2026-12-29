@@ -4,3 +4,5 @@ board/
 wiki/spoilers-ending.md
 *.log
 .claude/
+# made by tools/build.js
+build/

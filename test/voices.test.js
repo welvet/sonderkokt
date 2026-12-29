@@ -7,6 +7,7 @@ import { makeWorld, step, stepPart } from '../src/kernel/sim.js';
 import { ADMINS } from '../src/admins.js';
 import { PLACES } from '../src/map.js';
 import { makeVoices } from '../src/voices/index.js';
+import { habitOf, suits } from '../src/voices/habits.js';
 import { pools, parse, MAX } from '../src/voices/say.js';
 
 const R = await load(), DAYS = 30, SEEDS = 12;
@@ -40,7 +41,7 @@ test('lines of 48 runs: short, whole, from somebody who is there, and never twic
     total += n; quietest = Math.min(quietest, n); most = Math.max(most, n);
   }
   assert.ok(runs >= 40); const day = total / runs / DAYS;
-  assert.ok(day > 6 && day < 13, `${day.toFixed(1)} lines a day`); assert.ok(quietest > 4 * DAYS && most < 15 * DAYS, `between ${quietest} and ${most} lines in a run`);
+  assert.ok(day > 4 && day < 9, `${day.toFixed(1)} lines a day`); assert.ok(quietest > 2.5 * DAYS && most < 10 * DAYS, `between ${quietest} and ${most} lines in a run`);
   assert.ok(kinds.size > 100, `only ${kinds.size} kinds of line were heard`);
 });
 
@@ -69,7 +70,36 @@ test('listening changes nothing', () => {
 
 test('lines from earlier runs are not said again', () => {
   const first = play('memory', 'steady', (w, v) => v.hear(w)).v.used(), w = makeWorld('memory', R), v = makeVoices(w, { used: first }), old = new Set(first); let n = 0;
-  for (let i = 0; i < 50; i++) { stepPart(w, i % 5 ? undefined : ADMINS.steady); for (const x of v.hear(w)) if (!x.answers) { n++; assert.ok(!old.has(v.why(x.id).template)); } } assert.ok(n > 20);
+  for (let i = 0; i < 50; i++) { stepPart(w, i % 5 ? undefined : ADMINS.steady); for (const x of v.hear(w)) if (!x.answers) { n++; const y = v.why(x.id); assert.ok(!old.has(y.template) || y.key.endsWith('.first')); } } assert.ok(n > 20);
+});
+
+// A reader can only follow what has a beginning, and not too much of it.
+test('stories: few, begun plainly, with the cause heard first, and closed', () => {
+  let people = 0, runs = 0, due = 0, closed = 0; const free = [], all = [];
+  for (const a in ADMINS) for (let s = 0; s < 6; s++) {
+    const heard = {}, homes = new Set(), ends = new Set(), { w, v } = play(`story-${s}`, a, (w, v) => { for (const x of v.hear(w)) { const y = v.why(x.id), tell = `story-${s} ${a} day ${w.day}: "${x.text}" (${y.key})`; if (x.answers) continue; all.push(1); if (y.story === null) { free.push(1); continue; }
+      const h = heard[y.story] ??= []; homes.add(w.people[y.story].household);
+      if (/^(arrest\.(why|again)|release|released|held|informer|questioning)/.test(y.key)) assert.ok(h.some(k => k.startsWith('arrest')), `${tell}: nobody said there was an arrest`);
+      if (/^(mourn|burial|death\.(why|kin|heard))/.test(y.key)) assert.ok(h.some(k => k.startsWith('death')), `${tell}: nobody said there was a death`);
+      if (/^(better|nodose)/.test(y.key)) assert.ok(h.some(k => /^(failing|sick|nurse|cough|accident|triage)/.test(k)), `${tell}: nobody said there was anything wrong`);
+      if (y.key.startsWith('last.')) { assert.ok(w.day >= 28, tell); ends.add(y.story); } else assert.ok(!ends.has(y.story) || /^(death|escape)/.test(y.key), `${tell}: after the last line`);
+      h.push(y.key); } });
+    runs++; people += Object.keys(heard).length; assert.ok(homes.size <= 9, `${homes.size} homes in story-${s} ${a}`);
+    for (const id in heard) if (heard[id].length > 5 && !w.people[id].dead) { due++; if (ends.has(+id)) closed++; } }
+  assert.ok(people / runs < 16, `${(people / runs).toFixed(1)} people followed`); assert.ok(free.length / all.length < 0.25, `${free.length} of ${all.length} belong to nobody`); assert.ok(closed / due > 0.6, `${closed} of ${due} got a last line`);
+});
+
+test('the end counts the living as the game does, and a taken office has its own words', () => {
+  const { w, v } = play('end', 'harsh', (w, v) => v.hear(w)), living = w.people.filter(p => !p.gone && (!p.dead || p.kept)), held = living.filter(p => p.held).length, x = v.ending(w).at(-1);
+  assert.equal(x.text, `${w.people.length} names. ${living.length} answered${held ? `, ${held} of them from the cells` : ''}.`);
+  const b = play('end-2', 'soft', (w, v) => v.hear(w)); b.w.crowded = 4; const own = new Set(pools['end.stormed'].map(t => t.parts[0])); assert.ok(b.v.ending(b.w).filter(x => own.has(x.text)).length >= 2);
+});
+
+test('a way of speaking lasts, and age is respected', () => {
+  const old = { t: { age: 60, solitary: 0, guarded: 0 }, ties: {} }, young = { t: { age: 26, solitary: 0, guarded: 0 }, ties: {} };
+  assert.ok(suits('They gave me a medal, you know. Years ago.', old)); assert.ok(!suits('They gave me a medal, you know. Years ago.', young));
+  assert.ok(!suits('Put the light out, love.', old, null, { id: 4, t: { age: 40 } }));
+  const w = makeWorld('habit', R); for (const p of w.people) { const h = habitOf(p, {}, () => 0.5); assert.equal(h, habitOf(p, {}, () => 0.5)); if (p.t.age <= 14) assert.equal(h, null); }
 });
 
 test('urgent choices', () => {

@@ -45,3 +45,6 @@ mind: `phrase()` can return a label with the person's own name ("the report agai
 
 From story (task 18), wishes, nothing urgent. (1) After bonds/stray events the two lovers are almost never in one place in any part of that day, so nobody can say anything to the other: bring() them together once. (2) After a faction search the searcher is not placed at the home that was searched. (3) The voices read the diary lines of src/rules/mind/small.js and pastimes.js by their words; whoever rewords one, please look at src/voices/lines/small.js.
 <!-- story -->
+
+From design (task 19): the list of places that can be shut should come from the game, so that the screen does not name the grate early. Wish: told().rules.closable, an array of place ids the player may be offered now. The screen already reads it. Until it exists, the screen offers hall, square and clinic, and the grate only while it is shut.
+<!-- design -->

@@ -15,7 +15,7 @@ for (let h = 0; h < MAX_HOMES; h++) { const b = BLOCKS[h % 4]; put(`home:${h}`, 
 // The district is less than a hundred metres across: next door is one minute, the other side of a yard or the square is two.
 // The grate lies in a corner behind the plant yard. Nothing leads there from the gate.
 for (const [a, near] of Object.entries({
-  square: { queue: 1, 'yard:A': 1, 'yard:B': 2, 'yard:C': 2, gate: 2, police: 1, kitchen: 1, workshop: 1, clinic: 1, hall: 1, depot: 2, farm: 2, fields: 2 },
+  square: { queue: 1, 'yard:A': 1, 'yard:B': 2, 'yard:C': 2, 'yard:D': 2, gate: 2, police: 1, kitchen: 1, workshop: 1, clinic: 1, hall: 1, depot: 2, farm: 2, fields: 2 },
   queue: { kitchen: 1, police: 1, 'yard:C': 1 }, gate: { 'yard:C': 1, 'yard:D': 1, depot: 1 }, grate: { plantyard: 1, 'yard:C': 2 }, police: { cells: 1, 'yard:A': 1, 'yard:C': 1 },
   fields: { farm: 1 }, plantyard: { power: 1, 'yard:C': 1, 'yard:A': 1 }, 'yard:A': { 'yard:B': 1 }, workshop: { 'yard:B': 1 }, depot: { 'yard:D': 1, farm: 1 },
 })) for (const [b, minutes] of Object.entries(near)) link(a, b, minutes);

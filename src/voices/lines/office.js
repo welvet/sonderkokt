@@ -242,6 +242,21 @@ That was {x}'s hook.`,
   'end.held': `
 Is {x} on the list for tomorrow?
 I'll take {x}'s supper down. It's on my way.`,
+  // The crowd has taken the office.
+  'end.stormed': `
+The door wasn't even locked.
+The chair was still warm. I sat in it.
+I only went up because everybody went up.
+Do we still queue tomorrow? / I'd go early.
+Who's going to ring them now? / You ring them.
+Is it ours now? / The stairs want sweeping.
+I've got a drawer. It's a good drawer.
+What do we do with all the stamps?
+Somebody's still got the lists. I saw them go.
+Did you see who was first up the steps? / You were.`,
+  // The number that answered is the number of living that the screen shows beside it.
   'end.office': `
 {n} names. {m} answered.`,
+  'end.office.held': `
+{n} names. {m} answered, {k} of them from the cells.`,
 };

@@ -27,10 +27,12 @@ const pairs = t => t.split(',').map(x => x.trim()).filter(Boolean).map(x => { co
 function parse(file, source) {
   const m = { file, imports: [], exports: new Map(), from: [], stars: [], functions: new Set(), lets: new Set() }, edits = []; let names = null, want = false, kind = '';
   const at = (re, i) => { re.lastIndex = i; return re.exec(source); }, give = (out, inner) => { if (m.exports.has(out)) stop(file, `exports "${out}" twice`); m.exports.set(out, inner); };
-  let skip = -1; const cut = scan(file, source, (x, i, depth, before) => {
+  const depthless = /^await\s+import\(\s*(['"])([^'"\n]+)\1\s*\)/; let skip = -1; const cut = scan(file, source, (x, i, depth, before) => {
     if (i < skip) return;
     if (names) { if (x === ';' && depth === 0) { names = null; return; } if (depth === 0 && x === ',') { want = true; return; } if (depth === 0 && want && x !== ',') { give(x, x); want = false; } if (names && depth > 0 && want) stop(file, 'cannot export a destructured value'); return; }
-    if (x === 'import' && before !== '.') { const rest = source.slice(i + 6).match(/^\s*(.)/)?.[1]; if (rest === '.') stop(file, 'import.meta does not exist in a page opened from a file'); if (rest === '(') stop(file, 'import() cannot load anything from a file. Use a plain import at the top'); }
+    // await import('./x.js') names its file, so the file can come along. Its content is ready before this module runs.
+    if (x === 'await' && depthless.test(source.slice(i))) { const r = source.slice(i).match(depthless); m.imports.push({ from: r[2], names: [] }); edits.push([i, i + r[0].length, () => `$all($out[${m.ids[r[2]]}].x)`]); skip = i + r[0].length; return; }
+    if (x === 'import' && before !== '.') { const rest = source.slice(i + 6).match(/^\s*(.)/)?.[1]; if (rest === '.') stop(file, 'import.meta does not exist in a page opened from a file'); if (rest === '(') stop(file, 'import() cannot load anything from a file. Use a plain import at the top, or await import() with the name of the file'); }
     if (x === 'await' && depth === 0) stop(file, 'await outside a function would hold up the whole page');
     if (depth || !/[;}"]/.test(before)) return; // only the start of a statement
     if (x === 'function') { const f = at(new RegExp(`function\\s*\\*?\\s*(${ID})`, 'y'), i); if (f) m.functions.add(f[1]); } if (x === 'let' || x === 'var') { const l = at(new RegExp(`(?:let|var)\\s+(${ID})`, 'y'), i); if (l) m.lets.add(l[1]); }
@@ -44,7 +46,7 @@ function parse(file, source) {
       else stop(file, `an export that cannot be read: ${source.slice(i, i + 60)}`); }
   });
   for (const [, a] of m.exports) if (a && m.lets.has(a)) { const n = source.match(new RegExp(`(?<![\\w$.])${a.replace(/\$/g, '\\$')}\\s*(?:=(?!=)|\\+\\+|[-+*/|&]=)`, 'g'))?.length ?? 0; if (n > 1) stop(file, `"${a}" is exported and changes later`); }
-  let out = '', p = 0; for (const [a, b, t] of [...edits, ...cut].sort((x, y) => x[0] - y[0])) { if (a < p) continue; out += source.slice(p, a) + t; p = b; } m.code = (out + source.slice(p)).replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n').trim(); return m;
+  m.ids = {}; m.render = () => { let out = '', p = 0; for (const [a, b, t] of [...edits, ...cut].sort((x, y) => x[0] - y[0])) { if (a < p) continue; out += source.slice(p, a) + (typeof t === 'function' ? t() : t); p = b; } return (out + source.slice(p)).replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n').trim(); }; m.code = m.render(); return m;
 }
 
 export function bundle(entry, map = {}, virtual = {}) {
@@ -59,6 +61,7 @@ export function bundle(entry, map = {}, virtual = {}) {
   const names = (f, seen = new Set()) => { if (seen.has(f)) return new Map(); seen.add(f); const m = mods.get(f), out = new Map(); for (const s of m.stars) for (const [k, v] of names(s, seen)) if (k !== 'default') { if (out.has(k) && out.get(k) !== v) stop(f, `gets "${k}" from both ${short(out.get(k))} and ${short(v)}`); out.set(k, v); } for (const [k, v] of m.exports) { const x = v === null && m.from.find(x => x.names.some(n => n[1] === k)); out.set(k, x ? x.names.find(n => n[1] === k)[0] === '*' ? f : names(x.file).get(x.names.find(n => n[1] === k)[0]) : f); } return out; };
   for (const m of order) for (const x of [...m.imports, ...m.from]) { const has = names(x.file); for (const [a] of x.names) if (a !== '*' && !has.has(a)) stop(m.file, `imports "${a}" from ${short(x.file)}, which does not export it`); }
   const key = k => JSON.stringify(k), obj = L => `{ ${L.map(([a, b]) => `${key(a)}: ${b}`).join(', ')} }`;
+  for (const m of order) { for (const x of m.imports) m.ids[x.from] = mods.get(x.file).id; m.code = m.render(); }
   const parts = order.map(m => { const taken = new Set(), locals = []; for (const x of m.imports) for (const n of [...x.names.map(n => n[1]), ...(x.all ? [x.all] : [])]) { if (taken.has(n)) stop(m.file, `imports two things called "${n}"`); taken.add(n); locals.push(n); }
     const id = f => mods.get(f).id, own = [...m.exports].filter(([, a]) => a), early = own.filter(([, a]) => m.functions.has(a)), late = own.filter(([, a]) => !m.functions.has(a)), head = [];
     if (locals.length) head.push(`let ${locals.join(', ')};`); for (const x of m.imports) if (x.names.length || x.all) head.push(`$on(${id(x.file)}, $x => { ${x.names.map(([a, b]) => `${b} = $x[${key(a)}];`).join(' ')}${x.all ? ` ${x.all} = $all($x);` : ''} });`);

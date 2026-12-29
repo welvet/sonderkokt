@@ -6,6 +6,7 @@ const best = (a, f) => a.reduce((m, x) => (f(x) > (m ? f(m) : -Infinity) ? x : m
 // Where to wait for somebody: at their own door, or, if they have gone out for the night, wherever they are outside other people's homes.
 const open = (w, q, own) => { const at = whereIs(w, q); return canBe(w, q, own) || !at || at.startsWith('home') || at === 'police' || at === 'cells' ? own : at; };
 const adult = p => p.t.age >= 16;
+const THEN = { buried: 36, margin: 34, betrayal: 28 }, could = (e, q) => q.t.age >= (THEN[e.secret ?? e.type] ?? 0); // who was old enough to have done it, when it was done long ago
 const depHunger = (w, p) => Math.max(0, ...w.people.filter(q => !q.dead && !q.gone && q !== p && q.household === p.household).map(q => q.s.hunger));
 
 const sin = (p, ev, victim) => { (p.sins ??= []).push({ ev, victim }); };
@@ -99,12 +100,12 @@ const NIGHT = {
       if (src.actor === q.id) { say(w, p, `Asked ${q.name} who had done it. ${q.name} looked away and said ${he(q)} had no idea. It had been ${q.name}.`, src.id, 5); push(q, 'fear', 0.3, src.id); push(q, 'shame', 0.35, src.id); say(w, q, `${p.name} came and asked who had ${deed(w, q, src, p.goal.for)}. ${Cap(he(q))} said ${he(q)} did not know.`, src.id, 5); return; }
       const k = q.knows.find(k => k.ev === src.id); if (k) { learn(w, p, k, q.id); return; }
       // No one knows. Suspicion settles on whoever looks right.
-      const sus = best(free(w).filter(x => x !== p && x !== q && adult(x) && x.id !== p.goal.for), x => x.s.repute * 1.2 - (q.ties[x.id]?.warmth || 0) * 0.5 - (p.ties[x.id]?.warmth || 0) * 0.5 + (x.informer ? 0.1 : 0) + (x.post === 'police' ? 0.15 : 0) + r() * 0.35);
+      const sus = best(free(w).filter(x => x !== p && x !== q && adult(x) && could(src, x) && x.id !== p.goal.for), x => x.s.repute * 1.2 - (q.ties[x.id]?.warmth || 0) * 0.5 - (p.ties[x.id]?.warmth || 0) * 0.5 + (x.informer ? 0.1 : 0) + (x.post === 'police' ? 0.15 : 0) + r() * 0.35);
       if (sus && r() < 0.38) learn(w, p, { ev: src.id, actor: sus.id }, q.id); else say(w, p, `Asked ${q.name} who had done it. ${q.name} did not know.`, null, 1.5); } },
 
   gossip: { cd: 1, can: (w, p) => { const ks = p.knows.filter(k => !P(w, k.actor).dead && (p.ties[k.actor]?.warmth || 0) < 0.4); if (!ks.length) return null; const o = best(ties(w, p, (q, t) => adult(q) && t.warmth > 0.2 && ks.some(k => q.id !== k.actor && !q.knows.some(x => x.ev === k.ev))), ({ t }) => t.warmth); return o && { ...o, k: ks.find(k => o.q.id !== k.actor && !o.q.knows.some(x => x.ev === k.ev)) }; },
     terms: (w, p, { t }) => [[0.14], [0.2 * p.t.volatile], [0.2 * p.s.anger], [0.15 * t.trust], [-0.3 * p.s.fear]],
-    do: (w, p, { q, k }, r) => { let actor = k.actor; const foe = Object.entries(p.ties).find(([id, t]) => t.warmth < -0.4 && +id !== q.id && !P(w, id).dead); if (r() < 0.15 && foe && w.ev[k.ev].type !== 'attack') actor = +foe[0]; if (r() < 0.4 + 0.5 * tie(q, p.id).trust) learn(w, q, { ev: k.ev, actor }, p.id); } },
+    do: (w, p, { q, k }, r) => { let actor = k.actor; const foe = Object.entries(p.ties).find(([id, t]) => t.warmth < -0.4 && +id !== q.id && !P(w, id).dead); if (r() < 0.15 && foe && w.ev[k.ev].type !== 'attack' && could(w.ev[k.ev], P(w, foe[0]))) actor = +foe[0]; if (r() < 0.4 + 0.5 * tie(q, p.id).trust) learn(w, q, { ev: k.ev, actor }, p.id); } },
 
   confess: { cd: 9, can: (w, p) => { if (p.s.shame < 0.55 || !p.sins?.length) return null; for (const s of [...p.sins].reverse()) { const v = P(w, s.victim); if (s.told) continue; const to = !v.dead && !v.held && !v.gone ? v : best(alive(w).filter(q => q !== p && !q.held && kin(q.ties[v.id] || {})), q => q.ties[v.id].warmth); if (to && to !== p) return { s, v, q: to }; } return null; },
     terms: (w, p) => [[-0.2], [0.75 * p.s.shame, 'shame'], [0.4 * p.t.scruple], [-0.2 * p.s.fear], [p.past?.kind === 'wasting' ? 0.15 : 0]],
