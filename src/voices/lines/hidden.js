@@ -137,15 +137,6 @@ What's it say? The light's bad.`,
   'hid.unread.2': `
 Where are your glasses? / At work.
 Is it good news? It looks like good news.`,
-  'hid.unread.3': `
-I signed a paper for the guard. I said I'd read it.
-The guard gave me a paper. I signed where he pointed.`,
-  'hid.unread.4': `
-That paper I signed. Nobody's said a word about it since.
-I never found out what that paper was. The one I signed.`,
-  'hid.unread.out': `
-It was {x}'s name on that paper. The one I signed.
-That paper I signed took {x} away. I never read it.`,
   // Someone was asked round a table for a name, and gave one.
   'hid.order.1': `
 The table wants a name from you. It needn't be a bad one.

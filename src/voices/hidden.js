@@ -17,7 +17,7 @@ const PLAN = {
   order: [t => [t.other, t.who], t => [t.who, 'close', t.x], t => [t.who, t.other, t.x], t => [t.other, 'any']],
 };
 // Said when somebody the thing needs is not there any more, or when it has come out between them.
-const INSTEAD = { unread: t => t.told ? ['out', t.who, 'any', t.signed] : null,  letters: (t, P) => t.done && around(P(t.who)) ? ['out', t.other, t.who] : !around(P(t.who)) ? [P(t.who).held && !P(t.who).dead ? 'taken' : 'away', t.other, 'any', t.who] : null, credit: (t, P) => t.done ? ['out', t.who, 'any'] : P(t.who).dead ? ['away', t.other, 'any', t.who] : null, buried: (t, P, w) => P(t.other)?.held ? ['away', t.who, 'any', t.other] : w.day >= 26 ? ['end', t.who, 'any'] : null };
+const INSTEAD = {  letters: (t, P) => t.done && around(P(t.who)) ? ['out', t.other, t.who] : !around(P(t.who)) ? [P(t.who).held && !P(t.who).dead ? 'taken' : 'away', t.other, 'any', t.who] : null, credit: (t, P) => t.done ? ['out', t.who, 'any'] : P(t.who).dead ? ['away', t.other, 'any', t.who] : null, buried: (t, P, w) => P(t.other)?.held ? ['away', t.who, 'any', t.other] : w.day >= 26 ? ['end', t.who, 'any'] : null };
 
 export function makeHidden() {
   let it = null, wait = null; const P = w => id => w.people[id];
@@ -36,6 +36,7 @@ export function makeHidden() {
     if (it.last > 0 && w.day - it.last < (late || w.day > 25 ? 2 : GAP)) return;
     const alt = it.beat > 0 && !it.instead && INSTEAD[it.t.kind]?.(t, p, w); if (alt) return put(`hid.${it.t.kind}.${alt[0]}`, alt[1], alt[2], alt[3], { alt: true });
     if (it.beat && it.beat < 3 && w.day >= 26 && it.t.kind !== 'buried') it.beat = 3; // the last one is said, whatever was missed before it
+    if (it.t.kind === 'unread' && it.t.of && t.paper !== undefined) return; // from here on the paper tells it (chains.js)
     if (it.instead || it.beat > 3 || (w.day < start && w.day < 26)) return; if (it.t.kind === 'buried' && it.beat === 2 && !w.ev.some(e => e.type === 'remains')) return; if (it.t.kind === 'order' && it.beat === 2 && !p(t.x).held) { if (w.day < start + 5) return; it.beat = 3; }
     const [s, to, x] = PLAN[it.t.kind][it.beat](t, near); put(`hid.${it.t.kind}.${it.beat + 1}`, s, to, x); if (it.t.kind === 'buried' && it.beat === 3) put('hid.buried.5', t.who, t.other);
   }

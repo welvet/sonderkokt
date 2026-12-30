@@ -491,7 +491,7 @@ Let the office come and stand in this queue.
 I've done the sums on the bread. It doesn't come out.
 If I'm wrong, tell me I'm wrong.
 Hold that slice up. You can see through it.
-I worked eleven hours for this. This!
+I stood in that queue for this. This!
 They can hear us. Good. I want them to.
 Who here has eaten today? Hands up. Go on.
 How is it five loaves went in and four came out?`,
@@ -670,7 +670,7 @@ Your turn to sit with {x}.
 {x} won't eat. You try.
 {He} asked what day it was. Twice.
 Is {x} asleep? / I think so.
-I don't like the colour of {x}.
+{x}'s a bad colour.
 {x} let me hold the spoon today. {He} never does.
 Don't let {x} talk you into opening the window.
 I turned {x} over at four. You do it at eight.

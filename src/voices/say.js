@@ -16,6 +16,8 @@ const POOL = {};
 // "a / b" is a line and its answer. A sign in front says who would talk like that; < turns it round, and the other one begins.
 export function parse(lines) { for (const [k, text] of Object.entries(lines)) { if (POOL[k]) throw new Error(`two pools called ${k}`);
   POOL[k] = text.split('\n').filter(Boolean).map(t => { const sign = '*+!~<'.includes(t[0]) ? t[0] : ''; return { id: t, sign, parts: t.slice(sign.length).split(' / ') }; }); } }
+// Lines for one way of speaking (lines/ways.js) join the pools they name; answers get pools of their own.
+export function parseWays(lines, names) { for (const [ks, text] of Object.entries(lines)) { const all = text.split('\n').filter(Boolean).map(t => ({ id: t.slice(2), way: names[t[0]], sign: '', parts: [t.slice(2)] })); for (const k of ks.split('|')) POOL[k] = (POOL[k] ?? []).concat(all); } }
 export const pool = k => POOL[k];
 export const pools = POOL;
 
@@ -34,8 +36,10 @@ export function slotsOf(w, s, l, { x, y, v, slots = {} } = {}) {
   if (l) { o.l = address(s, l); o.last = l.last; }
   if (x !== undefined && x !== null) { const X = P(x); Object.assign(o, { himself: X.sex === 'f' ? 'herself' : 'himself', x: s ? about(s, l, X) : X.name, he: he(X), him: him(X), his: his(X), He: cap(he(X)), His: cap(his(X)) }); }
   if (y !== undefined && y !== null) o.y = s ? about(s, l, P(y)) : P(y).name;
+  if (v !== undefined && v !== null && s) o.vn = v === s.id ? 'my name' : v === l?.id ? 'your name' : `${about(s, l, P(v))}'s name`;
   if (v !== undefined && v !== null && s && v !== s.id) o.v = v === l?.id ? 'you' : about(s, l, P(v));
   if (s) { const kids = w.people.filter(q => s.ties[q.id]?.kind === 'child' && q.t.age < 14 && !q.dead && !q.gone && !q.held && q.id !== l?.id && q.id !== x && q.id !== y).sort((a, b) => a.t.age - b.t.age); if (kids[0]) o.kid = kids[0].name; o.b = s.block; }
+  if (s) { const at = w.people.filter(q => q.household === s.household && q.id !== s.id && q.id !== l?.id && q.id !== x && q.id !== y && !q.dead && !q.gone && !q.held).sort((a, b) => (s.ties[b.id]?.warmth ?? 0) - (s.ties[a.id]?.warmth ?? 0) || a.id - b.id); if (at[0]) o.r = about(s, null, at[0]); }
   if (l) { const kids = w.people.filter(q => l.ties[q.id]?.kind === 'child' && q.t.age < 14 && !q.dead && !q.gone && q.id !== s?.id); if (kids[0] && !isKin(s, kids[0].id)) o.kid2 = kids[0].name; }
   return { ...o, ...slots };
 }

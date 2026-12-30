@@ -10,6 +10,7 @@ const alive = p => !p.dead && !p.gone;
 //   open: may begin a story.  mid: only after its cause.  A pool that is not here, and is not free, is never used.
 const TROUBLE = /^(arrest|theft|hoard|inform|escape|questioning|petition\.free|shield)/, BODY = /^(failing|sick|nurse|cough|accident|triage)/, TAKEN = /^arrest/, DEAD = /^death/;
 const RULES = {
+  'gone.known': ['mid', 'x', /^(escape|lea|eco)/],
   'petition.nothing': ['mid', 's', /^petition/],
   'eco.out': ['mid', 'x', /^escape/], 'eco.wire': ['mid', 'x', /^escape/],
   'theft.home': ['open', 's'], 'theft.medicine.home': ['open', 's'], 'theft.lie': ['mid', 's', /^theft/], 'theft.told': ['open', 'x'], 'theft.faced': ['mid', 'to', /^theft/], 'theft.quiet': ['mid', 's', /^theft/],
@@ -58,7 +59,10 @@ export function makeThreads() {
   const cast = () => new Set([...all.keys(), ...chains.people(), ...hidden.people()]), follows = (w, id) => all.has(id) || absence.carries(id) || chains.people().includes(id) || hidden.people().includes(id);
   const crowded = (w, id) => { const homes = new Set([...all.keys()].map(i => w.people[i].household)); return homes.size >= 8 && !homes.has(w.people[id].household); };
   // Something small may bring in somebody new in the first days, something big a little longer. After that a run stays with the people it has.
-  const room = (w, t, who) => { if (w.day > 24 && !/^(arrest|death|escape|failing|sick)/.test(t.keys[0])) return false;  if (crowded(w, who)) return false; const c = cast(), big = t.w >= 2.9; if (all.size >= 9 && !(big && all.size < 13 && (chains.wants(who) || [...all.keys()].some(id => kin(w, id, who))))) return false; if (c.has(who)) return w.day < 29 && (big || all.size < 6); if (c.size >= 12) return false; const quiet = w.day < 20 && all.size < 4; if (t.own) return quiet || w.day < 8 && [...all.values()].filter(x => x.small).length < 2; return quiet || (big ? w.day < 22 && c.size < 10 : w.day < 4 && c.size < 5); };
+  let quiet_ = false; // a month in which little is heard lets more people in
+  const near = (w, id) => quiet_ || cast().size < 4 || (all.size < 5 && w.day > 5) || [...cast()].some(c => kin(w, c, id) || (w.people[c].ties[id]?.warmth ?? 0) > 0.45);
+  const room = (w, t, who) => { if (/^escape\.(kin|heard|first)/.test(t.keys[0]) && w.people[who]?.gone && w.day < 30) return true; // who got out is always spoken of
+    if ((t.own && !quiet_) || !near(w, who)) return false; if (w.day > 24 && !/^(arrest|death|escape|failing|sick)/.test(t.keys[0])) return false;  if (crowded(w, who)) return false; const c = cast(), big = t.w >= 2.9; if (quiet_ && w.day < 24 && (big || t.w >= 2.1 || w.day < 9) && all.size < 12) return true; if (all.size >= 9 && !(big && all.size < 13 && (chains.wants(who) || [...all.keys()].some(id => kin(w, id, who))))) return false; if (c.has(who)) return w.day < 29 && (big || all.size < 6); if (c.size >= 12) return false; const quiet = w.day < 20 && all.size < 4; if (t.own) return quiet || w.day < 8 && [...all.values()].filter(x => x.small).length < 2; return quiet || (big ? w.day < 22 && c.size < 10 : w.day < 4 && c.size < 5); };
   // null: not to be said. Otherwise how much it matters.
   function weigh(w, t) {
     const k = t.keys[0]; if (t.chain) return chains.allow(w, t) && (t.chain.on || !crowded(w, t.who)) ? { chain: true, who: t.who, plus: 0.6 } : null; if (t.ev !== undefined && chains.owns(t.ev)) return null; if (t.hid) return hidden.still(t) ? { hid: true, plus: 0.6 } : null; if (full(k) && !t.idle && !t.close) return null; if (t.free || FREE.test(k)) return { free: true, plus: 0 };
@@ -77,7 +81,7 @@ export function makeThreads() {
     if (k === 'arrest.why.none' && knows[t.s]?.has(`why:arrest:${t.x}:${t.ev}`)) return null; // they have been told why
     const same = th.heard.filter(h => h.key === k && h.ev === t.ev).length; if (same >= (TIMES[k] ?? 1)) return null;
     const today = th.heard.filter(h => h.day === w.day).length; if (t.w >= 2.9) th.big = true; if (today >= 3 || (today === 2 && t.w < 2.9)) return null;
-    const quiet = w.day - th.last; return { first: firstOf(w, t, th), who, plus: 0.8 + Math.min(1, quiet * 0.12) + (th.voices.has(t.s) ? 0.5 : 0) - today * 0.5 };
+    const quiet = w.day - th.last; return { first: firstOf(w, t, th), who, plus: (chains.led(who) ? 1.2 : 0.4) + Math.min(2.4, quiet * 0.24) + (th.voices.has(t.s) ? 0.5 : 0) - today * 0.5 };
   }
   const firstOf = (w, t, th) => { const f = FIRST.find(f => f[0].test(t.keys[0]))?.[1]; if (!f || th?.plain.has(f)) return null; if (!/^(arrest|death)/.test(f) || !kin(w, t.s, t.x)) return [f];
     const e = w.ev[t.ev], bed = f === 'death.first' && ['hunger', 'illness', 'grief', 'wasting'].includes(e?.how) && w.people[t.s].household === w.people[t.x].household; return [bed ? 'death.first.bed' : f + '.kin', f]; };
@@ -104,6 +108,8 @@ export function makeThreads() {
       const near = () => { const b = absence.by(x); if (b !== undefined) return [b]; const f = w.people.filter(q => alive(q) && !q.held && q.id !== x && q.t.age > 12 && kin(w, q.id, x)).map(q => q.id); return f.length ? f : [...th.voices].filter(i => i !== x); };
       // Asked, and no answer heard: whatever the office did with it is said, if it is late.
       const asked = last(/^petition(\.first|\.joint)?$/); if (asked && ago(asked) >= 4 && alive(X) && !X.held && Number.isInteger(asked.ev) && !last(/^(granted|ignored)/)) { const yes = w.ev.some(e => e.type === 'granted' && e.causes?.includes(asked.ev)); add(yes ? 'granted' : 'petition.nothing', x, 'any', { close: true, ev: asked.ev, who: x, w: 3.6 }); }
+      // Got away: a few days later somebody left behind says what is known, or that nobody knows.
+      const out_ = X.gone && first(/^(escape|lea\.(one|two|without)|eco\.out)/); if (out_ && w.day - Math.max(X.gone, out_.day) >= 2 && !last(/^gone/)) for (const s of near()) add('gone.known', s, 'any', { x, who: x, ev: out_.ev, loose: true, w: 4.4 });
       const ill = last(BODY), well = last(/^better/), theft = last(/^theft/), took = last(TAKEN);
       if (alive(X) && !X.held && ill && ago(ill) >= 3 && !well && (!took || took.day < ill.day - 2) && !last(/^released?/) && X.s.illness < 0.25 && X.s.health > 0.35) { for (const s of near()) add('better', s, 'any', { x, ev: ill.ev }); add('better.self', x, 'close', { ev: ill.ev }); }
       if (alive(X) && !X.held && theft && ago(theft) >= 6 && !last(/^(arrest|theft\.quiet)/) && P(x).id === theft.s) add('theft.quiet', x, 'home', { ev: theft.ev });
@@ -123,6 +129,6 @@ export function makeThreads() {
     chains.topics(w, add, id => !!get(id)?.heard.some(h => TAKEN.test(h.key))); absence.topics(w, [...all.values()], add, id => follows(w, id)); hidden.topics(w, add, cast());
     return out;
   }
-  return { weigh, hear, settle, news, fresh, get, hidden: hidden.what, chains: chains.list, ids: () => [...all.keys()], known: follows, leads: id => all.has(id) || chains.led(id), list: () => [...all.values()] };
+  return { thin: v => { quiet_ = v; }, weigh, hear, settle, news, fresh, get, hidden: hidden.what, chains: chains.list, ids: () => [...all.keys()], known: follows, leads: id => all.has(id) || chains.led(id), list: () => [...all.values()] };
 }
 export { alive };

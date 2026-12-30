@@ -339,30 +339,6 @@ They searched {x} because of my tin. I feel terrible.
 {x} got into trouble over us. Take {him} some soup.`,
 
   // LETTER: only to be delivered if something happens.
-  'wri.give': `
-If something happens to me, give {x} this. / Like what?
-It's for {x}. Not now. You'll know when.`,
-  'wri.read': `
-I held it over the kettle. {x} will never know.
-I read {x}'s letter. I shouldn't have. I've glued it.`,
-  'wri.bring': `
-This is from {x}. I was to give it to you.
-{x} left this with me. I haven't read it.`,
-  'wri.child': `
-It says {he}'s my own {parent}. {x}. It gives the date.
-{x} was my {parent}. It's here. In {his} writing.`,
-  'wri.sin': `
-It was {x}. All that time. {He}'s written it down.
-{x} did it. It says so here. {He} says sorry twice.`,
-  'wri.farewell': `
-It's about blankets. {x} wrote to me about blankets.
-{x} says which neighbour to trust. Then it just stops.`,
-  'wri.back': `
-Can I have that letter back? / It's where you put it.
-I'll have my letter. I'm still here. / So I see.`,
-  'wri.glue': `
-You've glued this. / It must have been damp.
-This was opened. / I don't know what you mean.`,
 
   // CHILD: who feeds them, and what they are told.
   'war.come': `
@@ -543,10 +519,6 @@ I knew {x} was ill. I never told anybody.`,
 {x}'s tin is still behind our stove. Nobody's asked.`,
   'noe.tin.own': `
 I left a tin with {x}. I never went back for it.`,
-  'noe.letter': `
-I've still got {x}'s letter. It was never needed.`,
-  'noe.letter.own': `
-{x} still has my letter. I'm still here, so it stays there.`,
   'noe.ward': `
 I'm still feeding {x}. Nobody's told me when to stop.`,
   'noe.blamed': `
@@ -566,16 +538,6 @@ I know who pays for {x}'s bread. I've stopped asking.`,
 {x} and I never said good morning in the queue. Now we can't.`,
 
   // AGAIN: what was said behind a wall, and is come back to outside.
-  'eco.leave.ask': `
-Still coming? / Still coming.
-Have you changed your mind? / No. Have you?
-You've gone quiet. / I'm counting days.
-Have you got good boots? / Good enough.`,
-  'eco.leave.any': `
-Which way does the drain come out? / Why?
-What do you pay for boots like that? / Are you going somewhere?
-Is the ground hard, past the fence? / How would I know?
-How long is the siren, would you say? / Long enough.`,
   'eco.wire': `
 {x} got as far as the wire. They brought {him} back past here.
 Don't ask {x} about the fence.
@@ -661,12 +623,6 @@ I left {x} a tin. They ate it. At least {he} said so.`,
   'eco.lie': `
 {x} says the police took my tin. Well. Maybe they did.
 I gave {x} a tin to keep. It's gone.`,
-  'eco.letter': `
-{x} gave me a letter to keep. It isn't for me.
-I've got a letter of {x}'s. I'm to wait.`,
-  'eco.says': `
-{x} left me a letter. I wish {he} hadn't.
-There was a letter from {x}. I've read it twice.`,
   'eco.price': `
 {x} has had half my bread this week. I can't say why.
 I cross over when I see {x}. {He} always wants bread.`,
@@ -693,4 +649,19 @@ Ask {x} about the two sacks. I did.`,
   'eco.stays': `
 {x} and I walk to work together now.
 {x} comes straight home these days.`,
+  // A child holds up what a grown-up signed and could not read.
+  'pap.card': `
+*They kept my bread card. They said you gave it to them, {l}.
+*The lady said I've got no card now. She said you signed.`,
+  'pap.room': `
+*There's a paper on our warm room. It's got your name, {l}.`,
+  'pap.known': `
+*I can read. I'll do it for you. I'll do the voices.
+*It's easy. That one's a B. It's like two pockets.`,
+  'pap.stands': `
+*They won't give my card back. {x} cried on the stairs.`,
+  'pap.torn': `
+*The man burned the paper. I've got my card back.`,
+  'pap.understood': `
+*Do you want me to read you my book? I don't mind.`,
 };

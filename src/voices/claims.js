@@ -191,13 +191,6 @@ export function idle(w, p, stay, r) {
   const out = [], add = (keys, to, o = {}) => out.push({ keys: [].concat(keys), s: p.id, to, w: 1, how: 'sees', truth: 'true', from: 0, days: 0, ...o }), at_ = stay.place, d = stay.doing, kid = p.t.age <= 12, home = at_.startsWith('home:');
   const H = w.people.filter(q => alive(q) && !q.held && q.household === p.household);
   if (kid) { if (d === 'learn') add('kid.school', 'any', { w: 1.3 }); else if (d === 'play') add('kid.play', 'child', { w: 1.3 }); else if (home) add('kid.home', 'home', { x: H.find(q => q !== p && q.t.age > 12)?.id }); if (home && w.cold > 0.5) add('home.cold', 'home'); return out; }
-  if (d === 'queue') { const c = w.people.find(q => alive(q) && !q.held && q.post === 'kitchen'); add('queue', 'any', { x: c?.id, slots: { n: String(H.length) } }); if (w.ration < 0.9) add('queue.short', 'any', { w: 1.2, slots: { n: String(H.length) } }); if (w.cold > 0.5) add('queue.cold', 'any', { w: 1.1 }); }
-  else if (d === 'work' && p.post === at_) { const n = 20 + Math.floor(r() * 60), m = w.people.find(q => alive(q) && q.post === p.post && q !== p); add(p.post, p.post === 'clinic' ? 'any' : 'post', { x: m?.id, slots: { n: String(n), m: String(n + 1) } }); }
-  else if (d === 'wake' && home) add('wake', 'home', { x: other(H, p, r)?.id, front: true });
-  else if (d === 'eat' && home) { add('eat', 'home', { x: other(H, p, r)?.id }); if (p.s.hunger > 0.35) add('home.hungry', 'home', { w: 1.3, x: H.find(q => q.t.age < 14)?.id, front: true }); if (w.cold > 0.5) add('home.cold', 'home', { w: 1.1 }); }
-  else if (d === 'water') add('water', 'any', { x: other(w.people.filter(q => alive(q) && !q.held && q.block === p.block && q.household !== p.household), p, r)?.id });
-  else if (d === 'talk') add('night', 'any', { w: 1.1 });
-  else if (d === 'rest' && home) add(w.cold > 0.5 && r() < 0.5 ? 'home.cold' : 'rest', 'home');
+  if (d === 'work' && ['farm', 'workshop', 'power', 'depot'].includes(p.post)) add(['idle.work', 'idle.out'], 'post'); else if (['queue', 'water', 'talk'].includes(d) && !home) add('idle.out', 'any'); else if (home && ['wake', 'eat', 'rest'].includes(d)) add('idle.home', 'home');
   return out;
 }
-const other = (a, p, r) => { const b = a.filter(q => q !== p); return b[Math.floor(r() * b.length)]; };
