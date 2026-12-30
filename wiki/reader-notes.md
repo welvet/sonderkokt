@@ -198,3 +198,29 @@ A small step up, within chance; "read on" is the highest so far.
 
 **Method:** five rounds lie between 5.0 and 5.3 or 6.0 and 6.7. Three readers cannot measure steps this small. Read again after a larger change, with six readers.
 <!-- lead -->
+
+## Round 9, 30 December: decisive moments; six readers
+
+| | can follow | care | sound like people | originality | read on |
+|---|---|---|---|---|---|
+| Paula and Jana | 6 | 6 | 6 | 5 | 6 |
+| Karel and Nell | 6 | 6 | 7 | 5 | 6 |
+| Oskar and Nora | 7 | 7 | 7 | 6 | 7 |
+| Anneke and Armin | 5 | 5 | 6 | 5 | 5 |
+| Greta and Egon | 4 | 5 | 5 | 6 | 5 |
+| Milan and Gerda | 5 | 6 | 7 | 6 | 6 |
+| **Average** | **5.5** | **5.8** | **6.3** | **5.5** | **5.8** |
+| Round 8, three readers | 5.3 | 6.3 | 7.0 | 6.0 | 6.7 |
+
+No gain. Then the lines were laid beside what happened in the simulation, and that shows more than all scores so far.
+
+**1. The voices pass over the largest events, inside the closest family:**
+- Egon is gone on day 20. Greta, the parent, never says a word about it. Teodor, the spouse, is arrested on day 14: not a word either.
+- Odile, Milan's spouse, is gone on day 24. Milan jokes about the fence.
+- Nell is gone on day 21, two days before Karel's arrest. Nobody says so.
+- Walter, Armin's other child, is gone on day 21. Armin goes on missing Ivo only.
+**2. News comes late or never:** Viktor is home on day 14 and spoken of as home on day 22. Mara comes home on day 21 with no line that evening, so "Who's sitting with Mum tonight?" seems wrong though it is right.
+**3. Words that fit the event but not the moment:** Karel "told Nora no more" two days after Nora has gone; "Mum" said to somebody outside the family; Greta, told by the spouse that their child was taken: "How dreadful. Please, take my seat."
+
+**Method, from now on:** readers also get what the map shows (taken away, comes home, body carried away, gone), as short stage directions. Without them they judge something no player gets.
+<!-- lead -->
