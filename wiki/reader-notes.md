@@ -224,3 +224,30 @@ No gain. Then the lines were laid beside what happened in the simulation, and th
 
 **Method, from now on:** readers also get what the map shows (taken away, comes home, body carried away, gone), as short stage directions. Without them they judge something no player gets.
 <!-- lead -->
+
+## Round 10, 30 December: family events voiced (53 to 99%), map events shown to the reader
+
+| | can follow | care | sound like people | originality | read on |
+|---|---|---|---|---|---|
+| Mara and Berit | 5 | 6 | 6 | 6 | 6 |
+| Vera and Liesl | 6 | 6 | 6 | 7 | 7 |
+| Zofia and Paula | 5 | 6 | 5 | 5 | 5 |
+| Paula and Ulla | 5 | 6 | 6 | 6 | 6 |
+| Janek and Vera | 6 | 6 | 6 | 6 | 6 |
+| Matti and Marta | 6 | 7 | 7 | 6 | 7 |
+| **Average** | **5.5** | **6.2** | **6.0** | **6.0** | **6.2** |
+| Round 9 | 5.5 | 5.8 | 6.3 | 5.5 | 5.8 |
+
+**What the scores say:** flat since round 6. They do not react even to a large, real repair. They are no longer used to steer by; what counts next is how it plays for the owner.
+
+**What the summaries say:** nearly all plots are now read correctly, including hidden ones (the spelling question as betrayal, Matti buying their way out with Paula's name).
+
+**Faults to repair, by how often they are named:**
+- Keepsakes that lead nowhere: the key (rounds 9 and 10), the tram ticket (both rounds). Four mentions, then nothing.
+- The answer that is missing: Marta to Matti about Paula's name; Mara after Berit's arrest; Zeno to Paula once Paula's own mother is taken.
+- News twice on a day, or told to somebody who knows it already (Boris's death; Claus and the grate).
+- Replies that answer something else: "My feet are still wet", "It's snowing again" after a confession.
+- Jokes within two days of a loss ("I'd thought he was dull").
+- Adults asking a child of seven why the Capital sent for their father. And the lie about the pump should be heard when it is told.
+- "Boris's dead", "Claus's gone": say "is".
+<!-- lead -->
