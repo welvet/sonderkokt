@@ -3,7 +3,7 @@
 // Whoever will be indoors may say it on the way there: that is when most people can be seen.
 const OUT = ['queue', 'square', 'gate', 'grate', 'fields', 'plantyard'], inside = place => !OUT.includes(place) && !/^(yard|stairs)/.test(place);
 const MOST = 2, first = l => l.text, near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) < 5;
-export const reading = text => 2.6 + text.length * 0.09;
+export const reading = text => 2.4 + text.length * 0.1;
 export function makeTalk({ day, visible, ui, heard, onOpen, onPick }) {
   let waiting = [], on = [], signs = new Map(), rest = 0, clock = 0; const drop = b => { b.e.remove(); on.splice(on.indexOf(b), 1); };
   const say = (p, text, talk, office) => { const b = { p, text, talk, office, from: clock, life: reading(text) * (office ? 0.6 : 1), told: office, e: ui.say(p.id, text, office, () => onPick(p.id)) }; on.push(b); return b; };
