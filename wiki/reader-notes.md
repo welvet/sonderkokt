@@ -149,3 +149,26 @@ Three readers a round, so a step of half a point is a hint, not proof.
 - Side people with one line and no part: Casimir, Sergei, Emil, Bruno.
 - Gaps: Marta is not heard between day 18 and day 27, then is ill.
 <!-- lead -->
+
+## Round 7, 30 December: threads that end, betrayals that come out
+
+Same method as round 6.
+
+| | can follow | care | sound like people | originality | read on |
+|---|---|---|---|---|---|
+| Piotr and Casimir | 5 | 6 | 7 | 6 | 6 |
+| Egon and Bruna | 5 | 6 | 7 | 6 | 7 |
+| Radek and Elke | 5 | 6 | 7 | 6 | 6 |
+| **Average** | **5.0** | **6.0** | **7.0** | **6.0** | **6.3** |
+| Round 6 | 5.3 | 6.7 | 7.3 | 6.3 | 6.3 |
+
+No gain over round 6; the small fall is within what three readers can tell. More endings alone did not make the stories easier to follow.
+
+**Works:** objects that carry a decision: the loaf that goes green, the pocket, "Now I'm to sign for why I didn't sign."
+
+**All three:**
+- Stray lines from other people's stories hide the thread: the ring, the letter, the bucket lid, the list, the lamp on the third floor. The advice is the same each time: cut them and spend the room on the main thread.
+- Everybody speaks in the same clipped, wry voice.
+
+**Single points:** Bruna plans the escape in one breath, and Egon agrees without a question or a word about Rosa; after they leave, nobody says what became of them. "I don't like the colour of Casimir" is not English anybody speaks. Radek has no post but "worked eleven hours".
+<!-- lead -->
