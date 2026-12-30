@@ -36,6 +36,7 @@ So: the font (VT323, files and licence in `art/fonts/`) and the colours stay. Si
 
 - **First a raised hand**, never a plate over the picture: with the face, above the person, over the roof they are under, or at the edge of the picture with an arrow. A row in the column says the same. A click on either (or A) goes there and opens the choice; x and Escape put it off.
 - **The choice** has the words, the answers as large keys with the faces they name, and what happens if nothing is said. It never says what an answer is good for.
+- **When.** A hand goes up somewhere between a tenth and a bit over half of its part (`rises`), the same after a reload; the first of a run early. Whoever takes part in a scene raises it once there. A house that opened only to show the choice or its outcome closes again by itself; one the player opened stays.
 - **Time.** A calm choice (`ask-...`) waits until its part of the day ends, and reading does not use it up. One with `soon` has 40 seconds that nothing stops, and is red. The older urgent choices keep the rule above.
 - **After the answer** it stands above whoever asked, then their word. What came of it (`play().came`) shows first as a face at its place, then as a sentence once the place is in the picture, and stays on the asker's card.
 - **Five petitions or more:** three are shown, the rest behind one key.

@@ -15,6 +15,6 @@ export function makeKeep({ off = false, onLost }) {
     between(game, stop) { now = { game, t: 0, acts: [], totals: {}, stop }; put(); }, // stop: 'between' two days, or 'exit' after saying so
     get memory() { const m = off ? null : read(MEMORY); return Array.isArray(m) ? m : []; }, remember(m) { if (!lost) write(MEMORY, m); }, // lines the player has met, so that a later run says other things
     ended(e) { now = { ended: e }; put(); }, clear() { now = null; if (!lost) try { localStorage.removeItem(KEY); } catch { /* nothing to remove */ } },
-    aside(s) { Object.assign(notes, { heard: [], letters: [] }); let n = 1; while (read(`${OLD}-${n}`)) n++; write(`${OLD}-${n}`, s); if (!lost) try { localStorage.removeItem(KEY); } catch { /* nothing to remove */ } }, // a run the rules no longer fit is kept, but not played
+    aside(s) { Object.assign(notes, { heard: [], letters: [], board: null, lag: {}, up: {}, asked: [] }); let n = 1; while (read(`${OLD}-${n}`)) n++; write(`${OLD}-${n}`, s); if (!lost) try { localStorage.removeItem(KEY); } catch { /* nothing to remove */ } }, // a run the rules no longer fit is kept, but not played
   };
 }
