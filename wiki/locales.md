@@ -25,3 +25,6 @@ VT323 has no Cyrillic. The Russian letters must look as if they belonged to it: 
 1. locale: the framework, the names, and a pilot of about 60 texts of every sort in real runs. design: letters and language choice.
 2. The owner reads the pilot.
 3. Then all texts, by several translators at once, each with their own files, and one reader who reads whole runs in Russian only.
+
+Stopped by the owner on 30 December, before any code was written: English is enough for now. The plan stays for later.
+<!-- lead -->
