@@ -133,3 +133,19 @@ About one paper in every second or third run. The hidden thread (`w.sec`, kind `
 - `paper-owned`: the lie is taken back. `paper-ends`: `torn`, `stands`, `understood`, `kept`, `too-late`.
 - Quiet ends: `price-ends` with `dried-up`; `kept-quiet` (gave); `stops-asking` (named; `end`: `unknown` or `sure-of-the-wrong-one`).
 <!-- balance -->
+
+### From balance: keepsakes and hidden deaths (#36)
+
+**Event `keepsake`** (`after/keepsake`), at most two a run. Always `how`, `thing` and `owner`. After it `owner.wish` is null and `owner.wished` is `{ thing, how, ev }`; the one who has it now keeps `{ thing, from, ev }` in `holds`.
+
+- `sold`: actor owner, target buyer. Hunger at home. The owner gives up the plan to leave.
+- `given`: actor owner, target receiver. The owner is ill, or leaves within two days.
+- `taken`: actor guard, target owner. The first cause is the `wish`, the second is `searched` or `arrest`.
+- `left`: actor the finder, no target, about the owner. After an `escape` (which then has `keeps`, the finder) or a `burial`, so a hidden death is not given away.
+
+**Event `found-out`** (`home/death`): actor the finder, target whoever hid it, about the dead, `source` the `unreported` event, `days`. `p.kept` is null by then, and a late `burial` follows.
+
+- `how`: `work`, `child`, `bowls`, `patrol` (only with patrols), `smell` (from the third day), `clerk`, `search`.
+- `end`: `let-off`, `written-down`, `charged`. Milder if hunger was the reason, and if the ration is full and there are no patrols.
+- Without this event it was reported by the one who hid it, or that person was no longer at home.
+<!-- balance -->

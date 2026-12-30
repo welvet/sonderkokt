@@ -12,6 +12,33 @@ const haunt = (w, p, d, e) => {
   if (p.favoured?.b === d.id) { push(p, 'shame', 0.5, p.favoured.ev); return `Cut one thick slice and one thin one, and then sat looking at the thin one.`; }
   if (p.unopened === d.id) { push(p, 'shame', 0.45, e.id); return `Had not opened the door when ${d.name} climbed the stairs.`; }
 };
+// How a hidden death comes out. Each way needs somebody who had a reason to look; the longer it lasts, the more of them there are.
+const WAYS = {
+  work: (w, d, p, n) => d.post && n > 0 ? [0.09, w.people.filter(q => here(q) && q.post === d.post && q.household !== d.household), q => (q.rank ? 0.5 : 0) + warm(q, d)] : null,
+  child: (w, d) => [0.05, others(w, d).filter(q => q.t.age > 5 && q.t.age < 15), q => -q.t.age],
+  bowls: (w, d) => [0.06, w.people.filter(q => here(q) && q.t.age > 12 && q.block === d.block && q.household !== d.household), q => 0.5 * q.s.hunger + warm(q, d) + 0.3 * q.t.conform],
+  patrol: (w, d) => w.policies.searches ? [0.09, w.people.filter(q => here(q) && q.post === 'police' && q.household !== d.household), q => q.t.conform] : null,
+  smell: (w, d, p, n) => n > 2 && w.cold < 0.75 ? [0.05 * n, w.people.filter(q => here(q) && adult(q) && q.block === d.block && q.household !== d.household), q => q.s.strain - warm(q, p)] : null,
+  clerk: (w, d) => [0.04, w.people.filter(q => here(q) && q.post === 'depot' && q.household !== d.household), q => q.t.conform],
+};
+const FOUND = {
+  work: (d, p, q) => [`Was sent up to ask why ${d.name} had not come to work. ${p.name} said it was a cold. The cap was not on its hook.`, `${q.name} came from work to ask after ${d.name}, and did not sit down.`],
+  child: (d, p, q) => [`Told the others in the yard that ${d.name} was asleep with the window open, and had been for days.`, `${q.name} had said it in the yard. By evening there was a knock.`],
+  bowls: (d, p, q) => [`Saw how many bowls ${p.name} washed at the tap, and counted who lived there. Counted again.`, `${q.name} asked at the tap who the last bowl was for.`],
+  patrol: (d, p, q) => [`Noticed one window on the round that had stood open for days, in that cold. Went up.`, `A patrol came up about the open window.`],
+  smell: (d, p, q) => [`Asked ${p.name} on the stairs whether something had gone off. ${p.name} said yes, a cabbage. Nobody had had a cabbage since autumn.`, `Told ${q.name} that it was a cabbage.`],
+  clerk: (d, p, q) => [`Asked to see ${d.name} before giving out the second card's bread. Said there was time.`, `The depot clerk asked to see ${d.name}. Said ${he(d)} was asleep. The clerk said he would wait.`],
+  search: (d, p, q) => [`Opened the door of the unheated room at ${p.name}'s, and closed it again.`, `They opened the door of the unheated room.`],
+};
+// It is out. Hunger is an excuse where the office lets it be one. The neighbours who queued behind the dead card make up their own minds.
+const comesOut = (w, d, p, q, how, cause) => { const ev = d.kept.ev, days = w.day - d.kept.day, need = d.kept.need, mild = w.ration > 0.9 && !w.policies.searches;
+  d.kept = null; detach(w, `household:${d.household}`, 'dead-card'); const e = event(w, 'found-out', { actor: q?.id, target: p.id, about: d.id, source: ev, how, days, pub: true, causes: [ev, ...(cause !== undefined ? [cause] : [])], label: `what was in ${p.name}'s cold room`, did: () => `found out about a death that had been hidden` }), hard = (need ? 0.6 : 1) * (mild ? 0.5 : 1); e.end = hard < 0.4 ? 'let-off' : hard < 0.7 ? 'written-down' : 'charged';
+  push(p, 'file', 0.6 * hard, ev); push(p, 'fear', 0.35 * hard, e.id); push(p, 'shame', 0.15 + 0.2 * p.t.scruple, e.id); push(p, 'secrecy', -0.3, 'life'); if (!mild) { const x = Math.min(p.stash, 0.4 * days); p.stash -= x; w.food += x; }
+  const [seen, met] = FOUND[how](d, p, q); if (q) { say(w, q, seen, e.id, 4); if (how === 'child') push(q, 'shame', 0.3, e.id); else push(q, 'grief', 0.05, e.id); }
+  say(w, p, `${met} ${e.end === 'let-off' ? `They took back the card, and wrote down a later date for ${him(p)}.` : e.end === 'written-down' ? `They took back the card. ${need ? 'That there had been nothing to eat was written down too.' : 'The rest was written down.'}` : `They asked for every loaf by its date.`}`, e.id, 5);
+  const N = w.people.filter(x => here(x) && adult(x) && x.block === d.block && x.household !== d.household), kind = need && most(N.filter(x => x !== q && x.s.hunger < 0.5), x => eff(x, 'compassion') + 0.4 * warm(x, p)); for (const x of N) if (x !== kind) warmer(x, p, need ? -0.04 : -0.15); if (!need) { push(p, 'standing', -0.2, e.id); push(p, 'repute', 0.15, e.id); }
+  if (kind && eff(kind, 'compassion') > 0.5) { warmer(p, kind, 0.25); say(w, kind, `Took soup down to ${p.name}'s. Three people on the stairs said that they would have done the same, and lowered their voices.`, e.id, 4); }
+  bury(w, d, ev, true); };
 const HIDEABLE = ['hunger', 'illness', 'grief', 'wasting'];
 // Nobody outside the home knows of this death yet: d.kept is { by: null } until the morning, when the family reports it or hides it.
 // What others could see (in the street, at work, in the clinic, in the cells) is known at once and cannot be hidden.
@@ -27,6 +54,7 @@ const bury = (w, d, ev, late) => {
 };
 
 export default [
+  { kind: 'reaction', id: 'cold-room', on: 'searched', run: (w, e) => { for (const d of w.people) if (d.kept && d.kept.by !== null && homeOf(w, d) === e.place) { const p = P(w, d.kept.by); if (here(p)) comesOut(w, d, p, P(w, e.actor), 'search', e.id); } } },
   { kind: 'reaction', id: 'aftermath', on: 'death', run: (w, e) => { const d = P(w, e.target); if (!d) return;
     for (const p of w.people) if (here(p) && p !== d) { const t = haunt(w, p, d, e); if (t) say(w, p, t, e.id, 5);
       if (p.refused?.for === d.id && ['illness', 'hunger', 'wasting', 'grief'].includes(e.how)) { const c = P(w, p.refused.by); if (here(c) && warm(p, d) > 0.1) { push(p, 'anger', 0.5, p.refused.ev); push(p, 'grievance', 0.2, p.refused.ev); warmer(p, c, -0.5); if (eff(p, 'compassion') < 0.65) { p.goal = { kind: 'avenge', who: c.id, for: d.id, ev: p.refused.ev }; p.grievanceTarget = c.id; } say(w, p, `Went back to the clinic and asked ${c.name} where on the list ${d.name} had been.`, p.refused.ev, 5); push(c, 'shame', 0.5, p.refused.ev); say(w, c, `${p.name} came and asked where on the list ${d.name} had been.`, p.refused.ev, 5); } } }
@@ -43,14 +71,15 @@ export default [
     for (const g of now) { const d = P(w, g.id), near = others(w, d), g0 = `household:${d.household}`;
       const p = d.kept && !has(w, g0, 'dead-card') && most(near.filter(adult), q => 0.7 * q.s.hunger + 0.5 * depHunger(w, q) + 0.4 * q.s.reserves + 0.25 * q.t.greed - 0.6 * eff(q, 'scruple') - 0.25 * q.s.fear);
       if (p && 0.7 * p.s.hunger + 0.5 * depHunger(w, p) + 0.4 * p.s.reserves + 0.25 * p.t.greed - 0.6 * eff(p, 'scruple') - 0.25 * p.s.fear > -0.2) {
-        const e = event(w, 'unreported', { actor: p.id, about: d.id, offence: 0.55, causes: [g.ev], label: `${d.name}'s unreported death`, did: () => `kept ${d.name}'s ration card and told the office nothing` }); attach(w, g0, 'dead-card', { cause: e.id }); d.kept = { by: p.id, ev: e.id, day: w.day };
+        const e = event(w, 'unreported', { actor: p.id, about: d.id, offence: 0.55, causes: [g.ev], label: `${d.name}'s unreported death`, did: () => `kept ${d.name}'s ration card and told the office nothing` }); attach(w, g0, 'dead-card', { cause: e.id }); d.kept = { by: p.id, ev: e.id, day: w.day, need: Math.max(p.s.hunger, depHunger(w, p)) > 0.3 };
         for (const q of near) attach(w, q, 'unburied', { cause: e.id }); say(w, p, `Did not report the death. Laid ${call(w, p, d.id)} in the unheated room, opened the window, and took both ration cards to the depot.`, e.id, 5);
         for (const q of near) if (q !== p && q.t.age > 6) say(w, q, child(q) ? `Was told that if anyone asked, ${d.name} was in bed with a cold.` : `${Call(w, q, p)} went on collecting ${d.name}'s bread. ${q.name} ate it.`, e.id, 4); witnesses(w, p, e, r, 0.05); }
       else { d.kept = null; bury(w, d, g.ev); } }
     // The room cannot stay shut for ever.
     for (const d of w.people) if (d.kept) { const p = P(w, d.kept.by), ev = d.kept.ev, n = w.day - d.kept.day, g0 = `household:${d.household}`, bread = 0.75 * w.ration; const q = here(p) ? p : others(w, d).filter(adult)[0];
       if (q && here(p) && w.food > bread) { w.food -= bread; p.stash += bread; }
-      const sorry = here(p) && n > 3 && r() < 0.5 * Math.max(0, p.s.shame - 0.3) * (0.5 + p.t.scruple), seen = here(p) && !sorry && n > 2 && r() < 0.03 + (w.policies.searches ? 0.07 : 0); if (here(p) && !sorry && !seen) continue;
-      d.kept = null; detach(w, g0, 'dead-card'); if (seen) { push(p, 'file', 0.55, ev); push(p, 'fear', 0.4, ev); say(w, p, `The depot clerk asked to see ${d.name}. ${p.name} said ${he(d)} was asleep. The clerk said he would wait.`, ev, 5); } else if (sorry) { push(p, 'shame', -0.5, ev); push(p, 'file', 0.15, ev); say(w, p, `Took ${d.name}'s card back to the depot and gave them the right date.`, ev, 4); }
+      const sorry = here(p) && n > 3 && r() < 0.5 * Math.max(0, p.s.shame - 0.3) * (0.5 + p.t.scruple), ways = here(p) && !sorry && n > 0 ? Object.entries(WAYS).flatMap(([how, f]) => { const o = f(w, d, p, n); return o && o[1].length ? [{ how, x: o[0] * (0.45 + 0.4 * n), q: most(o[1], o[2]) }] : []; }) : [], sum = ways.reduce((s, y) => s + y.x, 0);
+      if (ways.length && r() < Math.min(0.9, sum)) { let y = r() * sum; const way = ways.find(z => (y -= z.x) < 0) ?? ways[0]; comesOut(w, d, p, way.q, way.how); continue; } if (here(p) && !sorry) continue;
+      d.kept = null; detach(w, g0, 'dead-card'); if (sorry) { push(p, 'shame', -0.5, ev); push(p, 'file', 0.15, ev); say(w, p, `Took ${d.name}'s card back to the depot and gave them the right date.`, ev, 4); }
       bury(w, d, ev, true); } } },
 ];

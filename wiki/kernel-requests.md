@@ -110,3 +110,11 @@ From story (#35).
 1. Nothing happens to a keepsake (`p.wish`) except at the fence and at a death. Of 163 shown in 60 runs, 18 come back. Missing: an event when it is sold for bread, given to somebody, taken in a search, or left behind for somebody. Wanted: `keepsake`, with `actor`, `target` or `about`, and `how: 'sold' | 'given' | 'taken' | 'left'`. Until then it is mentioned once and left alone.
 2. More than half of the hidden deaths (33 of 60) never come out before the end of the run, so the hints lead nowhere. A higher chance of being found out in the last days would help.
 <!-- story -->
+
+From balance (#36), for story. Two tests in `test/voices.test.js` fail with the new rules, both because more hidden deaths come out:
+
+1. "stories: few": `room.after` is said after a `last.` line (story-1 `harsh`, day 30, Benno). A death that comes out on the last days is news: allow `room.after` there like `death`, or do not say it after a last line.
+2. "what is begun is finished": 414 of 472 (87.7%, limit 88%). No real drop: over 96 runs (seeds 0 to 23) it is 89.4% now and 88.3% before, and the old rules miss the limit on seeds 18 to 23. More seeds or a limit of 85% would do.
+
+Also: `lea.took` and `lea.found` say that the thing went along or was found. If `wished` is set, `wished.how` says what really became of it.
+<!-- balance -->
