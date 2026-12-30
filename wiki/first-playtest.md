@@ -68,3 +68,22 @@ The owner: "when I click on a person - the menu changes, but I'm still clicking 
 3. (the bread queue, seen from above) "You have been sent to run it for thirty days. You decide how much they eat, where they work, and who is taken away. They will talk about you. They will remember what you did."
 Last: one person in the queue looks up. "Is that them? Up there?" Then the first morning.
 <!-- lead -->
+
+## 8. A game between meetings
+The owner, 30 December: "I don't think we should pause when I click on a person, but I do think we should pause with the space. And I think maybe we shouldn't have fast decisions. I think maybe it can be in-between meetings game? Like you check on it, and I think it can pause when important event comes and flash the notification".
+
+This replaces the earlier rules "no pause", "reading stops the clock", "some things are urgent" and "the clock stops when nobody is at the window". No going back in time still holds.
+
+**The clock stops in three cases only:**
+1. The player presses Space (or the clock itself). Space again goes on.
+2. Somebody needs an answer. The game stops by itself and says who. It goes on after the answer, or with Space: then the hand stays up until its part of the day ends, and saying nothing is the answer, as before.
+3. In the morning before the day begins, and between two days.
+
+Cards, register and buildings do not stop it. What they show may change while they are open, but nothing changes its place.
+
+**No decision runs against a clock.** The 40 seconds for `soon`, the shrinking bar and the red hand go. The rules keep the key; the screen ignores it.
+
+**It goes on in the background.** With the window behind others or the tab hidden, the day runs on at the same speed until one of the three cases. It never runs past somebody who is asking, nor into the next day, so nobody loses anything by being away.
+
+**It calls:** "They ask" and the face flash in the game, a few times and then stay lit; the name of the tab changes ("Paula is asking - Sönderkokt") and so does its icon. A desktop notification only if the player has turned it on, by a key in the game that says what it does; the browser is asked for permission at that moment and never before. No sound for now.
+<!-- lead -->
