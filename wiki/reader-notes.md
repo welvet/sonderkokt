@@ -172,3 +172,29 @@ No gain over round 6; the small fall is within what three readers can tell. More
 
 **Single points:** Bruna plans the escape in one breath, and Egon agrees without a question or a word about Rosa; after they leave, nobody says what became of them. "I don't like the colour of Casimir" is not English anybody speaks. Radek has no post but "worked eleven hours".
 <!-- lead -->
+
+## Round 8, 30 December: fewer lines, seven ways of speaking, scoring fault fixed
+
+Same method as rounds 6 and 7.
+
+| | can follow | care | sound like people | originality | read on |
+|---|---|---|---|---|---|
+| Celia and Dagny | 5 | 6 | 7 | 6 | 7 |
+| Frida and Bruna | 5 | 6 | 7 | 6 | 6 |
+| Boris and Igor | 6 | 7 | 7 | 6 | 7 |
+| **Average** | **5.3** | **6.3** | **7.0** | **6.0** | **6.7** |
+| Round 7 | 5.0 | 6.0 | 7.0 | 6.0 | 6.3 |
+
+A small step up, within chance; "read on" is the highest so far.
+
+**Works:** the ways of speaking. All three tell the two people apart unasked ("Boris is unmistakable"). Best moments: "Write mine again.", "It's well written, Dagny. It sounded just like you.", "I said Heike's name today, I just said it, nobody turned."
+
+**All three: the one decisive moment is missing.**
+- Dagny denounces Celia, and we only learn it when Celia is back. Nothing before the arrest shows act or motive.
+- Igor is questioned on day 12 and is home on day 27. Nobody says that they came back or how.
+- Hugo leaves Frida waiting at the grate, and Frida never comes back to it; mother and daughter never speak about that night.
+
+**Also:** a way of speaking turns into a tic when every line has it; one person says "I can go the short way now" and four days later "I still go the long way round"; clues without a subject (the hair, the chair).
+
+**Method:** five rounds lie between 5.0 and 5.3 or 6.0 and 6.7. Three readers cannot measure steps this small. Read again after a larger change, with six readers.
+<!-- lead -->
