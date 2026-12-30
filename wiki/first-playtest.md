@@ -55,3 +55,16 @@ Wanted:
 - Most can wait until the part of the day ends; a few are urgent. It stays calm: reading is free, and it is no clicker.
 - On the map one sees who is asking (raised hand, face), and afterwards what came of it.
 <!-- lead -->
+
+## 7. Second playtest, 30 December
+The owner: "when I click on a person - the menu changes, but I'm still clicking the prev menu" and "I think the intro should be more of a story, maybe a paragraph. Otherwise it's hard to follow".
+
+**Menus stay where they are (design).** The orders column at the right keeps its place, size and order whatever else is open; it no longer shrinks to a row of icons. Cards of people and buildings open at the left, below the clock and the figures. Nothing that can be clicked may move, or be replaced by something else, because of a click somewhere else.
+
+**The intro tells a story (opening).** Instead of overheard lines: one short story in three parts, each over one view of the district, read at the player's own pace. Text, to be used as it is:
+
+1. (the still machines, workshop and gauge) "Machines used to do our thinking. They were better at it than we were, so we stopped checking. Then they began to make mistakes. Small ones, a few at a time. By the time anybody noticed, nobody was left who knew how they worked."
+2. (wall, gate, carts on the rails, lamps) "This district was sealed. Fifty people live behind the wall. The Capital takes most of what they grow and sends fuel in return. When the carts go out half empty, the lamps go dark."
+3. (the bread queue, seen from above) "You have been sent to run it for thirty days. You decide how much they eat, where they work, and who is taken away. They will talk about you. They will remember what you did."
+Last: one person in the queue looks up. "Is that them? Up there?" Then the first morning.
+<!-- lead -->
