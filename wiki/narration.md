@@ -59,6 +59,13 @@ Truth and the way somebody knows a thing stay inside. `why(id)` shows them to te
 - **A hidden death** (`p.kept`): no line, report or ending may say it, at home either. Up to three harmless lines, one a day (`room.two`, `room.bed`, `room.child`, `room.ask`, `room.home`). When it comes out, the family says it (`death.own.late`), and whoever was told about the cold remembers it (`room.after`).
 - After a name write "is" or "has", never "'s".
 
+### After #37 (`keep.js`, `room.js`)
+- **Keepsakes** (event `keepsake`): the owner and whoever has the thing now say one line each (`kee.*`), on different days. It is shown before (`lea.want.*`): early by up to two people, later as soon as the owner is hungry or ill. A line may not contain "{x}'s {word}": that is the name of a secret event, and `game.test.js` finds it.
+- **Found out** (event `found-out`): the finder tells how (`death.found.<how>`), the one who hid it what it costs (`death.own.<end>`), and whoever was told about the cold remembers it (`room.after`). No last word about the dead comes before that; after a last word `room.after` is not said.
+- Measured on 70 unseen runs: 56 of 58 keepsakes heard, 49 shown before; 41 of 41 finders, 32 of 41 with the cost; 135 lines a run.
+- Finished: 1,074 of 1,203 begun threads (89.3%), now on 96 runs. Most often open: petitions (21 of 112), arrests (31 of 302), names given (13 of 126), and cells (8 of 25).
+- Where lines are spoken (60 runs, 136 a run): morning 33, work 40, evening 41, night 21, curfew 0. By place: homes 43%, queue 17%, work places and other buildings the rest; 22% outdoors, nearly all of them in the evening queue. Without a line outdoors: 94% of mornings, 98% of work, 52% of evenings, 95% of nights. Without any line: 17, 30, 37, 46%.
+
 ### Writing a line
 - `lines/turns.js` first words, reasons, endings and last lines, `lines/days.js` ordinary days, `lines/deeds.js` events, `lines/small.js` the small matters, `lines/absence.js` who is missed, `lines/hidden.js` the hidden thing, `lines/office.js` report, letters, urgent choices, end.
 - `a / b` is a line and the answer. Slots: `{l}` listener, `{x}` the person talked about, `{y}` a third, `{he} {him} {his}` for x, `{kid}` the speaker's child, `{thing}`, `{n}`. If a slot is unknown the line is not used.

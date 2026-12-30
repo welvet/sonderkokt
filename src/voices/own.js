@@ -7,7 +7,7 @@ const REST = 2; // days
 // Which spoken lines already say it.
 const SAYS = { arrest: /^arrest\.(?!police|taken|why)/, home: /^(release|released|miss\.back)/, death: /^(death\.(?!why)|hus\.late)/, gone: /^(escape\.(?!failed)|lea\.(one|two|without))/, sent: /^sent\./ };
 // Which news a line brings. It is new to somebody only once, and not to the one it happened to.
-const newsOf = k => /^(arrest\.(?!police|taken|why)|both\.arrest)/.test(k) ? 'arrest' : /^release\.(heard|own$)/.test(k) ? 'home' : /^death\.(?!why)/.test(k) ? 'death' : /^(escape\.(?!failed)|lea\.(one|two|without)|eco\.out)/.test(k) ? 'gone' : /^sent\./.test(k) ? 'sent' : /^escape\.failed/.test(k) ? 'caught' : null;
+const newsOf = k => /^(arrest\.(?!police|taken|why)|both\.arrest)/.test(k) ? 'arrest' : /^release\.(heard|own$)/.test(k) ? 'home' : /^death\.(?!why|found)/.test(k) ? 'death' : /^(escape\.(?!failed)|lea\.(one|two|without)|eco\.out)/.test(k) ? 'gone' : /^sent\./.test(k) ? 'sent' : /^escape\.failed/.test(k) ? 'caught' : null;
 const CLOSE = new Set(['spouse', 'parent', 'child']), LATER = 3; // days
 export const kinOf = (p, id) => KIN.has(p.ties[id]?.kind);
 const here = p => !p.dead && !p.gone;

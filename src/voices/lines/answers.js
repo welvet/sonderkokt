@@ -172,6 +172,184 @@ q How long? How long has {he} been like that?
 o Why didn't you tell me sooner?
 k Oh no. And I told {him} to stop coughing.`,
 
+  // Found out: the one who found it, by how. {y} hid it.
+  'death.found.work': `
+a I went up to ask about {x}'s shift. {He} was dead.
+a "A cold," {y} said. {x}'s cap was gone. So was {x}.
+a They sent me up to fetch {x}. {He}'d been dead {n} days.
+q {y} said a cold. Why did I ask to see {x}?
+r I went up about the shift, and {x} was dead, {n} days.
+o Cross {x} off the shift. {He}'s dead. I went up and saw.
+t Two bowls. No cap on the hook. {x} was dead in there.
+p I went up to wish {x} better. {He} was dead.
+w I went up to say {x} was late for work. {n} days late.
+k I brought {x} soup from work, for the cold. {He} was dead.`,
+  'death.found.bowls': `
+a {y} washed one bowl too few. {x} was dead.
+a I counted {y}'s bowls. {x} never used one. {He} was dead.
+a {y} said a cold. {x} never used a bowl. {He} was dead.
+q {x}'s bowl was always dry. Shouldn't I have asked {y}?
+r I counted the bowls, I didn't mean to, and {x} was dead.
+o Don't look at me. I counted bowls. {x} was dead.
+t One bowl too few at the tap. {x} was dead {n} days.
+p I only asked {y} about a bowl. {x} is dead. I'm sorry.
+w Never count bowls. I counted {y}'s. {x} was dead.
+k I asked {y} who the last bowl was for. {y} just cried.`,
+  'death.found.patrol': `
+a {x}'s window was open for days. {He} was dead in there.
+a I saw the open window and went up. {x} was dead.
+q Who sleeps with the window open? {x} was dead in there.
+r The window was open, I went up alone, {x} was dead.
+o Write down {x}. Dead {n} days. The window was open.
+t Window open. {x} under a blanket. Dead {n} days.
+p I went up about {x}'s window. I wish I'd walked past.
+w {y} said {x} liked fresh air. {x} was dead.
+k I shut {x}'s window. {He} was dead. It felt like manners.`,
+  'death.found.smell': `
+a {y} said it was a cabbage. It was {x}. {He} was dead.
+a I smelled it on the stairs. {x} was dead {n} days.
+q A cabbage? Who's got a cabbage? It was {x}. {He} was dead.
+r I said, what's that smell, and it was {x}, it was {x}.
+o Stop asking about the smell. It was {x}. {He} was dead.
+t A smell on the stairs. {y} said cabbage. {x} was dead.
+p I asked {y} about a smell. It was {x}. I'm so ashamed.
+w {y} said it was cabbage. {x} was dead. I nearly laughed.
+k I complained about a smell. It was {x}. Poor {x}.`,
+  'death.found.clerk': `
+a I asked to see {x} about the card. {He} was dead.
+a {y} said {x} was asleep. I said I'd wait. {He} was dead.
+q "Asleep," {y} said. Should I have waited? {x} was dead.
+r I said I'd wait for {x} to wake up, and {y} just cried.
+o Check every second card. {x} was dead {n} days.
+t {x}'s card. Stamped every day. {He} was dead {n} days.
+p I only asked to see {x}. I'd have given {y} the bread.
+w {y} said {x} was asleep. I said I'd wait. {He} was dead.
+k I waited for {x} to wake up. I had {his} bread in my hand.`,
+  'death.found.search': `
+a We opened the cold room at {y}'s. {x} was there. Dead.
+a We were looking for bread at {y}'s. We found {x}. Dead.
+q Did you know what was in {y}'s cold room? {x}. Dead.
+r I opened the door, it was {x}, dead, I shut it again.
+o Nobody jokes about {y}'s cold room. {x} lay there dead.
+t The cold room at {y}'s. One bed. {x}, dead {n} days.
+p I opened a door at {y}'s. {x} was dead. I said, sorry.
+w We searched {y}'s for bread. We found {x}. Dead.
+k {x} was in {y}'s cold room, dead, with two blankets on.`,
+  'death.found.child': `
+a I said outside that {x} was asleep. Then they went up.
+a I wasn't supposed to talk about {x}. I only said "asleep".`,
+  // The one who hid it: the death, and what it costs.
+  'death.own.let-off': `
+a {x} died {n} days ago. They took the card. That's all.
+a {x} is dead. {n} days. They wrote down a later date.
+r {x} is dead, {n} days, they let me off, just like that.
+t {x} is dead. {n} days. They only took the card.
+p {x} is dead. I lied {n} days. They were kind about it.
+k {x} is dead. {n} days. The clerk took the card. Gently.`,
+  'death.own.written-down': `
+a {x} died {n} days ago. It's all in my file now.
+a {x} is dead. {n} days. They've written me down for it.
+q {x} is dead. I hid it {n} days. What will they do to me?
+r {x} is dead, {n} days, they wrote it down, all of it.
+o {x} died {n} days ago. They wrote me down. Let them.
+t {x} is dead. {n} days. One more page in my file.
+p {x} is dead. I hid it {n} days. It's in my file now.
+k {x} is dead. I hid {him} {n} days. They wrote that down.`,
+  'death.own.charged': `
+a {x} died {n} days ago. Now I owe them every loaf.
+a {x} is dead. {n} days. They want the bread back.
+q {x} is dead. {n} days of bread. How do I pay it back?
+r {x} is dead, {n} days, they counted every single loaf.
+o {x} died {n} days ago. They want the bread. We ate it.
+t {x} is dead. {n} days. They wrote down every loaf.
+p {x} is dead. I took {his} bread. I have to pay it back.
+k {x} is dead. We ate {his} bread. Now they want it back.`,
+
+  // The thing kept for leaving: sold, given, taken, left behind.
+  'kee.sold': `
+a I sold the {word}. {x} gave me a loaf for it.
+a I haven't got the {word} any more. We ate it.
+a I sold the {word}. We're not going anywhere now.
+q I sold the {word} for bread. Was a loaf too little?
+r I sold it, the {word}, for a loaf, it was only a loaf.
+o I sold the {word}. Eat your bread and don't ask.
+t One {word}. One loaf. {x} did the cutting.
+p I let {x} have the {word}. A loaf seemed very fair.
+w I sold the {word}. It tasted of rye.
+k I sold the {word} to {x}. {He} promised to be careful.`,
+  'kee.bought': `
+a I gave {x} a loaf for {his} {word}. I don't know why.
+a I've got the {word} from {x} now. {He} needed bread.
+q I gave {x} a loaf for a {word}. What do I do with it?
+r {x} was hungry, I've got the {word}, {he}'s got bread.
+o Don't tell anyone I gave {x} a loaf for a {word}.
+t A loaf for a {word}. {x} counted the slices.
+p I bought the {word} from {x}. I hope that was right.
+w I paid {x} a loaf for a {word}. I can't even eat it.
+k {x} sold me the {word}. I'd give it back any time.`,
+  'kee.give': `
+a Take the {word}. I want you to have it.
+a You keep the {word}. It's no use to me now.
+a Look after the {word} for me. Don't ask.
+q Would you keep the {word} for me? For a while?
+r Take it, the {word}, quick, before I change my mind.
+o Take the {word}. Put it somewhere dry.
+t The {word}. It's yours now. Mind the corner.
+p I'd be glad if you took the {word}. Please.
+w Have the {word}. I'm giving up travelling.
+k I want you to have the {word}. Nobody else. You.`,
+  'kee.got': `
+a {x} gave me the {word}. {He} wouldn't say why.
+a I've got a {word} from {x}. Only to look after.
+q {x} gave me the {word}. Why would {he} give it away?
+r {x} gave me the {word}, just like that, why, why?
+o {x} gave me the {word}. Somebody go and talk to {him}.
+t The {word} is on my shelf. {x} put it there.
+p {x} let me have the {word}. I only said thank you.
+w {x} gave me the {word}. I'd got {him} nothing.
+k {x} gave me the {word}. I held on to {his} hand.`,
+  'kee.taken': `
+a They took the {word}. It wasn't even forbidden.
+a The guard kept my {word}. Nobody wrote it down.
+a They took the {word} off me. I said it was nothing.
+q They took my {word}. What do they want with it?
+r They took the {word}, I said it was nothing, nothing.
+o I want that {word} back. They've no right to it.
+t They took the {word}. Left the lint.
+p They took the {word}. I'm afraid I said thank you.
+w They took the {word}. Now they can go.
+k They took my {word}. I'd had it all this time.`,
+  'kee.kept': `
+a I took a {word} from {x}. It's not on any form.
+a I took a {word} from {x}. I ought to hand it in.
+q Where does one hand in a {word}? It's {x}'s.
+r I took it from {x}, the {word}, I don't know why.
+o If {x} asks about a {word}, I haven't got it.
+t One {word}, {x}'s. Not on the list. In my drawer.
+p I should have given {x} the {word} back. I meant to.
+w I took a {word} from {x}. The district's safe.
+k I took the {word} from {x}. {He} looked like a child.`,
+  'kee.left': `
+a {x} left me the {word}. It was under the cup.
+a {x} is gone. {He} left me the {word}.
+q {x} left me the {word}. Does {he} want me to follow?
+r {x} left me the {word}, under the cup, just for me.
+o {x} left the {word} for me. Nobody else touches it.
+t A cup on the table. Under it, the {word}. From {x}.
+p {x} was kind enough to leave me the {word}.
+w {x} left me the {word}. I'd have taken the coat.
+k {x} left me the {word}. {He} did think of me.`,
+  'kee.found': `
+a The {word} was in {x}'s coat. In the lining.
+a {x} had a {word}. {He} never said {he} wanted out.
+q Did you know {x} had a {word}? It was in the lining.
+r I found it in {x}'s coat, the {word}, {he} never said.
+o Keep {x}'s coat. The {word} was in the lining.
+t {x}'s coat. Two buttons. The {word} in the lining.
+p I'm sorry, I looked in {x}'s coat. A {word}. Hidden.
+w {x} had a {word} in the lining. {He} never told me.
+k {x} had kept a {word}. I've put it in my own coat.`,
+
   // What somebody carried because they wanted to leave, and what became of it.
   'lea.took': `
 a {x} took the {word}. The drawer's empty.
@@ -296,6 +474,10 @@ a {x} is mending the far pump. {He}'ll be back soon.
 a They needed {x} at the far pump. For a few days.`,
 };
 export const childAnswers = {
+  'death.found.child': `
+*I said in the yard that {x} was asleep. They went up.
+*I only said {x}'s window was open. Is it my fault?
+*{x} wasn't asleep. I told everybody {he} was asleep.`,
   'room.child': `
 *{x} is in bed. {He} has a cold. I'm allowed to say that.
 *{x} is asleep. {He}'s always asleep now.

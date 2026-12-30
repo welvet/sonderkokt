@@ -121,7 +121,7 @@ test('somebody is missed, nobody is told twice, and one thing stays hidden', () 
 test('what is begun is finished, in order', () => {
   let begun = 0, ended = 0; const END = { arrest: /^(release|released|miss\.back|death|last\.|escape)/, ill: /^(better|death|last\.)/, taking: /^(arrest|theft\.quiet|last\.|amends)/, petition: /^(granted|ignored|petition\.nothing|release)/, small: /^(last|miss|death)/ };
   const BEGIN = { arrest: /^arrest/, ill: /^(failing|sick|nurse|cough|accident)/, taking: /^(theft|hoard)/, petition: /^petition/, small: /^small\.(?!pastime)/ };
-  for (const a in ADMINS) for (let s = 0; s < 6; s++) { const st = {}, heard = {}, steps = {}, hid = [];
+  for (const a in ADMINS) for (let s = 0; s < 16; s++) { const st = {}, heard = {}, steps = {}, hid = [];
     const { w, v } = play(`finish-${s}`, a, (w, v) => {
       for (const x of v.hear(w)) { const y = v.why(x.id), tell = `finish-${s} ${a} day ${w.day}: "${x.text}" (${y.key})`;
         if (x.answers) continue; if (y.chain) { const d = steps[y.chain] ??= []; if (/^(again\.|nothing$|end$)/.test(y.step) && !/^last\.leave/.test(y.key)) assert.ok(d.length, `${tell}: nothing was begun`); if (y.step.startsWith('again.')) assert.ok(d.includes(y.step.slice(6)), `${tell}: taken up again, and never said`); d.push(y.step); }
@@ -188,6 +188,15 @@ test('a hidden death is not given away, and is remembered when it comes out', ()
       for (const x of v.report(w)) for (const p of now) assert.ok(!x.text.includes(p.name), x.text); });
     for (const id in K) if (K[id].by !== undefined) { hidden++; if (log.some(x => x.about === +id && /^room\.(?!after)/.test(x.key))) hinted++; if (K[id].out < DAYS) { out++; if (log.some(x => x.about === +id && x.day >= K[id].out && x.day <= K[id].out + 1 && /^death/.test(x.key))) said++; } } }
   assert.ok(hidden > 15 && kept > 100, `${hidden} hidden deaths`); assert.ok(hinted / hidden > 0.75, `${hinted} of ${hidden} were hinted at`); assert.ok(said / out > 0.9, `${said} of ${out} were spoken of when they came out`);
+});
+
+// What becomes of the thing somebody kept for leaving, and who found a hidden death and what it cost.
+test('keepsakes and discoveries are heard', () => {
+  let keep = 0, told = 0, before = 0, found = 0, finder = 0, cost = 0; for (const a in ADMINS) for (let s = 0; s < 14; s++) { const log = [], { w } = play(`keep-${s}`, a, (w, v) => { for (const x of v.hear(w)) { const y = v.why(x.id); if (!x.answers) log.push({ ...x, key: y.key, about: y.about, event: y.event }); } });
+    for (const e of w.ev) { if (e.day >= DAYS) continue;
+      if (e.type === 'keepsake') { keep++; const L = log.filter(x => /^kee\./.test(x.key) && x.event === e.id); if (L.length) told++; assert.ok(L.length <= 2 && L.every(x => x.day >= e.day), `keep-${s} ${a}: ${L.map(x => x.text)}`); if (log.some(x => /^lea\.want/.test(x.key) && [x.speaker, x.listener].includes(e.owner) && x.day <= e.day)) before++; }
+      if (e.type === 'found-out') { found++; if (log.some(x => x.about === e.about && /^death\.found/.test(x.key) && x.speaker === e.actor)) finder++; if (log.some(x => x.about === e.about && /^death\.own\.(let-off|written-down|charged)/.test(x.key) && x.speaker === e.target)) cost++; } } }
+  assert.ok(keep > 15 && told / keep > 0.9, `${told} of ${keep} keepsakes`); assert.ok(before / keep > 0.65, `${before} of ${keep} were shown before`); assert.ok(found > 15 && finder / found > 0.85, `${finder} of ${found} finders`); assert.ok(cost / found > 0.7, `${cost} of ${found} say what it costs`);
 });
 
 // Small faults that readers named more than once.

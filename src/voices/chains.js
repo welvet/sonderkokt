@@ -69,7 +69,7 @@ export function makeChains() {
   // The steps. say(name, pools, who, to whom, more). to: an id, 'home' (somebody of the same home) or 'any' (somebody this person trusts).
   const STEPS = {
     leave(w, c, p, say) { const a = p(c.a), b = p(c.b), t = c.bond, day = t?.on;
-      if (c.wish && c.done.has('want')) { // what became of the thing they carried
+      if (c.wish && a.wish && c.done.has('want')) { // what became of the thing they carried
         const word = { slots: { word: c.wish }, must: true, w: 5 }, e = w.ev.findLast(e => e.type === 'escape' && (e.actor === c.a || e.about === c.a)), lost = a.gone || (a.dead && !a.kept ? a.dead : 0);
         if (lost && w.day > lost && w.day - lost < 9 && (a.dead || e)) for (const q of w.people) if (free(q) && q.t.age > 12 && (q.household === a.household || (a.gone && warm(q, c.a) > 0.4))) say('kept', a.dead ? 'lea.found' : 'lea.took', q.id, 'any', { x: c.a, ev: e?.id, ...word });
         if (here(a) && e && w.day > e.day && w.day - e.day < 6) say('kept', 'lea.pocket', c.a, 'any', { ev: e.id, ...word }); }
