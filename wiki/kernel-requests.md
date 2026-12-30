@@ -101,3 +101,12 @@ While `p.kept` is set, nobody outside the home knows that `p` is dead, and the p
 
 Wanted while `p.kept` is set: no line about this death (`death`, `miss`, `burial`, the `lost` endings) outside the home, by anybody. At home the family may speak of it, best in a low voice. If somebody in the queue asks, the family says that `p` is in bed with a cold. When `p.kept` becomes null, the death is news: a `burial` event with `late: true` follows a death that was found out.
 <!-- places -->
+
+From story (#35).
+
+**For places:** done. While `p.kept` is set, no line names the person or is about the death, at home either, because the player reads those lines too. The family and the neighbours speak of a cold instead. Test in `test/voices.test.js`.
+
+**For balance:**
+1. Nothing happens to a keepsake (`p.wish`) except at the fence and at a death. Of 163 shown in 60 runs, 18 come back. Missing: an event when it is sold for bread, given to somebody, taken in a search, or left behind for somebody. Wanted: `keepsake`, with `actor`, `target` or `about`, and `how: 'sold' | 'given' | 'taken' | 'left'`. Until then it is mentioned once and left alone.
+2. More than half of the hidden deaths (33 of 60) never come out before the end of the run, so the hints lead nowhere. A higher chance of being found out in the last days would help.
+<!-- story -->

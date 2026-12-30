@@ -113,13 +113,13 @@ I went through the dye works today. It's just a floor.`,
   'hid.buried.5': `
 You never saw a belt, {l}. / What belt?`,
   'hid.buried.away': `
-{x}'s in there, and they'll ask {him} about everything.
+{x} is in there, and they'll ask {him} about everything.
 There's only me now who takes the long way round.`,
   'hid.buried.end': `
 I still go the long way round. Not past the dye works.`,
   // A child who looks like somebody.
   'hid.cuckoo.1': `
-{x}'s got curls. Nobody else in that family has.
+{x} has got curls. Nobody else in that family has.
 I've cut {x}'s curls off. {He} looks more like us now.`,
   'hid.cuckoo.2': `
 {x} looks like somebody. I can't think who.
@@ -128,7 +128,7 @@ Who does {x} take after? I've been trying to think.`,
 How's {x}? / Why do you ask?
 Is {x} eating? I had a bit over, that's all.`,
   'hid.cuckoo.4': `
-{x}'s got nobody's hands. I've looked.
+{x} has got nobody's hands. I've looked.
 {x} asked who {he} takes after. I said, the winter.`,
   // Somebody cannot read, and signs.
   'hid.unread.1': `

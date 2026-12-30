@@ -50,6 +50,15 @@ Kept by the story agent (`story`). It records what the owner likes and dislikes 
 
 Truth and the way somebody knows a thing stay inside. `why(id)` shows them to tests and writers. The screen must not ask.
 
+### After #35 (`answers.js`, `room.js`)
+- **Said once.** News (arrest, release, death, departure) is told at most once a day, and not to somebody who has said or heard it (`fact` in `own.js`). The others of the family then say an `.after` line: what it is like, not what happened.
+- **Answered.** A loss, a confession or a betrayal said to somebody of the same home or family gets an answer at once (`GRAVE` in `index.js`, pools `ans.*`, `re.own.*`). No small talk in that place, or by those two that day.
+- **No jokes** by or to somebody within two days of a loss of their own. Their dry way becomes plain.
+- **Children** of twelve or less are asked no adult questions and told no secrets. The lie about the far pump is heard when it is told (`tell.pump`), if we know the family.
+- **Keepsakes** are shown once. They return only if something happens: taken along, in the pocket at the fence, found after a death (`lea.took`, `lea.pocket`, `lea.found`).
+- **A hidden death** (`p.kept`): no line, report or ending may say it, at home either. Up to three harmless lines, one a day (`room.two`, `room.bed`, `room.child`, `room.ask`, `room.home`). When it comes out, the family says it (`death.own.late`), and whoever was told about the cold remembers it (`room.after`).
+- After a name write "is" or "has", never "'s".
+
 ### Writing a line
 - `lines/turns.js` first words, reasons, endings and last lines, `lines/days.js` ordinary days, `lines/deeds.js` events, `lines/small.js` the small matters, `lines/absence.js` who is missed, `lines/hidden.js` the hidden thing, `lines/office.js` report, letters, urgent choices, end.
 - `a / b` is a line and the answer. Slots: `{l}` listener, `{x}` the person talked about, `{y}` a third, `{he} {him} {his}` for x, `{kid}` the speaker's child, `{thing}`, `{n}`. If a slot is unknown the line is not used.
@@ -60,6 +69,7 @@ Truth and the way somebody knows a thing stay inside. `why(id)` shows them to te
 ### Measured
 After #31, 48 runs on seeds not used for tuning (before in brackets): act heard 100% (76), of betrayals 100% (35); turn 94% (88); reckoning 90% (82), of leaving 11 of 12 (3 of 11); return 95% (74). Threads with every moment 91% (66). 129 lines a run (141), 10.7 people followed (14.7). There are fewer betrayals (54 against 80), because one without a heard act is not told.
 After #33, 120 runs through `game.js` with five players, unseen seeds: arrests, releases, deaths and departures of a followed person's own spoken of in time 99% (53); by the family itself, where one of them was there to say it, 99% (50); 132 lines a run (126).
+After #35, unseen seeds (before in brackets): grave lines at home without an answer 4% (64); news twice on a day or to somebody who knew, 8 lines in 60 runs (251); adult questions to children 2 (15); in time 99%, by the family 99%, counting a hidden death from the day it comes out; 133 lines a run (131). Of 60 hidden deaths in 70 runs none was given away, 52 were hinted at; 23 came out before the last day and 22 were voiced at once.
 Silent for more than five days, alive and free, after #31: 5% (17) counted from the day their story begins to the end of the month. Counted from the first time they are heard at all, which may be a stray line before their story: 12% (22).
 Weakest: hidden illness, debts and papers, whose reckoning is heard in about four of five. Lines outside every thread 12%. Begun threads with an ending 90%.
 Whoever gets out is always spoken of, and two days later somebody says what is known, or that nobody knows (`gone.known`).

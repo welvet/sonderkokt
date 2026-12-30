@@ -19,7 +19,7 @@ Is that all the coal? / That's all the coal.`,
 *What's a cow? / Copy it off the board.
 *Is it nine steps or ten?
 *I've finished. Can I do it again?
-*{l}'s copying!
+*{l} is copying!
 *Why have we only got half the map?
 *Have you got a pencil? Mine's gone to nothing.`,
   'kid.play': `

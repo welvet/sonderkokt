@@ -69,8 +69,12 @@ export function makeChains() {
   // The steps. say(name, pools, who, to whom, more). to: an id, 'home' (somebody of the same home) or 'any' (somebody this person trusts).
   const STEPS = {
     leave(w, c, p, say) { const a = p(c.a), b = p(c.b), t = c.bond, day = t?.on;
+      if (c.wish && c.done.has('want')) { // what became of the thing they carried
+        const word = { slots: { word: c.wish }, must: true, w: 5 }, e = w.ev.findLast(e => e.type === 'escape' && (e.actor === c.a || e.about === c.a)), lost = a.gone || (a.dead && !a.kept ? a.dead : 0);
+        if (lost && w.day > lost && w.day - lost < 9 && (a.dead || e)) for (const q of w.people) if (free(q) && q.t.age > 12 && (q.household === a.household || (a.gone && warm(q, c.a) > 0.4))) say('kept', a.dead ? 'lea.found' : 'lea.took', q.id, 'any', { x: c.a, ev: e?.id, ...word });
+        if (here(a) && e && w.day > e.day && w.day - e.day < 6) say('kept', 'lea.pocket', c.a, 'any', { ev: e.id, ...word }); }
       if (!t) { say('want', `lea.want.${c.wish}`, c.a, 'any', { open: true });
-        const e = w.ev.findLast(e => e.type === 'escape' && (e.actor === c.a || e.about === c.a)); if (e && w.day - e.day <= 3) { if (a.gone) for (const q of w.people) if (free(q) && (q.household === a.household || warm(q, c.a) > 0.4)) say('out', 'lea.one', q.id, 'any', { x: c.a, end: true, ev: e.id }); if (!a.gone) say('caught', 'lea.caught', c.a, 'any', { ev: e.id }); } }
+        const e = w.ev.findLast(e => e.type === 'escape' && (e.actor === c.a || e.about === c.a)); if (e && w.day - e.day <= 3) { if (a.gone) for (const q of w.people) if (free(q) && (q.household === a.household || warm(q, c.a) > 0.4)) say('out', 'lea.one', q.id, 'any', { x: c.a, end: !c.wish || c.done.has('kept'), ev: e.id }); if (!a.gone) say('caught', 'lea.caught', c.a, 'any', { ev: e.id }); } }
       else { const at = { ev: t.ev, open: true }; say('ask', 'lea.ask', t.a, t.b, { ...at, n: t.due - t.day, must: true });
         if (!t.shut) { if (w.day > t.day && w.day < t.due) { say('yes', 'lea.yes', b.id, a.id, { w: 5 }); if (c.done.has('ask')) for (const [z, o] of [[b, a], [a, b]]) say(z === b ? 'cost' : 'cost.a', 'lea.cost', z.id, 'home', { not: o.id, w: 4.6 }); }
           if (w.day >= t.due - 2 && w.day <= t.due) for (const [z, o] of [[b, a], [a, b]]) for (const q of homeOf(w, z)) if (q !== o && q.t.age > 12) say('guess', 'lea.guess', q.id, z.id, { w: 4.8 }); if (w.day >= t.due - 1 && w.day <= t.due) for (const q of [a, b]) say('pack', 'lea.pack', q.id, 'home', { not: q === a ? c.b : c.a }); }
@@ -83,7 +87,7 @@ export function makeChains() {
         // The two of them about that night, if they do not come to it by themselves. One waited, or both stayed.
         if (day && w.day > day && w.day - day < 9 && !c.done.has('day') && free(a) && free(b) && (!next || w.day - day > 2)) { const none = w.ev.find(e => e.type === 'brokenword' && e.causes.includes(t.ev)); if (none) say('night', 'lea.night.stood', none.target, none.actor, { ev: none.id, w: 6, must: true }); else for (const [x, y] of [[a, b], [b, a]]) if (!x.diary.some(d => d.day === day && /lamps were cut/.test(d.text))) say('night', 'lea.night.neither', x.id, y.id, { w: 6, must: true }); }
         if (day && w.day - day > 3 && c.done.has('stood')) { const none = w.ev.find(e => e.type === 'brokenword' && e.causes.includes(t.ev)); say('after', 'lea.after', none.actor, 'any', { x: none.target, not: none.target }); } }
-      if (w.day >= 28 && here(a) && c.wish && w.people[c.a].wish) say('end', 'last.leave', c.a, 'any', { end: true, slots: { word: c.wish } }); },
+      if (w.day >= 28 && here(a) && c.wish && w.people[c.a].wish) say('end', 'last.leave', c.a, 'any', { end: true }); },
     debt(w, c, p, say) { const t = c.bond, a = c.a, b = c.b, x = { x: b }, y = { x: a }, shut = re => wrote(w, p(a), t.ev, re, 3);
       say('ask', 'deb.ask', a, b, { open: true, n: t.due - t.day, day0: true }); if (w.day - t.day < 3) say('lend', 'deb.lend', b, 'home', { ...y, n: t.due - t.day });
       if (!t.shut && w.day >= t.due - 1 && !t.late) say('due', 'deb.due', a, 'home', x);
@@ -125,7 +129,7 @@ export function makeChains() {
       const day = p(q).diary.concat(p(o).diary).find(d => /came for the tin|Came for the tin|for the tin\. It|Went for the tin|searchers had found the tin/.test(d.text) && w.day - d.day < 4); if (t.shut !== 'claimed' || !day) return; const f = re => p(o).diary.some(d => re.test(d.text));
       if (f(/searchers had been/)) { say('lie', 'tin.lie', o, q); if (c.done.has('lie')) say('after', f(/crumbs on the shelf/) ? 'tin.crumbs' : 'tin.fooled', o, 'any', { x: q, not: q, end: true }); } else if (f(/lid off and said/)) say('told', 'tin.told', o, q, { end: true }); else say('whole', 'tin.whole', o, q, { end: true }); },
     ward(w, c, p, say) { const g = c.a, v = c.b, k = c.c, t = c.bond, s = c.story, V = p(v), x = { x: k };
-      if (s) { const m = s.a; if (V.held) say('pump', 'pum.told', m, k, { x: v, open: true, truth: 'lie' }); if (s.shut === 'home') say('pumpend', 'pum.home', k, v); if (s.shut === 'known') say('pumpend', 'pum.known', k, m); }
+      if (s) { const m = s.a; if (V.held) say('pump', 'tell.pump', m, k, { x: v, open: true, truth: 'lie', must: true, w: 9 }); if (s.shut === 'home') say('pumpend', 'pum.home', k, v); if (s.shut === 'known') say('pumpend', 'pum.known', k, m); }
       if (!t) return; if (t.yes) { say('come', 'war.come', g, k, { x: v, open: true }); say('cost', 'war.cost', g, 'home', x); } if (t.no > 1 && t.no > t.yes) say('not', 'war.not', g, 'home', x);
       if (t.shut === 'reckoned' && free(V)) { const good = t.yes >= t.no; say('often', good ? 'war.often' : 'war.never', v, k, { x: g }); if (t.yes + t.no) say('meet', good ? 'war.thanks' : 'war.cold', v, g, { ...x, end: true }); } },
     blamed(w, c, p, say) { const a = c.a, b = c.b, t = c.sec, k = p(b).knows.some(z => z.ev === t.ev && z.actor === a) || t.done; say('count', 'bla.count', b, 'any', { open: true, not: a }); say('by', 'bla.by', a, 'home', { x: b, open: true, not: b });
@@ -153,7 +157,7 @@ export function makeChains() {
   STEPS.cells = STEPS.name;
   // Nothing more came of it, and somebody says so: [pool, who, about whom, more], the first who is there to say it.
   const NOTHING = {
-    leave: c => c.bond ? [['noe.leave', c.a, c.b, {}, 'here'], ['noe.leave', c.b, c.a, {}, 'here'], ['noe.leave.lost', c.b, c.a, {}, 'lost'], ['noe.leave.lost', c.a, c.b, {}, 'lost']] : [['last.leave', c.a, undefined, { word: c.wish }]],
+    leave: c => c.bond ? [['noe.leave', c.a, c.b, {}, 'here'], ['noe.leave', c.b, c.a, {}, 'here'], ['noe.leave.lost', c.b, c.a, {}, 'lost'], ['noe.leave.lost', c.a, c.b, {}, 'lost']] : [['last.leave', c.a, undefined, {}]],
     debt: c => [['last.debt', c.a, c.b, {}, 'here'], ['noe.debt', c.b, c.a], ['noe.debt.lost', c.a, c.b, {}, 'lost']],
     refused: c => [['noe.refused', c.a, c.b, {}, 'here'], ['noe.refused.lost', c.b, c.a, {}, 'lost']],
     name: (c, w) => named(w, c) ? [['noe.name', c.b, undefined, {}, '', c.b], ['noe.name.kin', c.kin, c.b, {}, '', c.b], ['last.name', c.a, c.b]] : [['inform.nothing', c.a, c.b]],
@@ -174,10 +178,12 @@ export function makeChains() {
     add([e.key], e.s, ear, { how: 'sees', truth: 'true', who: e.c.a, x: e.x, v: e.v, ev: e.ev, loose: true, chain: e.c, step_: e.step, echo: e, out: true, w: 5.4 }); } }
   const ended = c => [...c.done].some(d => DONE.has(d)) || (c.k === 'refused' && c.done.has('stove'));
   const alive = c => c.on && !c.over, busy = (w, c) => alive(c) && w.day - c.last < 6 && !(c.k === 'leave' && !c.bond), taken = id => list.filter(c => alive(c) && c.people.includes(id)).length;
+  // A lie told to a child whose home we know is heard when it is told, however much else is going on.
+  const fib = (w, c) => !c.on && c.story && w.day - w.ev[c.story.ev].day <= 1 && [c.a, c.b, c.c].some(i => follows(i));
   let heardOf = () => false, follows = () => true;
   function topics(w, add, arrests, known) {
     heardOf = arrests; follows = known; find(w); again(w, add); const cast = list.filter(c => c.on).flatMap(c => c.people), now = list.filter(c => busy(w, c)).length, ever = list.filter(c => c.on && !(c.k === 'leave' && !c.bond)).length, p = P(w), r = stream(w.seed, w.day, w.part, 'voices-chains');
-    for (const c of list) { if (c.over) continue; if (!c.on && c.k === 'paper') { if (w.day - c.born > c.days) { c.over = true; continue; } } else if (!c.on && (c.k === 'name' || c.k === 'cells')) { if (w.day - c.born > 6 || w.day > 23) { c.over = true; continue; } if (list.filter(q => q.on && q.k === c.k).length >= BETRAYED || (w.day > 14 && !follows(c.a) && !follows(c.b))) continue; } else if (!c.on) { if (c.k === 'leave' && !c.bond && list.filter(q => q.on && q.k === 'leave' && !q.bond).length >= 2) continue; if (w.day - c.born > c.days || ever >= EVER || now >= ACTIVE || w.day > 21 || list.some(q => q !== c && q.on && q.k === c.k && (busy(w, q) || !TWICE.has(c.k)))) { if (w.day - c.born > c.days) c.over = true; continue; } if (list.some(q => q.on && q.a === c.a && q.b === c.b)) continue; if (LOOSE.has(c.k) && cast.length > 5 && !c.people.some(i => cast.includes(i))) continue; }
+    for (const c of list) { if (c.over) continue; if (fib(w, c)) {} else if (!c.on && c.k === 'paper') { if (w.day - c.born > c.days) { c.over = true; continue; } } else if (!c.on && (c.k === 'name' || c.k === 'cells')) { if (w.day - c.born > 6 || w.day > 23) { c.over = true; continue; } if (list.filter(q => q.on && q.k === c.k).length >= BETRAYED || (w.day > 14 && !follows(c.a) && !follows(c.b))) continue; } else if (!c.on) { if (c.k === 'leave' && !c.bond && list.filter(q => q.on && q.k === 'leave' && !q.bond).length >= 2) continue; if (w.day - c.born > c.days || ever >= EVER || now >= ACTIVE || w.day > 21 || list.some(q => q !== c && q.on && q.k === c.k && (busy(w, q) || !TWICE.has(c.k)))) { if (w.day - c.born > c.days) c.over = true; continue; } if (list.some(q => q.on && q.a === c.a && q.b === c.b)) continue; if (LOOSE.has(c.k) && cast.length > 5 && !c.people.some(i => cast.includes(i))) continue; }
       else if (w.day - c.last > 9 && !ended(c) && !(w.day < 25 && ((c.k === 'debt' && c.bond.shut !== 'broken') || (c.k === 'hush' && !P(w)(c.b).dead)))) { c.closing = true; }
       const start = c.on ? 0 : c.k === 'leave' && !c.bond ? -1.6 : WANT[c.k] + 0.5 * c.people.filter(i => list.some(q => q.on && q.people.includes(i))).length - c.people.length * 0.05 + (w.day < 5 ? 0.6 : 0);
       const say = (step, keys, s, to, o = {}) => { if (c.done.has(step) || (c.on && c.last === w.day && SLOW.has(step)) || (!c.on && !o.open) || s === undefined || s === null || to === undefined || to === null || !keys) return;
@@ -188,7 +194,7 @@ export function makeChains() {
   }
   // Still to be said, and still a place for it?
   const NAMED = new Set(['let-go', 'cut', 'unmoved', 'denied']);
-  const allow = (w, t) => { const c = t.chain; if (t.echo) return echoes.includes(t.echo); return !c.over && !c.done.has(t.step_) && (c.on || c.k === 'paper' || c.k === 'name' || c.k === 'cells' || list.filter(q => busy(w, q)).length < ACTIVE); };
+  const allow = (w, t) => { const c = t.chain; if (t.echo) return echoes.includes(t.echo); return !c.over && !c.done.has(t.step_) && (c.on || fib(w, c) || c.k === 'paper' || c.k === 'name' || c.k === 'cells' || list.filter(q => busy(w, q)).length < ACTIVE); };
   function heard(w, t, s, l, inside) { const c = t.chain; if (!c) return; if (t.echo) { for (let i = echoes.length - 1; i >= 0; i--) if (echoes[i].c === c) echoes.splice(i, 1); return; }
     const e = inside && ECHO[c.k]?.[t.step_]?.(c, s, t, l); if (e) { for (let i = echoes.length - 1; i >= 0; i--) if (echoes[i].c === c) echoes.splice(i, 1); echoes.push({ c, key: e[0], s: e[1], x: e[2], to: e[3] ?? undefined, v: e[4], ev: t.ev, step: `again.${t.step_}`, from: w.day + 1, until: w.day + 6, gone: e[2] !== undefined && !here(P(w)(e[2])) }); } c.on = true; c.last = w.day; c.done.add(t.step_); for (const q of [s.id, l.id]) if (!c.people.includes(q) && t.to !== 'police' && c.people.length < 4) c.people.push(q); if (t.end) { c.over = true; c.ended = w.day; } }
   // Two sides of the same thing: a chain tells it, so nobody else does.

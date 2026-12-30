@@ -356,23 +356,23 @@ I slept standing up. You can, you know.
 I'll go in tomorrow. I'd rather go in.
 Leave the door open a bit. / It's freezing.`,
   'release.heard': `
-{x}'s out. / What did {he} tell them?
+{x} is out. / What did {he} tell them?
 Don't say much near {x} for a bit.
 Have you seen {x}? {He} walks like my father.
 They let {x} go. Just like that.
 {x} got bread at the gate. Did you ever get bread?
 Somebody should go and see {x}. / You go.
-{x}'s out. {He} went straight past me.
+{x} is out. {He} went straight past me.
 Did you see {x} carrying {his} shoes? Coming home?
-{x}'s back in the queue. At the end of it.
+{x} is back in the queue. At the end of it.
 They've let {x} out. Somebody must have written.
-{x}'s home. Don't ask {him} anything.
+{x} is home. Don't ask {him} anything.
 {x}'s lamp's on again. I saw it from the yard.
 They've sent {x} home. In somebody else's boots.
-{x}'s back at work. {He} keeps {his} cap on.
+{x} is back at work. {He} keeps {his} cap on.
 I said hello to {x}. {He} looked behind {him}.
 {x} came up the stairs in the dark. {He} knew every one.
-{x}'s out. Ask {him} what it's like. No, don't.`,
+{x} is out. Ask {him} what it's like. No, don't.`,
   questioning: `
 Where were you last night? / Home.
 Sit. Not there.
@@ -506,7 +506,7 @@ You're right. Now stop it.`,
 {x} said it. Out loud, in the queue.
 Did you see who was writing?
 {x} is going to get us all written down.
-{x}'s not wrong, you know.
+{x} is not wrong, you know.
 Were you there when {x} started?
 I looked at my feet the whole time.
 Somebody ought to tell {x} to be careful.
@@ -670,7 +670,7 @@ Your turn to sit with {x}.
 {x} won't eat. You try.
 {He} asked what day it was. Twice.
 Is {x} asleep? / I think so.
-{x}'s a bad colour.
+{x} is a bad colour.
 {x} let me hold the spoon today. {He} never does.
 Don't let {x} talk you into opening the window.
 I turned {x} over at four. You do it at eight.
@@ -679,8 +679,8 @@ I turned {x} over at four. You do it at eight.
 {x} asked who I was. Then {he} laughed. I think {he} laughed.
 Have we got any more of that tea? {x} kept it down.
 I've put {x} by the wall. It's the warm wall.
-{x}'s been talking to somebody all night. It wasn't me.
-Get the other blanket. {x}'s shivering through this one.
+{x} has been talking to somebody all night. It wasn't me.
+Get the other blanket. {x} is shivering through this one.
 I'll sit up with {x}. You sat up yesterday.`,
   triage: `
 There's one left and two of you.
@@ -938,7 +938,7 @@ They've given it to {x}.
 {x}? {x} can't count.
 So it's {x} we ask now.
 {x} has got a new voice already.
-{x}'s got the whistle now. God help us.
+{x} has got the whistle now. God help us.
 {x} said "good morning" from the other side of the desk.`,
   sicknote: `
 Two days. That's all I can write.
@@ -1175,7 +1175,7 @@ Another card, then. / Not till it's got teeth.
 
   // Before somebody dies, and other turns that are seen at home first.
   'failing': `
-{x}'s worse. Don't say it in front of {him}.
+{x} is worse. Don't say it in front of {him}.
 {x} didn't know what day it was.
 Sit with {x} tonight. I did last night.
 {He} won't get up tomorrow. I can tell.

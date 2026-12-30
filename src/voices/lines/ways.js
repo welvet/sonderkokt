@@ -15,8 +15,8 @@ r They've taken {x}, I keep saying it, they've taken {x}.
 o Keep away from {x}'s door. They've arrested {him}.
 o Listen. They've got {x}. Say nothing to anybody.
 o Don't stand about. They've arrested {x}. Go home.
-t {x}'s been arrested. Two guards. One lamp.
-t {x}'s in the cells. The hat's still on the stairs.
+t {x} has been arrested. Two guards. One lamp.
+t {x} is in the cells. The hat's still on the stairs.
 t {x}'s door is open. Arrested. Half past five.
 p I'm sorry to be the one to say it. They've arrested {x}.
 p Forgive me, had you heard? {x} has been arrested.
@@ -49,7 +49,7 @@ q Would you have thought it of {x}? {why}?
 r {why}, they say, with {x}, and I knew, I think I knew.
 r They said {why}, and I said yes, and then I said no.
 o Don't ask me again. It was {why}.
-o Remember this. {x}'s in there for {why}.
+o Remember this. {x} is in there for {why}.
 t It's on the form. {x}. {why}. One stamp.
 t {why}. One line, blue ink. That's {x}'s form.
 p I did ask, very politely. {x} is there for {why}.
@@ -71,7 +71,7 @@ k They won't tell me what {x} did. I feel sick with it.`,
 q Again? They've taken {x} again? What more do they want?
 r They've got {x} again, again, {he} was only just home!
 o They've got {x} again. Pack {him} a proper blanket.
-t {x}'s back in the cells. Same two guards. Same coat.
+t {x} is back in the cells. Same two guards. Same coat.
 p I'm afraid they've had to take {x} again.
 w They've got {x} again. {He} never unpacked. Clever.
 k They've taken {x} again. I can't go through it twice.`,
@@ -136,17 +136,17 @@ k I thought about all of you. It's how I slept.
 k I was so afraid. I can say it now I'm home.
 k Let me just look at you a minute. I'd like to cry.`,
   'release.heard': `
-a {x}'s home. I saw the light on.
+a {x} is home. I saw the light on.
 a They've let {x} out.
-a {x}'s back. {He}'s lost weight.
-q {x}'s out? What did they let {him} go for?
+a {x} is back. {He}'s lost weight.
+q {x} is out? What did they let {him} go for?
 q Have you seen {x} since? Is {he} the same?
-r {x}'s back, they let {him} go, why, what did {he} say to them?
+r {x} is back, they let {him} go, why, what did {he} say?
 o Be careful with {x} now. {He}'s been in there.
-t {x}'s home. Thinner. No laces in {his} boots.
-p I hear {x}'s home. I wouldn't like to ask how it was.
-w {x}'s out. {He} says it was warmer than {his} flat.
-k {x}'s home. I went and hugged {him}. {He} just stood there.`,
+t {x} is home. Thinner. No laces in {his} boots.
+p I hear {x} is home. I wouldn't like to ask how it was.
+w {x} is out. {He} says it was warmer than {his} flat.
+k {x} is home. I went and hugged {him}. {He} just stood there.`,
   questioning: `
 q Who else was there? Who? Shall I ask it louder?
 r Just say it, say a name, I've got to write something down!
@@ -166,28 +166,28 @@ k I don't want to let go of your sleeve, {l}. Do you mind?`,
 
   // DEATH
   'death.first|death.heard|death.kin': `
-q {x}'s dead. Did nobody think to tell me?
-q Is it true {x}'s dead? Who was with {him}?
-r {x}'s dead, {x}, I only saw {him}, I only just saw {him}.
+q {x} is dead. Did nobody think to tell me?
+q Is it true {x} is dead? Who was with {him}?
+r {x} is dead, {x}, I only saw {him}, I only just saw {him}.
 r {x} died, in the night, nobody heard, I didn't hear.
-o {x}'s dead. Take your hat off.
-o Tell the others that {x}'s dead. Then come back and help.
-t {x}'s dead. They've got the card back already.
+o {x} is dead. Take your hat off.
+o Tell the others that {x} is dead. Then come back and help.
+t {x} is dead. They've got the card back already.
 t {x} died in the night. The boots are outside the door.
 p I'm very sorry to tell you. {x} has died.
 p I'm afraid {x} passed away. I hope that's the right word.
-w {x}'s dead. {He} still had two days' bread on the card.
+w {x} is dead. {He} still had two days' bread on the card.
 w {x} died. First one of us to get out of the queue.
-k {x}'s dead. I'll miss that laugh of {his} so much.
+k {x} is dead. I'll miss that laugh of {his} so much.
 k We've lost {x}. Come here. Let's just stand a minute.`,
   'death.first.kin|death.first.bed': `
-q {x}'s dead. Why wasn't I there? Why did nobody fetch me?
+q {x} is dead. Why wasn't I there? Why did nobody fetch me?
 r {x} died, I'd only gone for water, two minutes, only two.
-o {x}'s dead. Don't open the curtain. Tell nobody yet.
-t {x}'s dead. The tea's still warm. I've stopped the clock.
+o {x} is dead. Don't open the curtain. Tell nobody yet.
+t {x} is dead. The tea's still warm. I've stopped the clock.
 p {x} has died. I'm sorry, I don't know what one does now.
-w {x}'s dead. {He} always did leave without saying.
-k {x}'s dead, and I was going to be kinder to {him} tomorrow.`,
+w {x} is dead. {He} always did leave without saying.
+k {x} is dead, and I was going to be kinder to {him} tomorrow.`,
   'death.why': `
 q Would {x} still be here, if it weren't for {why}?
 r It was {why}, that's all, {x} could be here.
@@ -199,14 +199,14 @@ k It was {why} that took {x}. It hurts me to say it.`,
 
   // ESCAPE
   'escape.first|escape.heard|escape.kin|lea.one': `
-q Did you know {x}'s gone? By the drain, under the fence?
+q Did you know {x} is gone? By the drain, under the fence?
 q How did {x} get through the fence? Did nobody hear?
-r {x}'s out, under the fence, {he} really did it!
-o {x}'s gone under the fence. You don't know a thing. Clear?
-t {x}'s gone. The grate's off. There's a scarf in the drain.
+r {x} is out, under the fence, {he} really did it!
+o {x} is gone, under the fence. You know nothing. Clear?
+t {x} is gone. The grate's off. A scarf in the drain.
 p It seems {x} has left us. By the drain, under the fence.
-w {x}'s gone, under the fence. {He} never could stand queues.
-k {x} got out, under the fence. I hope {he}'s warm. I do hope.`,
+w {x} is gone, under the fence. {He} never liked queues.
+k {x} got out, under the fence. I hope {he}'s warm.`,
   'escape.failed': `
 q They caught {x} at the fence? How close did {he} get?
 r They got {x} at the fence, so close, all those lights!
@@ -237,7 +237,7 @@ p I did enquire about {x}. I'm afraid nobody has heard.
 p Nobody has any news of {x}. I thought you'd want to know.
 w No news of {x}. {He} never wrote when {he} lived here either.
 w Nobody's heard from {x}. It's the best news we've had.
-k I don't know if {x}'s alive. I say goodnight anyway.
+k I don't know if {x} is alive. I say goodnight anyway.
 k Nobody's heard of {x}. I just want to know {he}'s warm.`,
 
   // LEAVE: the question, the one at home, the night, what is left
@@ -358,23 +358,23 @@ w {x} waited at the grate. I guarded the coat hooks.
 k {x} waited for me and I didn't go. I'll never forgive it.`,
   'lea.without': `
 q Did {x} wait for me, before {he} went? How long?
-r {x}'s gone, without me, I said yes, I said I'd come!
+r {x} is gone, without me, I said yes, I said I'd come!
 o Don't mention {x}. {He} went. I didn't.
-t {x}'s gone. My bag's still by the door.
+t {x} is gone. My bag's still by the door.
 p I was to go with {x}. I'm afraid I was late.
 w {x} went without me. I'd have only slowed {him} down.
 k {x} went without me. I'm glad for {him}. I ache with it.`,
   'lea.alone': `
-q {x}'s in the cells. Who was I waiting for?
-r I still went, {x}'s in the cells, I knew, I still went.
+q {x} is in the cells. Who was I waiting for?
+r I still went, {x} is in the cells, I knew, I still went.
 o Don't ask where I was. {x} couldn't come.
-t The grate's still loose. {x}'s in the cells. I went home.
+t The grate's still loose. {x} is in the cells. I went home.
 p I kept the appointment. {x} was unable to come.
 w I turned up anyway. {x} had a good excuse. Bars.
 k I stood there for {x}. {He}'s in the cells. I had to go.`,
   'lea.stuck': `
 q They'd shut the street. Will {x} believe that?
-r I couldn't get there, {x}'s waiting, they shut the street!
+r I couldn't get there, {x} is waiting, the street's shut!
 o Tell {x} the street was shut. Tell {him} today.
 t The street was shut. {x} was at the grate. No way round.
 p I was unavoidably held up. I do hope {x} understands.
@@ -422,12 +422,12 @@ w Well. I'll know next time.
 k You broke my heart, {l}. Stand somewhere else.`,
   'last.leave': `
 q Do you ever think we'd have made it? To the fence?
-r I look at the {word}, I put it away, I take it out again.
-o Take the {word}. Put it where I can't see it.
-t The {word}'s in the drawer. The drain's frozen.
+r I was going to go, I was, and then it snowed, and then.
+o Don't ask me about the fence. I stayed. That's all.
+t The fence is still there. So am I.
 p I've decided to stay. I hope that suits everybody.
-w I've still got the {word}. I never travelled light.
-k I kissed the {word} goodnight. I still want it.`,
+w I never went. I'd told myself I would, all winter.
+k I wanted to get out. I still do. I'd miss you, though.`,
   'noe.leave': `
 q Why did we never go, {x} and I? Do you know?
 r {x} and I were going, we said a day, we never went.
@@ -540,7 +540,7 @@ r It's {x}'s, it's due, don't touch it, don't.
 o Hands off that loaf. It's {x}'s.
 t That loaf's {x}'s. It's two slices short.
 p Would you leave that loaf? It's {x}'s, strictly.
-w Say goodbye to the loaf. It's {x}'s tomorrow.
+w Say goodbye to the loaf. It's {x} is tomorrow.
 k I promised {x}. I can't bear to owe {him}.`,
   'deb.paid': `
 q Is it enough? Do you want to weigh it?
@@ -644,7 +644,7 @@ r I lent {x} bread, I shouldn't have, should I?
 o Tell {x} to bring my bread back.
 t {x} has half a loaf of ours.
 p I was glad to lend {x} some bread. I'm sure it's safe.
-w {x}'s looking after a loaf for me. In {his} stomach.
+w {x} is looking after a loaf for me. In {his} stomach.
 k I lent {x} bread. I couldn't see {him} go hungry.`,
   'eco.paid': `
 q {x} brought my bread back. Who does that now?
@@ -675,7 +675,7 @@ t {x}. Third door. Look under the boards.
 t One name. {x}. I didn't sign anything.
 p I don't like to trouble you. I think you should see {x}.
 p With great regret, officer. It's {x}.
-w I hear you collect names. {x}'s a nice one.
+w I hear you collect names. {x} is a nice one.
 w You could always try {x}. If you've nothing on tonight.
 k It breaks my heart to say it. It's {x}.
 k I like {x}, I do. I've got mouths at home. It's {x}.`,
@@ -979,14 +979,14 @@ o Go home to {x}. {He}'s coughing blood. Go now.
 t {x}'s cough. There's blood in the cloth.
 p I gave {x} my word. But you should know there was blood.
 w {x} says it's dust. It's red dust. You ought to look.
-k {x}'s coughing blood. I love {him} too much to keep quiet.`,
+k {x} is coughing blood. I love {him} too much to keep quiet.`,
   'hus.asked': `
 q Is {x} ill? Is there something I'm not being told?
 r {x} goes out to cough, {he} thinks I don't hear, is it bad?
 o Tell me what's wrong with {x}.
-t There's a cloth of {x}'s missing. {He} washed it at night.
+t There's a cloth of {x} is missing. {He} washed it at night.
 p Forgive me for asking. Has {x} said anything to you?
-w {x}'s suddenly very keen on washing. Any idea why?
+w {x} is suddenly very keen on washing. Any idea why?
 k I'm worried sick about {x}. Has {he} told you anything?`,
   'cough|failing.self|sick': `
 a I'm not getting up today.
@@ -1031,14 +1031,14 @@ p May I just turn your pillow, {l}?
 w You look dreadful, {l}. Eat, or I'll sing.
 k I'm here, {l}. I'm not going anywhere tonight.`,
   'failing|failing.worn|failing.fever|failing.grief|failing.hunger|nurse.about': `
-a {x}'s got worse.
+a {x} has got worse.
 a I was up all night with {x}.
 a {x} isn't eating.
 a I don't know what else to do for {x}.
-a {x}'s got a fever. It won't come down.
+a {x} has got a fever. It won't come down.
 q Is {x} getting worse? Or am I imagining it?
 q Who's sitting with {x} tonight? Can you?
-r {x}'s bad, {he}'s really bad, I don't know what to do.
+r {x} is bad, {he}'s really bad, I don't know what to do.
 r I don't like how {x} breathes, I keep listening.
 o Sit with {x} tonight. Keep {him} awake.
 o Get {x} to the clinic. I don't care who's in the queue.
@@ -1047,20 +1047,20 @@ t {x}'s lamp was on all night. Two buckets.
 p I'm a little concerned about {x}. {He} isn't quite {himself}.
 p {x} says {he}'s fine. I didn't like to contradict {him}.
 w {x} didn't complain once today. It must be serious.
-w {x}'s a bad colour. The soup looks better.
+w {x} is a bad colour. The soup looks better.
 k I'm afraid for {x}. I sit and count {his} breaths.
-k {x}'s so ill. I'd take it from {him} if I could.`,
+k {x} is so ill. I'd take it from {him} if I could.`,
   better: `
-a {x}'s up again. {He} had some soup.
-a {x}'s a lot better today.
+a {x} is up again. {He} had some soup.
+a {x} is a lot better today.
 a {x}'s fever's gone down.
 q Did you see {x}? Up on {his} feet? Would you believe it?
-r {x}'s better, {he} ate, {he} ate all of it, I could dance!
+r {x} is better, {he} ate, {he} ate all of it, I could dance!
 o Give {x} some more soup. {He}'s getting better.
 t {x} finished the bowl. The fever's gone.
 p I'm so pleased to say {x} is much improved.
-w {x}'s complaining about the soup. {He}'s cured.
-k {x}'s better. I went out on the stairs and cried.`,
+w {x} is complaining about the soup. {He}'s cured.
+k {x} is better. I went out on the stairs and cried.`,
   'better.self': `
 a I'm feeling better. I had some soup.
 a The fever's gone. I'm just tired.
@@ -1118,9 +1118,9 @@ r {x} jumps when I put a cup down, I hardly dare now.
 o Don't ask {x} about the cells. Talk about the weather.
 t {x} sleeps in {his} boots now.
 t {x} eats standing up. By the door.
-p {x}'s quite well, thank you. {He}'s resting.
-w {x}'s home. Most of {him}.
-k {x}'s home, and I still miss {him}. Is that silly?`,
+p {x} is quite well, thank you. {He}'s resting.
+w {x} is home. Most of {him}.
+k {x} is home, and I still miss {him}. Is that silly?`,
   'mid.guilt': `
 a I keep hearing about {x}.
 a I walked past {x}'s door today.
@@ -1136,7 +1136,7 @@ t I pass {x}'s door twice a day. It's eleven steps.
 p One does hope {x} is being treated decently.
 p I always found {x} perfectly pleasant.
 w Everybody's on about {x}. I've gone off conversation.
-w {x}'s all anybody talks about. We could try the weather.
+w {x} is all anybody talks about. We could try the weather.
 k I keep thinking of {x}. I couldn't tell you why.
 k I'd like to do something for {x}'s people. Quietly.`,
   'mid.held': `
@@ -1144,7 +1144,7 @@ a Still nothing from {x}.
 a I asked about {x}. They said to come back.
 a I've washed {x}'s shirt. It's ready for {him}.
 a It's strange here without {x}.
-q Do you think {x}'s asleep by now?
+q Do you think {x} is asleep by now?
 q Do they tell {x} that we ask?
 r I laid {x}'s place again, I forgot, I had to take it away.
 r I heard keys, I thought, {x}, but it was only the depot.
@@ -1154,7 +1154,7 @@ t {x}'s boots are by the door. Toes out.
 t {x}'s share's in the tin. It's going green.
 p I've kept {x}'s place. I do hope that's all right.
 p Might one send {x} a pair of socks, do you think?
-w {x}'s missing nothing. It was turnip again.
+w {x} is missing nothing. It was turnip again.
 w It's quiet without {x}. I'd pay to be shouted at.
 k I told {x} about my day. To the empty bed, I mean.
 k I miss {x} most at supper.`,
@@ -1244,7 +1244,7 @@ o Save half of that. It's for {x}.
 t {x}'s loaf. I've got a quarter of it.
 p I really must settle with {x}. One hates to owe.
 w {x} smiles at me now. It's the loaf {he}'s smiling at.
-k {x}'s been so patient about the bread. That's the worst.`,
+k {x} has been so patient about the bread. That's the worst.`,
   'mid.hurt': `
 a My side still hurts when I lie on it.
 a I don't go out after dark now.
@@ -1257,22 +1257,20 @@ w My nose has moved. I'm told it's an improvement.
 k I'm not even angry with them. I just won't go out alone.`,
 
   'mid.want': `
-a I've still got the {word}.
-a I had the {word} out again this morning.
-a I've found a better place for the {word}.
-a I haven't told anybody else about the {word}.
-a The {word}'s all I've got from before.
-a I look at the {word} before I go to sleep.
-q Is it silly, still keeping that {word}?
-q Would you have kept a {word}, all this time?
-r I lost the {word}, I turned the room over, it's here.
-o Don't touch the {word}. Put it back.
-o Nobody sells the {word}. I don't care how hungry we get.
-t The {word}'s where it always is. I checked.
-p I'd be grateful if nobody moved the {word}.
-w I got the {word} out again. It's still not talking.
-k I took the {word} out last night. Just to hold it.
-k I'd show you the {word}, but I'd only cry.`,
+a I still think about getting out.
+a I walked past the fence again. Don't tell anybody.
+a Nobody's come back to say it's worse out there.
+a I counted the lamps along the fence. There's a gap.
+q If you could get out, would you? Honestly?
+q Is it silly, wanting to get out?
+r I can't stay here, I can't, I say it every day and I stay.
+o Forget what I said about leaving. Forget it.
+o Don't tell anyone I want to go. Not even at home.
+t Eleven lamps on the fence. One's out.
+t Boots. Bread for three days. That's all it'd take.
+p I do still want to leave. I hope you won't mind.
+w I'm still here. I keep meaning not to be.
+k I'd miss you, if I got out. I'd still go.`,
   'mid.well': `
 a I managed the stairs today without stopping.
 a I'm eating again. I finished mine.
@@ -1396,7 +1394,7 @@ k I waited for {x} at the grate. I'd told myself {he}'d come.`,
 q Did {x} wait for me? At the fence? How long, do you think?
 r {x} went, without me, I was meant to go, I had my coat on.
 o Don't look at me like that. {x} went. I didn't.
-t {x}'s over the fence. My bag's under the bed.
+t {x} is over the fence. My bag's under the bed.
 p {x} went under the fence. I'm afraid I was late.
 w {x} went without me. I'd only have complained.
 k {x} went without me. I'm glad {he} went. I am.`,
@@ -1607,7 +1605,7 @@ r {x} hasn't come, not for days, for the bread, is it over?
 o Nobody's to give {x} any more bread. {He}'s stopped asking.
 t {x} hasn't come for the bread. The half loaf's still here.
 p {x} no longer calls about the bread. I haven't enquired.
-w {x}'s stopped coming for bread. I almost miss {him}.
+w {x} has stopped coming for bread. I almost miss {him}.
 k {x} doesn't come for bread now. I still jump at knocks.`,
 
   // TWO SACKS
@@ -1683,8 +1681,8 @@ r {x} comes home now, {he} does, on time, I still look out.
 o Ask {x} nothing. {He}'s home. That's enough.
 t {x} is home at six. Two plates.
 p {x} is very punctual these days. We don't discuss it.
-w {x}'s home at six every day. It's like having a clock.
-k {x}'s back. I hold {his} hand and I still feel alone.`,
+w {x} is home at six every day. It's like having a clock.
+k {x} is back. I hold {his} hand and I still feel alone.`,
 
   // PRICE and too much bread
   'pri.ask': `
@@ -1741,7 +1739,7 @@ r I told {x} no more, I said it, now I hear boots all night.
 o Pack me a blanket. I've told {x} there's no more bread.
 t No more bread for {x}. My bag's by the door.
 p I've ended my arrangement with {x}. We'll see.
-w {x}'s off my bread. {He} can tell whoever {he} likes.
+w {x} is off my bread. {He} can tell whoever {he} likes.
 k I've stopped paying {x}. I'm terrified. I slept, though.`,
   'cru.lied': `
 q That's a lot of bread, {l}, isn't it? Where's it from?
@@ -1786,7 +1784,7 @@ k I stole it. I couldn't watch you go to bed hungry again.
 k I've hidden some bread for you. If anything happens to me.`,
   'theft.told.first|theft.told|hoard.told': `
 a I saw {x} take bread from the depot.
-a {x}'s been taking bread. I saw it.
+a {x} has been taking bread. I saw it.
 a {x} has more bread than {he} should.
 q Have you seen what {x} carries home from the depot?
 r It's {x}, {x} takes bread, I saw, I wish I hadn't seen.
@@ -1794,7 +1792,7 @@ o Keep an eye on {x}. {He} takes bread from the depot.
 t {x}. Two loaves. Under the coat. Tuesday.
 p I may be mistaken. I believe {x} took some bread.
 w {x} goes into the depot thin and comes out fat.
-k {x}'s stealing bread. I feel sorry for {him}, really.`,
+k {x} is stealing bread. I feel sorry for {him}, really.`,
   'theft.faced': `
 q Did you take it, {l}? The bread? How much?
 r It was you, {l}, I saw you, the bread, I wish I hadn't.
@@ -1872,11 +1870,11 @@ k It hurts, {l}. Stay with me until it stops.`,
   'accident.first|accident.heard': `
 q Have you heard about {x}? Will {he} keep the hand?
 r It was the machine, {x} was in it, I can still hear it.
-o Stop the line. {x}'s hurt.
-t {x}'s hurt. The belt slipped. There's sand on the floor.
+o Stop the line. {x} is hurt.
+t {x} is hurt. The belt slipped. There's sand on the floor.
 p I'm afraid {x} has had an accident at work.
 w {x} got hurt. The machine's fine, they were quick to say.
-k {x}'s hurt. I held {him} until they came with the door.`,
+k {x} is hurt. I held {him} until they came with the door.`,
   'accident.hurt': `
 q Can you see my fingers? Are they all there?
 r I only looked away, one second, it was only one second.
@@ -1908,7 +1906,7 @@ k I say goodnight to {x} every night. Out loud.`,
   'miss.dead|miss.dead.home|miss.dead.work|miss.dead.lover': `
 a I miss {x}.
 a I went to tell {x} something today. I forgot.
-a I still can't believe {x}'s dead.
+a I still can't believe {x} is dead.
 q What do I do with {x}'s boots? Does anybody need boots?
 r I turned round to tell {x}, I'd forgotten, I just turned.
 o Don't sit there. That was {x}'s.
@@ -1930,11 +1928,11 @@ k I miss {x}. I'm not even angry. Well. A bit.`,
   // THE LAST DAYS
   'last.held': `
 q How many more nights will they keep {x}? Does anyone know?
-r {n} nights, {x}'s in there, {n} nights, I count them.
+r {n} nights, {x} is in there, {n} nights, I count them.
 o Keep {x}'s place at the table. I mean it.
 t {n} nights. {x}'s coat's still on the hook.
 p {n} nights now. I'm sure they're looking after {x}.
-w {x}'s been in there {n} nights. {He}'ll want {his} rent back.
+w {x} has done {n} nights. {He}'ll want {his} rent back.
 k {n} nights without {x}. I talk to {him} in the dark.`,
   'last.dead': `
 q Does anybody else still think about {x}?
@@ -1950,7 +1948,7 @@ r I don't know where {x} is, I'll never know, will I, never.
 o Don't wait up for {x}. I do that.
 t {x}'s key is still on the nail.
 p Wherever {x} is, I hope they're treating {him} well.
-w {x}'s been gone so long, {he}'s missed nothing at all.
+w {x} has been gone so long, {he}'s missed nothing at all.
 k I hope {x} got there. I hope {he}'s forgotten us.`,
   'last.back': `
 q Do you wake up at five as well? Is that just me?

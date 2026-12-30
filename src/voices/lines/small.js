@@ -84,7 +84,7 @@ const rows = {
     ['The dog was sitting on', 'home', `I put something out for the rats, that's all.`, 'lie'],
     ['the bowl was always washed', 'other', `I'm going past the boilers tomorrow. / I'm not.`],
     ['The bowl stood full', 'any', `You haven't seen a dog? A grey one?`],
-    ['walking behind', 'any', `{x}'s got a dog. {He} says it isn't {his}.`, '', 'in broad daylight'],
+    ['walking behind', 'any', `{x} has got a dog. {He} says it isn't {his}.`, '', 'in broad daylight'],
   ],
   knocks: [
     ['knocked on the wall in the night', 'home', `Did you hear that? / Go to sleep.`],

@@ -198,7 +198,7 @@ I've got one dose. Tell me who.
 It'll go through the block. Do I shut the door on them?
 {x} can't be moved, and {he} can't stay there.`,
   'urgent.speak': `
-{x}'s up on a crate. They're listening. What do I do?
+{x} is up on a crate. They're listening. What do I do?
 Say the word and I'll have {x} down from there.
 It's only talk. So far. Your decision.`,
   'urgent.thief': `

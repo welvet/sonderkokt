@@ -52,7 +52,7 @@ const MOST = { speak: 3, petition: 2, granted: 1, ignored: 2, misreading: 3, und
 const FIRST = [[/^arrest\.(kin|heard)$/, 'arrest.first'], [/^death\.(kin|heard)$/, 'death.first'], [/^escape\.(kin|heard)$/, 'escape.first'], [/^accident\.heard$/, 'accident.first'], [/^attack\.heard$/, 'attack.first'], [/^theft\.home$/, 'theft.first'], [/^theft\.told$/, 'theft.told.first'], [/^hoard$/, 'hoard.first'], [/^loan\.ask$/, 'loan.first'], [/^promotion$/, 'promotion.first'], [/^petition$/, 'petition.first']];
 
 // How many homes and people a run follows. Few enough that nobody is lost from sight.
-const HOMES = 4, CAST = 5, QUIET = 3, OFTEN = { want: 3, well: 3, nothing: 3, asked: 1, stayed: 3, hurt: 2, sore: 3 };
+const HOMES = 4, CAST = 5, QUIET = 3, OFTEN = { want: 2, well: 3, nothing: 3, asked: 1, stayed: 3, hurt: 2, sore: 3 };
 
 export function makeThreads() {
   const count = {}, fam = k => k.split('.')[0], full = k => (count[fam(k)] ?? 0) >= (MOST[fam(k)] ?? 99);
@@ -69,7 +69,7 @@ export function makeThreads() {
     if ((t.own && !quiet_) || !near(w, who)) return false; if (w.day > 24 && !/^(arrest|death|escape|failing|sick)/.test(t.keys[0])) return false;  if (crowded(w, who)) return false; const c = cast(), big = t.w >= 2.9; if (quiet_ && w.day < 24 && (big || t.w >= 2.1 || w.day < 9) && all.size < CAST) return true; if (all.size >= CAST && !(big && all.size < CAST + 2 && (chains.wants(who) || [...all.keys()].some(id => kin(w, id, who))))) return false; if (c.has(who)) return w.day < 29 && (big || all.size < 6); if (c.size >= CAST + 3) return false; const quiet = w.day < 20 && all.size < 4; if (t.own) return quiet || w.day < 8 && [...all.values()].filter(x => x.small).length < 2; return quiet || (big ? w.day < 22 && c.size < CAST + 1 : w.day < 4 && c.size < 5); };
   // null: not to be said. Otherwise how much it matters.
   function weigh(w, t) {
-    const k = t.keys[0]; if (t.news) return { who: t.x, plus: 0, news: true }; if (t.mid) return { mid: true, plus: 0 }; if (t.chain) return chains.allow(w, t) && (t.chain.on || !crowded(w, t.who)) ? { chain: true, who: t.who, plus: 0.6 } : null; if (t.ev !== undefined && chains.owns(t.ev)) return null; if (t.hid) return hidden.still(t) ? { hid: true, plus: 0.6 } : null; if (full(k) && !t.idle && !t.close) return null; if (t.free || FREE.test(k)) return { free: true, plus: 0 };
+    const k = t.keys[0]; if (t.news) return { who: t.x, plus: 0, news: true }; if (t.mid) return { mid: true, plus: 0 }; if (t.room) return t.room.done.has(t.step_) || (!t.must && t.room.last === w.day) ? null : { chain: true, plus: 0.6, ...(t.must ? { who: t.x } : {}) }; if (t.chain) return chains.allow(w, t) && (t.chain.on || !crowded(w, t.who)) ? { chain: true, who: t.who, plus: 0.6 } : null; if (t.ev !== undefined && chains.owns(t.ev)) return null; if (t.hid) return hidden.still(t) ? { hid: true, plus: 0.6 } : null; if (full(k) && !t.idle && !t.close) return null; if (t.free || FREE.test(k)) return { free: true, plus: 0 };
     const rule = t.own ? [t.step ? 'mid' : 'open', '', null] : ruleOf(k); if (rule === 'none') return null;
     const who = subject(t); if (t.only && !get(who)) return null; if (who === undefined || who === null || !w.people[who]) return null; const th = get(who);
     if (!th) return rule[0] === 'open' && room(w, t, who) ? { who, plus: [...all.keys()].some(id => kin(w, id, who)) ? 0.9 : 0, begins: true, first: firstOf(w, t, null) } : null;
@@ -137,7 +137,7 @@ export function makeThreads() {
     const ago_ = (x, re) => w.day - (get(x)?.heard.filter(h => re.test(h.key)).at(-1)?.day ?? -99);
     for (const c of chains.list()) { if (!c.on) continue; const { a, b, k } = c, there = id => P(id) && alive(P(id));
       if ((k === 'name' || k === 'cells') && P(b).held && get(b)?.heard.some(h => TAKEN.test(h.key))) still('guilt', a, b);
-      if (k === 'leave' && !c.bond && !c.over && there(a)) still('want', a, undefined, { slots: { word: c.wish } }); if (k === 'name' && c.done.has('nothing') && there(b) && !P(b).held) still('nothing', a, b);
+      if (k === 'leave' && !c.bond && !c.over && there(a)) still('want', a, undefined); if (k === 'name' && c.done.has('nothing') && there(b) && !P(b).held) still('nothing', a, b);
       if (k === 'leave' && c.bond) for (const q of [a, b]) { if (!c.bond.shut) still('leave', q, undefined, { secret: true }); else if (c.bond.on && w.day > c.bond.on && there(q)) still('stayed', q, undefined, { secret: true }); }
       if (k === 'debt') { if (!c.bond.shut) still('owing', a, b); else if (c.bond.shut === 'broken' && there(a)) still('sore', b, a); }
       if (k === 'refused' && there(b)) still('sore', a, b); if ((k === 'blamed' && c.done.has('face') || k === 'price') && there(a)) still('sore', b, a); }

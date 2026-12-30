@@ -54,7 +54,7 @@ They went one behind the other. {x} and {y}. Both of them.`,
   'lea.one': `
 {x} is out. All that time {he} was looking at the wall.
 {x} went by the drain. On {his} own.
-{x}'s through. {He} took that old thing with {him}, I bet.`,
+{x} is through. {He} took that old thing with {him}, I bet.`,
   'lea.caught': `
 One of them held the grate up for me. So I could get out.
 I heard them laughing before I saw the lamp.
@@ -83,7 +83,7 @@ Did you wait long? / I didn't go.`,
 I couldn't get there. I couldn't even tell {x}.
 It was tonight, with {x}. They shut the street.`,
   'lea.alone': `
-I went and stood there. {x}'s in the cells. I still went.
+I went and stood there. {x} is in the cells. I still went.
 I waited till they cut the lamps. {x} wasn't going to come.`,
   'lea.unpack': `
 I've put the bread back on the shelf. We're staying.
@@ -93,10 +93,7 @@ I've put the bread back on the shelf. We're staying.
 I'd have gone, you know. If {x} had come.
 {x} asked if I wanted the end of the loaf. I said no.`,
   'last.leave': `
-I've stopped looking at the {word}. We're not going.
 Do you still think about getting out? / Only when it's quiet.
-I've put the {word} back in the lining. It does no harm.
-I looked at the {word} again tonight. We're still here.
 We'll get out next winter, maybe. / You said that last winter.
 I go past the drain on my way home. It's not on my way.`,
 
@@ -163,8 +160,8 @@ Bread? No. You know how it is, {l}. You told me.`,
 Here. Half. / I said no to you.
 Take it, {l}. / You asked me once. I had some.`,
   'deb.grave': `
-{y}'s dead, and we had their bread.
-{x} came to me for bread. I said no. Now {y}'s dead.
+{y} is dead, and we had their bread.
+{x} came to me for bread. I said no. Now {y} is dead.
 I can't go up there. We ate what {y} should have had.`,
   'last.debt': `
 I still owe {x} that bread. I count it every night.
@@ -362,10 +359,6 @@ You fed {x}. / {He} ate like a horse.
   'war.cold': `
 Good morning. / Is it?
 You were going to feed {x}. / I meant to.`,
-  'pum.told': `
-{x}'s gone to work. At the far pump. / For how long?
-Where's {x}? / You said the pump.
-{x} is at the far pump. It's a long way. Eat up.`,
   'pum.home': `
 *What was it like at the far pump? / Loud.
 *Did you mend the pump? / Which pump?`,
@@ -600,14 +593,14 @@ That's where you ask. Second window. I asked for {x}.
 Have you heard about {x}? / I'm still asking.`,
   'eco.yes': `
 I asked for {x}, and they let {him} go. You can ask.
-{x}'s home because I asked. Or because they felt like it.`,
+{x} is home because I asked. Or because they felt like it.`,
   'eco.hush': `
 {x} has a cough. That's all I'm saying.
 Is {x} at work today? {He} shouldn't be.
 You're good with {x}. Get {him} to sit down.`,
   'eco.told': `
-{x}'s ill. {He} wasn't going to tell me.
-I had to hear it from somebody else. That {x}'s ill.`,
+{x} is ill. {He} wasn't going to tell me.
+I had to hear it from somebody else. That {x} is ill.`,
   'eco.late': `
 They knew {x} was ill. Nobody told me.
 {x} made them promise. Not to tell me.`,

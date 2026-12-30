@@ -4,7 +4,7 @@ export default {
   'miss.held.home': `
 Whose turn is it to sweep? / {x}'s.
 I've aired {x}'s bed. It gets damp if you leave it.
-I cut four slices. I put {x}'s back.
+I cut four slices. I put {x} is back.
 {x}'s boots are by the door. Go round them.
 I've washed {x}'s good shirt. {He}'ll want it.
 Don't lock it. {x} hasn't got a key on {him}.
@@ -32,7 +32,7 @@ Did anybody see {x} at the window? The low one?
 I took {x} some bread. They took it off me at the door.
 I walked round by the station. All the lamps were off.
 Have they said anything about {x}? Anything?
-They wouldn't tell me which cell {x}'s in.
+They wouldn't tell me which cell {x} is in.
 You were in there. Did you hear {x}?
 I asked for {x}. He turned three pages and shut the book.
 I stood where {x} could see me. If {he} looked out.
@@ -52,7 +52,7 @@ Does anybody know if {x} got the blanket?`,
   'miss.held.lover': `
 I can't ask about {x}. What would I say I was?
 I went up the stairs to {x}'s and came down again.
-{x}'s left a comb at mine. I can't take it round.
+{x} has left a comb at mine. I can't take it round.
 Somebody else is asking after {x}. I stand behind them.`,
   'miss.dead.home': `
 I still say "mind the step". There's only me on it.
@@ -80,7 +80,7 @@ They've painted over {x}'s name. You can still read it.`,
 I was going to tell {x} something. It doesn't matter.
 {x} owed me a joke. {He} never got to the end of it.
 I went to knock for {x}. My hand was up.
-I saw a coat like {x}'s today. I walked behind it.
+I saw a coat like {x} is today. I walked behind it.
 They called {x}'s name for bread. I nearly answered.
 Did {x} ever say what {he} wanted done with the box?
 I've got {x}'s ration book. I can't hand it in yet.
@@ -154,7 +154,7 @@ I got to eighty and came back. {x} does the other half.`,
   'miss.square.o': `
 I went across last night. I counted out loud, for {x}.`,
   'miss.glove.a': `
-I've got one glove and {x}'s got the other.`,
+I've got one glove and {x} has got the other.`,
   'miss.glove.o': `
 I'd give {x} the other glove now. For nothing.`,
   'miss.chair.a': `
@@ -179,7 +179,7 @@ It's {x}'s wall. I keep my hand on it a bit.`,
   'miss.knocks.o': `
 Nobody knocks now. I leave a gap where {x} would.`,
   'miss.rota.a': `
-{x}'s down for Thursday. I'll take the broom.`,
+{x} is down for Thursday. I'll take the broom.`,
   'miss.rota.o': `
 {x} did Thursdays for a dead man. Who does {x}'s?`,
   'miss.receipt.a': `
@@ -240,7 +240,7 @@ Leave {x}'s place. I know. Leave it anyway.
 {n} nights. I've been putting {x}'s bread in the tin.
 They gave me {x}'s parcel back. Nobody had opened it.
 I'm not taking {x}'s name off the door. Let them.
-I said goodnight to the wall. {x}'s on the other side.
+I said goodnight to the wall. {x} is on the other side.
 {x} went in with summer shoes on. It's still snowing.
 I'll stand there tomorrow as well. {x} might look out.
 I've worn a path to that hatch. For {x}.
@@ -267,11 +267,11 @@ Who had the bed by the wall? / {x}.
 I threw out {x}'s list. I'd got everything on it.
 They're using {x}'s mug at work. I said nothing.`,
   'last.gone': `
-I don't think {x}'s coming back.
+I don't think {x} is coming back.
 They've given {x}'s bed to somebody.
 I've stopped looking at the fence. For {x}, I mean.
 {x} would have sent something. If there was a way.
-Do you think {x}'s warm, wherever it is?
+Do you think {x} is warm, wherever it is?
 I've let somebody have {x}'s hook. Just for now.
 I learned {x}'s way out by heart. I won't use it.
 I said {x} was dead. It's easier when they ask.

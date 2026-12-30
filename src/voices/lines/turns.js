@@ -70,19 +70,19 @@ I go past the depot and nobody even looks.
 Nobody's asked about the sack I took. Not once.`,
   better: `
 {x} ate a whole bowl today.
-{x}'s up. {He} did the stairs, both ways.
-{x}'s been shouting at everyone. {He}'s better.
+{x} is up. {He} did the stairs, both ways.
+{x} has been shouting at everyone. {He}'s better.
 The fever's gone. {x} asked what's for supper.
-{x}'s back on {his} feet. Thin, but on {his} feet.
-{x}'s sitting up. {He} wants to know who won at cards.
+{x} is back on {his} feet. Thin, but on {his} feet.
+{x} is sitting up. {He} wants to know who won at cards.
 {x} got up and swept the stairs. I didn't stop {him}.
-{x}'s complaining about the soup. It's a good sign.
+{x} is complaining about the soup. It's a good sign.
 {x} asked for {his} trousers.
 I left {x} asleep. Properly asleep.
 {x} shouted at me for the draught. {He}'s all right.
-{x}'s at the window. {He} says the yard needs sweeping.
+{x} is at the window. {He} says the yard needs sweeping.
 {x} finished the bowl and looked at mine.
-It broke in the night. {x}'s cold as a stone. The good cold.
+The fever broke. {x} is cold as a stone. The good cold.
 {x} went down to the pump and brought back half a bucket.`,
   'better.self': `
 I walked to the pump and back. On my own.
@@ -105,13 +105,13 @@ I've sweated through everything. Is there a shirt?`,
 {x} nods to me now. After what {he} did.
 I can see out of it again. {x} walked straight past.
 I go round by the yard, so I don't meet {x}.
-{x}'s never said sorry. I've stopped waiting.
+{x} has never said sorry. I've stopped waiting.
 {x} held the door for me yesterday. I went round.
 My tooth's settled. {x} asked if I was eating.`,
   'death.cells': `
 {x} died in there. They told me at the hatch.
 They gave me {x}'s belt and a form.
-{x}'s dead. They say {he} was ill. {He} wasn't ill.
+{x} is dead. They say {he} was ill. {He} wasn't ill.
 I took {x} some bread. They said {he} won't need it.
 They called me up to sign. It was for {x}. {He}'s dead.
 I came to bring {x} socks. They gave me {his} shoes.
@@ -192,40 +192,40 @@ They've arrested {x}.
 The police came for {x} last night.
 They've got {x}. Two of them, up the stairs.
 They took {x} away. In front of everybody.
-{x}'s been arrested. I saw the lamp go past.
+{x} has been arrested. I saw the lamp go past.
 {x} was arrested. They let {him} get {his} shoes.
 They came for {x}. I heard the boots.
 *They took {x}.
 *The police have got {x}.
 {x} got into the lorry by {himself}. They let {him}.
 They went past two doors and knocked at {x}'s.
-{x}'s in the cells. Since last night.
+{x} is in the cells. Since last night.
 Three of them for {x}. Three!
-{x}'s gone with the guards. {He} was carrying {his} hat.
+{x} is gone with the guards. {He} was carrying {his} hat.
 They took {x} out of the queue. We all moved up one.
 I met {x} on the stairs. There was one of them on each arm.
 They've arrested {x}. I heard the boots and turned over.
-{x}'s been taken in. Don't go up there today.
+{x} has been taken in. Don't go up there today.
 It was {x} they wanted. They had a list, with one name on it.`,
   'death.first': `
 {x} died last night.
-{x}'s dead. Did you know?
+{x} is dead. Did you know?
 {x} died. I thought you'd have heard.
-{x}'s dead. They've taken the card back.
+{x} is dead. They've taken the card back.
 They carried {x} out this morning. {He}'s dead.
 We've lost {x}.
-{x}'s dead, {l}. Sit down.
+{x} is dead, {l}. Sit down.
 *{x} died.
-*{x}'s dead. I'm not supposed to say.
+*{x} is dead. I'm not supposed to say.
 {x}'s name's been crossed out. It was {him}, last night.
 {x} died. They've sent for the cart.
 You won't need to save a place for {x}. {He}'s dead.
 They rang the bell once. It was for {x}.`,
   'escape.first': `
-{x}'s out. Through the drain, under the fence.
+{x} is out. Through the drain, under the fence.
 {x} wasn't there this morning. {He}'s out, past the fence.
 {x} got out last night. By the drain, under the fence.
-{x}'s past the fence. They found {his} scarf in the drain.
+{x} is past the fence. They found {his} scarf in the drain.
 {x} went by the drain last night. It goes under the fence.
 They've counted twice. {x} got out under the fence.
 {x}'s bed was made. {He}'s got out, under the fence.`,
@@ -234,7 +234,7 @@ They've counted twice. {x} got out under the fence.
 The machine caught {x}. Did you hear?
 {x} was hurt this morning. They had to stop the line.
 It was the press. {x} was on it.
-{x}'s hurt. Somebody switched the lamp off too soon.
+{x} is hurt. Somebody switched the lamp off too soon.
 They carried {x} out on a door.
 You can hear it's stopped. {x} got caught in it.`,
   'attack.first': `
@@ -256,20 +256,20 @@ There's a loose plank behind the depot. That's all.
 I've got something under my coat. Pull the blanket across.`,
   'theft.told.first': `
 I saw {x} take a sack.
-{x}'s been stealing from the depot. I saw it.
+{x} has been stealing from the depot. I saw it.
 {x} had bread under {his} coat. Two loaves.
 Somebody's taking flour, and it's {x}.
 {x} came out with a sack. I was on the stairs.
 There's flour all the way up to {x}'s door.
 {x} says it's laundry. Laundry doesn't leave a trail.
-Do you know what {x}'s carrying home at night? Bread.
+Do you know what {x} is carrying home at night? Bread.
 Two sacks short, and {x} had the late shift.
 {x}'s bucket's got a lid on it now. Why's that?
 I helped {x} with a bag. That wasn't coal.
 {x} left a loaf on the step. {He} came back for it, running.
 I was behind {x} at the depot. That coat was fuller after.
-You can smell it from here. {x}'s baking.
-{x}'s been in the store after hours. I saw the light.`,
+You can smell it from here. {x} is baking.
+{x} has been in the store after hours. I saw the light.`,
   'hoard.first': `
 I've put some bread behind the stove. For later.
 There's flour under that board. Nobody's to know.
@@ -396,7 +396,7 @@ They took {x}. I was sewing {his} button on.
 They came up for {x}. I opened the door to them.
 They took {x} while I was at the pump.
 They've arrested {x}. I'd told {him} to wear the other coat.
-{x}'s been taken. The supper's still on the stove.
+{x} has been taken. The supper's still on the stove.
 They knocked and asked for {x}. I said {he} was asleep.
 They've taken {x}. {His} bed was still warm.
 They came for {x}. We were in the middle of cards.
@@ -409,30 +409,30 @@ They've got {x}. {He} told me to finish my soup.
 They took {x}. I ran down after them in my socks.
 They've taken {x}. {He} left me {his} watch.
 They came for {x} at five. {He} was already dressed.
-{x}'s been arrested. The door's still open. I can't shut it.
+{x} has been arrested. The door's open. I can't shut it.
 They took {x}. {He} had the bread card on {him}.
 They've got {x}. I'd only just got {him} to eat something.
 They've arrested {x}. One of them wiped his feet.`,
   'death.first.bed': `
 {x} died last night. I thought {he} was asleep.
-{x}'s dead. I went in to wake {him}.
-{x}'s dead. I'd only gone down for water.
+{x} is dead. I went in to wake {him}.
+{x} is dead. I'd only gone down for water.
 {x} died. We'd had words the night before.
 {x} died this morning. {His} socks are still on the line.
-{x}'s dead. I haven't told the others yet.
+{x} is dead. I haven't told the others yet.
 {x} died. {He} wanted the window open.
 {x} didn't wake up. I'd made {him} tea.
 *{x} won't wake up. They've put a cloth on.`,
   'death.first.kin': `
-{x}'s dead. A man I don't know came up to tell me.
-{x}'s not coming home. They told me at the gate. {He}'s dead.
-{x}'s dead. {He} went out without {his} scarf.
+{x} is dead. A man I don't know came up to tell me.
+{x} is dead. They told me at the gate. Not coming home.
+{x} is dead. {He} went out without {his} scarf.
 {x} died. I'd peeled one for {him} as well.
 *{x} died. They sent me out.
-{x}'s dead. I signed for {his} boots.
+{x} is dead. I signed for {his} boots.
 {x} died. They'd already folded {his} coat.
-They say {x}'s dead. I said, no, {he}'s on the late shift.
-{x}'s dead. Somebody ran all the way to tell me.
+They say {x} is dead. I said, no, {he}'s on the late shift.
+{x} is dead. Somebody ran all the way to tell me.
 {x} died. It was somebody else's shift.`,
   // From the one who was told.
 };
