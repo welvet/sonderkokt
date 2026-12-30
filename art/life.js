@@ -71,7 +71,7 @@ export function doorsteps(roof, letter, H, D, uz, U) {
     if (s !== 4) for (const q of [0, 1]) roof.box(x + 0.72 + q * 0.2, y + 0.05, z + 0.18, 0.12, 0.13, 0.3, s % 2 ? 'black' : 'woodDark', { ry: 0.15 * q, cut: false }); if (s === 1 || s === 5) roof.box(x + 1.12, y + 0.05, z + 0.2, 0.09, 0.09, 0.2, 'coatBrown', { cut: false });
     if (s % 3 === 0) { const X = x + 1.02; roof.pipe([[X, y + 1.95, z - 0.1], [X, y + 1.95, z + 0.24], [X, y + 2.75, z + 0.24]], 0.08, 'rust'); roof.cyl(X, y + 2.75, z + 0.24, 0.13, 0.08, 'metalDark', { seg: 6 }); roof.box(X, y + 1.75, z, 0.4, 0.4, 0.04, 'patch', { cut: false }); }
     if (s === 2) roof.box(x, y + 0.02, z + 0.02, 1.02, 1.95, 0.05, cloth[(n + i) % 7], { cut: false }); if (s === 4) roof.box(x + 0.02, y + 0.3, z, 0.8, 0.7, 0.05, 'patch', { rz: 0.06, cut: false });
-    if (s === 6) { roof.cyl(x - 0.72, y, z + 0.25, 0.16, 0.24, 'rust', { seg: 6 }); roof.ball(x - 0.72, y + 0.36, z + 0.25, 0.15, n % 2 ? 'dead' : 'leaf'); }
+    if (s === 6) { roof.cyl(x - 0.72, y, z + (low ? 0.25 : 0.12), 0.16, 0.24, 'rust', { seg: 6 }); roof.ball(x - 0.72, y + 0.36, z + (low ? 0.25 : 0.12), 0.15, n % 2 ? 'dead' : 'leaf'); }
   }
   if (letter === 'A') { roof.box(0.8, 2.05, f + 0.45, 2.6, 0.06, 1.1, 'rust', { rx: 0.22, cut: false }); for (const x of [-0.4, 2]) roof.box(x, 0, f + 0.9, 0.09, 1.95, 0.09, 'rib', { cut: false }); } // a lean-to
   if (letter === 'B') for (const [x, c] of [[-2.1, 'coatBrown'], [0.8, 'shawl'], [3.2, 'sack']]) roof.box(x, H + 0.12, f, 1, 0.78, 0.05, c, { cut: false }); // blankets over the railing

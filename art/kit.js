@@ -14,6 +14,24 @@ function block(w, h, d, c, b, tw, td) {
   const t = (rings.length - 1) * 8; for (let i = 1; i < 7; i++) idx.push(t, t + i, t + i + 1, 0, i + 1, i); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 
+// Two faces in one plane flicker. Of two shapes that end in the same plane and overlap there, the later one grows by a hair, so that what
+// was put on top stays on top. Only upright shapes: whoever tilts one has to keep the distance by hand (node play/measure.mjs faces).
+export const HAIR = 0.004;
+function apart(parts) {
+  const cells = new Map(), box = new THREE.Box3(), size = new THREE.Vector3(), pivot = new THREE.Matrix4(), out = parts.filter(p => p.g.type !== 'IcosahedronGeometry' && p.g.type !== 'TorusGeometry').sort((a, b) => a.n - b.n);
+  for (const p of out) {
+    const E = p.m.elements, along = i => [0, 1, 2].filter(j => Math.abs(E[i * 4 + j]) > 1e-6), up = along(1).join() === '1' && !along(0).includes(1) && !along(2).includes(1), square = [0, 1, 2].every(i => along(i).length === 1); if (!up && !square) continue;
+    if (!p.g.boundingBox) p.g.computeBoundingBox(); box.copy(p.g.boundingBox).applyMatrix4(p.m); const lo = box.min.toArray(), hi = box.max.toArray();
+    for (const [axis, side] of square ? [[1, 1], [0, 1], [0, -1], [2, 1], [2, -1]] : [[1, 1]]) {
+      const [a, b] = [0, 1, 2].filter(i => i !== axis), key = v => `${axis}${side}${Math.floor(v / 0.05)}`; let v = side > 0 ? hi[axis] : lo[axis]; const was = v;
+      const near = () => [-0.05, 0, 0.05].flatMap(d => cells.get(key(v + d)) || []).find(q => (Math.abs(q.v - v) < HAIR * 0.95 || (side * (was - q.was) > (p.flat && axis === 1 ? -1e-6 : 1e-4) && side * (v - q.v) < HAIR * 0.95)) && q.lo[a] < hi[a] - 1e-3 && q.hi[a] > lo[a] + 1e-3 && q.lo[b] < hi[b] - 1e-3 && q.hi[b] > lo[b] + 1e-3);
+      for (let q = near(), i = 0; q && i < 60; q = near(), i++) v = q.v + side * HAIR;
+      if (v !== was) { const fix = side > 0 ? lo[axis] : hi[axis], k = (v - fix) / (was - fix), t = [0, 0, 0], sc = [1, 1, 1]; t[axis] = fix * (1 - k); sc[axis] = k; p.m = pivot.makeScale(...sc).setPosition(...t).clone().multiply(p.m); if (side > 0) hi[axis] = v; else lo[axis] = v; }
+      const c = key(v); if (!cells.has(c)) cells.set(c, []); cells.get(c).push({ v, was, lo, hi });
+    }
+  }
+}
+
 export class Kit {
   constructor(look) { this.look = look; this.parts = { solid: [], glow: [], glass: [] }; this.m = new THREE.Matrix4(); this.n = 0; }
   // Everything added inside fn is moved to x,y,z and turned by ry.
@@ -37,7 +55,8 @@ export class Kit {
   // Letters built from small blocks, facing +z.
   letters(text, x, y, z, size, color) { [...text].forEach((ch, i) => (FONT[ch] || []).forEach((row, j) => [...row].forEach((on, k) => { if (on !== ' ') this.box(x + (i - (text.length - 1) / 2) * size * 4.2 + (k - 1) * size, y + (4 - j) * size, z, size * 1.02, size * 1.02, size * 0.5, color, { edge: false }); }))); return this; }
   build() {
-    const group = new THREE.Group(), shade = this.look.shade, v = new THREE.Vector3(), nm = new THREE.Vector3(), col = new THREE.Color();
+    apart([...this.parts.solid, ...this.parts.glow]);
+    const group = new THREE.Group(); group.userData.parts = this.parts; const shade = this.look.shade, v = new THREE.Vector3(), nm = new THREE.Vector3(), col = new THREE.Color();
     for (const [kind, parts] of Object.entries(this.parts)) { if (!parts.length) continue;
       const pos = [], nor = [], color = [], index = [];
       for (const { g, m, color: c, flat, n } of parts) {
@@ -76,8 +95,9 @@ export class Building {
   light(x, y, z, kind = 'lamp', power = 1, reach = 8) { const l = this.look[kind]; if (l) this.lights.push([x, y, z, l[0], l[1] * power, reach]); return this; }
   // One wall. side is N, E, S or W; holes are { x, w, from, to } along the wall, seen from outside. A hole from the floor is a door
   // (ajar: true leaves it standing open); any other is a window (lit: false for a dark one, bars, frame).
+  // Walls to the sides stand a hair higher, so that nothing flickers where two meet at a corner.
   wall(side, { x = 0, z = 0, y = 0, len, h, out = 'wall', inn = 'innerGrey', holes = [], low = 0.4, t = 0.22, top, ribs = true, base = 'wallDark', door = 'woodDark', trim = 'trim' }) {
-    const ry = { S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 }[side], kit = fn => { const k = new Kit(this.look); k.at(x, y, z, ry, () => fn(k)); return k.build(); }, make = H => kit(k => {
+    const ry = { S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 }[side], kit = fn => { const k = new Kit(this.look); k.at(x, y + ('EW'.includes(side) ? 0.014 : 0), z, ry, () => fn(k)); return k.build(); }, make = H => kit(k => {
       const cuts = [...holes].sort((a, b) => a.x - b.x); let at = -len / 2;
       const run = (a, b, y0, y1) => { if (b - a < 0.01 || y1 - y0 < 0.01) return; const w = b - a, c = (a + b) / 2; k.box(c, y0, t * 0.2, w, y1 - y0, t * 0.6, out); k.box(c, y0, -t * 0.3, w, y1 - y0, t * 0.4, inn); if (y0 === 0 && base) k.box(c, 0, t * 0.5, w, Math.min(y1, 0.32), 0.07, base, { edge: false }); if (y1 >= H - 0.01) k.box(c, y1, 0, w, 0.05, t + 0.02, 'cap', { flat: true, edge: false }); };
       for (const o of cuts) { const f = o.from || 0; run(at, o.x - o.w / 2, 0, H); run(o.x - o.w / 2, o.x + o.w / 2, 0, Math.min(H, f)); if (H > o.to) { run(o.x - o.w / 2, o.x + o.w / 2, o.to, H); k.box(o.x, o.to, t * 0.5, o.w + 0.2, 0.1, 0.12, trim, { edge: false }); if (f) k.box(o.x, f - 0.1, t * 0.5, o.w + 0.24, 0.1, 0.18, trim, { edge: false }); else for (const s of [-1, 1]) k.box(o.x + s * (o.w / 2 + 0.05), 0, t * 0.5, 0.1, o.to, 0.12, trim, { edge: false }); } at = o.x + o.w / 2; }
@@ -99,7 +119,7 @@ export class Building {
   }
   // Four walls round a room of w by d centred on x,z.
   walls4(w, d, h, o = {}) { const { x = 0, z = 0, holes = {}, tops = {}, ...rest } = o; for (const [s, len, dx, dz] of [['S', w, 0, d / 2], ['N', w, 0, -d / 2], ['E', d, w / 2, 0], ['W', d, -w / 2, 0]]) this.wall(s, { ...rest, len: len + 0.2, h, x: x + dx, z: z + dz, holes: holes[s], top: tops[s] }); return this; }
-  done(x = 0, z = 0, ry = 0) { this.site = [x, z, ry]; this.solids = [this.k, this.e].flatMap(k => k.parts.solid.map(({ g, m }) => { if (!g.boundingBox) g.computeBoundingBox(); return g.boundingBox.clone().applyMatrix4(m); })); this.g = {}; for (const n of ['k', 'e', 'roof', 'lit', 'dark', 'elit', 'edark', 'rlit', 'rdark']) this.group.add(this.g[n] = this[n].build());
+  done(x = 0, z = 0, ry = 0) { this.site = [x, z, ry]; this.solids = [this.k, this.e, this.roof, ...this.walls.map(w => ({ parts: w.full.userData.parts }))].flatMap(k => k.parts.solid.map(({ g, m }) => { if (!g.boundingBox) g.computeBoundingBox(); return g.boundingBox.clone().applyMatrix4(m); })); this.g = {}; for (const n of ['k', 'e', 'roof', 'lit', 'dark', 'elit', 'edark', 'rlit', 'rdark']) this.group.add(this.g[n] = this[n].build());
     this.group.position.set(x, 0, z); this.group.rotation.y = ry; this.group.updateMatrixWorld(true); for (const w of this.walls) w.n.applyAxisAngle(new THREE.Vector3(0, 1, 0), ry); this.show(new THREE.Vector3(1, 0, 1)); return this; }
   // toCamera is the flat direction from the district to the camera.
   show(toCamera = this.to) { this.to = toCamera; const { open, on, g } = this; for (const w of this.walls) { const near = open && w.n.dot(toCamera) > 0.1; w.full.visible = !near; w.lower.visible = near; w.glass.visible = open && !near; w.lit.visible = !open && on; w.dark.visible = !open && !on; }
