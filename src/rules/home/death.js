@@ -1,4 +1,4 @@
-import { push, event, say, eff, attach, detach, has, witnesses, pick } from '../../api.js';
+import { push, event, say, eff, attach, detach, has, witnesses, pick, homeOf } from '../../api.js';
 import { P, he, his, him, Cap, call, Call, others, here, adult, child, old, warm, warmer, most, isKin, depHunger, store, tie } from './_h.js';
 
 // What the survivor cannot put down. One each, the heaviest first.
@@ -13,6 +13,9 @@ const haunt = (w, p, d, e) => {
   if (p.unopened === d.id) { push(p, 'shame', 0.45, e.id); return `Had not opened the door when ${d.name} climbed the stairs.`; }
 };
 const HIDEABLE = ['hunger', 'illness', 'grief', 'wasting'];
+// Nobody outside the home knows of this death yet: d.kept is { by: null } until the morning, when the family reports it or hides it.
+// What others could see (in the street, at work, in the clinic, in the cells) is known at once and cannot be hidden.
+const unknown = (w, d, e) => HIDEABLE.includes(e.how) && e.place === homeOf(w, d) && !has(w, `household:${d.household}`, 'dead-card') && others(w, d).some(adult);
 const bury = (w, d, ev, late) => {
   const near = w.people.filter(q => here(q) && q !== d && (q.household === d.household || isKin(q, d))), came = w.people.filter(q => here(q) && q.t.age > 9 && !near.includes(q) && (warm(q, d) > 0.3 || near.some(n => warm(q, n) > 0.4)) && eff(q, 'compassion') - 0.4 * q.s.fear - 0.3 * q.s.fatigue > 0.2);
   const e = event(w, 'burial', { about: d.id, pub: true, causes: [ev], label: `${d.name}'s burial`, late: !!late }), head = most(near.filter(adult), q => warm(q, d)) ?? near[0];
@@ -34,16 +37,16 @@ export default [
       if (d.less && to) { push(to, 'shame', 0.3, c.ev); push(to, 'grief', 0.15, c.ev); } if (c.for === 'self') warmer(f, d, -0.3); }
     if (d.keep) { const q = most(w.people.filter(q => here(q) && isKin(q, d) && !q.keep), q => warm(q, d)); if (q) { q.keep = d.keep; say(w, q, q.household === d.household ? `Put ${d.name}'s ${d.keep} away where the others would not have to see it.` : `Took ${d.name}'s ${d.keep} home and could not find a place to put it.`, e.id, 3); d.keep = null; } }
     if (e.how === 'cell') { for (const q of w.people) if (here(q) && isKin(q, d) && warm(q, d) > 0.4) { attach(w, q, 'unburied', { cause: e.id }); say(w, q, `Asked at the station where ${d.name} had been buried. The guard said that was not on the form.`, e.id, 4); } }
-    else store(w).graves.push({ id: d.id, ev: e.id, day: w.day, how: e.how }); } },
+    else { if (unknown(w, d, e)) d.kept = { by: null, ev: e.id, day: w.day }; store(w).graves.push({ id: d.id, ev: e.id, day: w.day, how: e.how }); } } },
 
   { kind: 'hook', id: 'graves', phase: 'morning', run: (w, r) => { const S = store(w), now = S.graves; S.graves = [];
     for (const g of now) { const d = P(w, g.id), near = others(w, d), g0 = `household:${d.household}`;
-      const p = HIDEABLE.includes(g.how) && !has(w, g0, 'dead-card') && most(near.filter(adult), q => 0.7 * q.s.hunger + 0.5 * depHunger(w, q) + 0.4 * q.s.reserves + 0.25 * q.t.greed - 0.6 * eff(q, 'scruple') - 0.25 * q.s.fear);
-      if (p && 0.7 * p.s.hunger + 0.5 * depHunger(w, p) + 0.4 * p.s.reserves + 0.25 * p.t.greed - 0.6 * eff(p, 'scruple') - 0.25 * p.s.fear > -0.1) {
+      const p = d.kept && !has(w, g0, 'dead-card') && most(near.filter(adult), q => 0.7 * q.s.hunger + 0.5 * depHunger(w, q) + 0.4 * q.s.reserves + 0.25 * q.t.greed - 0.6 * eff(q, 'scruple') - 0.25 * q.s.fear);
+      if (p && 0.7 * p.s.hunger + 0.5 * depHunger(w, p) + 0.4 * p.s.reserves + 0.25 * p.t.greed - 0.6 * eff(p, 'scruple') - 0.25 * p.s.fear > -0.2) {
         const e = event(w, 'unreported', { actor: p.id, about: d.id, offence: 0.55, causes: [g.ev], label: `${d.name}'s unreported death`, did: () => `kept ${d.name}'s ration card and told the office nothing` }); attach(w, g0, 'dead-card', { cause: e.id }); d.kept = { by: p.id, ev: e.id, day: w.day };
         for (const q of near) attach(w, q, 'unburied', { cause: e.id }); say(w, p, `Did not report the death. Laid ${call(w, p, d.id)} in the unheated room, opened the window, and took both ration cards to the depot.`, e.id, 5);
         for (const q of near) if (q !== p && q.t.age > 6) say(w, q, child(q) ? `Was told that if anyone asked, ${d.name} was in bed with a cold.` : `${Call(w, q, p)} went on collecting ${d.name}'s bread. ${q.name} ate it.`, e.id, 4); witnesses(w, p, e, r, 0.05); }
-      else bury(w, d, g.ev); }
+      else { d.kept = null; bury(w, d, g.ev); } }
     // The room cannot stay shut for ever.
     for (const d of w.people) if (d.kept) { const p = P(w, d.kept.by), ev = d.kept.ev, n = w.day - d.kept.day, g0 = `household:${d.household}`, bread = 0.75 * w.ration; const q = here(p) ? p : others(w, d).filter(adult)[0];
       if (q && here(p) && w.food > bread) { w.food -= bread; p.stash += bread; }

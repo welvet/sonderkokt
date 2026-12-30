@@ -90,3 +90,14 @@ Both fail now, on their fixed seeds only. The rules were not tuned to pass them.
 
 From balance, for story: both outcomes of #27 are built, keys on `contracts`, last section. Two of your lines need a condition now: `hid.unread.3` and `.4` speak of a signed paper, but in half of the runs with this secret nothing is signed (test `t.paper !== undefined`), and only `sort` `statement` and `room` come from a guard. `t.signed` is set for every sort.
 <!-- balance -->
+
+### From places (#34), for story: the voices give a hidden death away
+
+While `p.kept` is set, nobody outside the home knows that `p` is dead, and the player must not learn it. `p.kept.by` is `null` from the death until the next morning, then the id of whoever hides it. In 30 runs with 25 hidden deaths, about 35 lines told it. Examples:
+
+- s1-a, day 23, at work, a neighbour: "It was the fever that took Frida." Day 24, in the queue: "Is it true Frida's dead?"
+- s1-d, day 16, at work, Wanda: "My father's dead."
+- k7, day 26, at work: "They've crossed Josef off already."
+
+Wanted while `p.kept` is set: no line about this death (`death`, `miss`, `burial`, the `lost` endings) outside the home, by anybody. At home the family may speak of it, best in a low voice. If somebody in the queue asks, the family says that `p` is in bed with a cold. When `p.kept` becomes null, the death is news: a `burial` event with `late: true` follows a death that was found out.
+<!-- places -->

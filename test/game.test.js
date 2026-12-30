@@ -64,6 +64,29 @@ test('the office counts a dead person whose death nobody reported', () => {
   const c = g.told().people[p.id]; assert.equal(c.status, 'free'); assert.deepEqual(g.order({ type: 'arrest', person: p.id }).ok, true);
 });
 
+// A family may hide a death at home. The player learns of a death once, and never of one that is still hidden.
+test('a hidden death shows nowhere until it is found out', () => {
+  let hidden = 0, found = 0; const names = Object.keys(PLAYERS);
+  for (const seed of ['s1-a', 's1-c', 's1-d', 's1-e', ...Array.from({ length: 26 }, (_, i) => `hide-${i}`)]) {
+    let w; const g = newGame(seed, { voices: x => { w = x; return { hear: () => [] }; } }), dead = new Set(), was = new Set();
+    const player = PLAYERS[names[+seed.slice(5) % (names.length + 1)]]; // nobody gives orders in the first four, and in some of the rest
+    for (let p; !p?.over;) { player?.(g); p = g.play();
+      const at = `${seed}, day ${p.day}, ${p.part}`, t = g.told(), K = w.people.filter(q => q.kept), status = new Map(t.people.map(q => [q.id, q.status]));
+      for (const e of w.ev.slice(w.partFrom)) if (e.type === 'unreported') hidden++;
+      for (const id of dead) assert.equal(status.get(id), 'dead', `${at}: ${w.people[id].name} came back`);
+      for (const [id, s] of status) if (s === 'dead' && !dead.has(id)) { dead.add(id); if (was.has(id)) found++; assert.ok(p.signs.some(s => s.kind === 'dead' && s.fresh && s.people.includes(id)), at); assert.ok(p.stays.some(s => s.person === id), at); }
+      for (const q of K) {
+        const e = w.ev.find(e => e.type === 'death' && e.target === q.id); assert.ok(e.place.startsWith('home:'), `${at}: others saw ${q.name} die`); if (q.kept.by !== null) was.add(q.id);
+        assert.equal(status.get(q.id), 'free', at); assert.deepEqual(t.people[q.id].signs, [], at);
+        assert.ok(!p.signs.some(s => s.kind === 'dead' && s.people.includes(q.id)), at); assert.ok(!p.scenes.some(s => s.kind === 'death' && s.people.includes(q.id)), at);
+        assert.ok(![...p.reports, ...t.reports].some(r => /dead|died/.test(r.text) && r.text.includes(q.name)), at);
+      }
+      const end = g.end(); assert.equal(end.counts.dead, dead.size, at); assert.ok(!end.people.some(x => w.people[x.id].kept && (x.status !== 'free' || /died/i.test(x.last))), at);
+    }
+  }
+  assert.ok(hidden > 8 && found > 0, `${hidden} hidden, ${found} found out`);
+});
+
 test('what comes back is a copy, and the screen can change nothing with it', () => {
   const a = newGame('copy'), b = newGame('copy'); for (let i = 0; i < 20; i++) { const p = a.play(), t = a.told(); walk(p, v => { if (v && typeof v === 'object') for (const k in v) if (typeof v[k] !== 'object') v[k] = 0; }); t.people.length = 0; t.rules.closed.push('hall'); b.play(); } assert.equal(J(a.told()), J(b.told()));
 });

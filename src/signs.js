@@ -11,7 +11,9 @@ export function makeSigns(w) {
     n++; const L = [], add = (kind, place, level, people = [], fresh = false) => L.push({ kind, place, people, level, fresh }), at = p => w.at?.[p.id]?.place ?? homeOf(w, p), group = (kind, items) => { const G = {}; for (const [p, place, level, fresh] of items) (G[`${place} ${level} ${fresh}`] ??= [place, level, [], fresh])[2].push(p.id); for (const [place, level, ids, fresh] of Object.values(G)) add(kind, place, level, [...new Set(ids)], fresh); };
     const now = w.ev.slice(w.partFrom).filter(e => e.pub), P = id => w.people[id], whom = e => P(e.target ?? e.about), gone = p => p.dead || p.gone;
     for (const e of now) { const p = whom(e); if (!p) continue; const place = e.place ?? at(p);
-      if (e.type === 'death' && !p.kept) dead[p.id] = { n, place }; else if (['accident', 'attack', 'crush', 'long-shift'].includes(e.type) || (e.type === 'misreading' && e.dial === 'gauge') || (e.type === 'loudest' && e.faction === 'vigil')) hurt[p.id] = { n, place }; }
+      if (e.type === 'death') { if (!p.kept) dead[p.id] = { n, place }; } else if (['accident', 'attack', 'crush', 'long-shift'].includes(e.type) || (e.type === 'misreading' && e.dial === 'gauge') || (e.type === 'loudest' && e.faction === 'vigil')) hurt[p.id] = { n, place }; }
+    // A death at home is seen when it is known outside: the morning after, or on the day the family is found out.
+    for (const p of w.people) if (p.dead && !p.kept) dead[p.id] ??= { n, place: homeOf(w, p) };
     for (const r of w.office ?? []) if (r.seen === 'hurt') hurt[r.person] = { n, place: r.place };
     for (const e of now) if (e.type === 'birth') born[e.about] = { n }; else if (e.type === 'infant-death') delete born[e.about];
     for (const [id, b] of Object.entries(born)) if (n - b.n < 10 && !gone(P(id))) add('birth', homeOf(w, P(id)), b.n === n ? 2 : 1, [+id, ...alive(w).filter(q => q.id !== +id && !q.held && q.household === P(id).household).map(q => q.id)], b.n === n);
