@@ -87,3 +87,10 @@ Cards, register and buildings do not stop it. What they show may change while th
 
 **It calls:** "They ask" and the face flash in the game, a few times and then stay lit; the name of the tab changes ("Paula is asking - Sönderkokt") and so does its icon. A desktop notification only if the player has turned it on, by a key in the game that says what it does; the browser is asked for permission at that moment and never before. No sound for now.
 <!-- lead -->
+
+**Watching is a choice.** The owner: "you can observe and look if you want, then you will learn more, but you are kinda busy with your job."
+- Everything the game asks can be answered without having watched. Nobody loses a month because of a meeting.
+- Whoever watches knows more: who whispers with whom, who carries home a whole loaf, who coughs. That helps with the next answer, and nobody says so.
+- What was not seen stays unseen. No list of what was missed, no "while you were away". At most the district shows the traces: an empty bench, a dark window.
+- What is said while the window is in the background was not heard, and is not on the card.
+<!-- lead -->
