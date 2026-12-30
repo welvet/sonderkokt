@@ -17,7 +17,7 @@ const POOL = {};
 export function parse(lines) { for (const [k, text] of Object.entries(lines)) { if (POOL[k]) throw new Error(`two pools called ${k}`);
   POOL[k] = text.split('\n').filter(Boolean).map(t => { const sign = '*+!~<'.includes(t[0]) ? t[0] : ''; return { id: t, sign, parts: t.slice(sign.length).split(' / ') }; }); } }
 // Lines for one way of speaking (lines/ways.js) join the pools they name; answers get pools of their own.
-export function parseWays(lines, names) { for (const [ks, text] of Object.entries(lines)) { const all = text.split('\n').filter(Boolean).map(t => ({ id: t.slice(2), way: names[t[0]], sign: '', parts: [t.slice(2)] })); for (const k of ks.split('|')) POOL[k] = (POOL[k] ?? []).concat(all); } }
+export function parseWays(lines, names) { for (const [ks, text] of Object.entries(lines)) { const all = text.split('\n').filter(Boolean).map(t => ({ id: t.slice(2), way: names[t[0]], any: t[0] === 'a', sign: '', parts: [t.slice(2)] })); for (const k of ks.split('|')) POOL[k] = (POOL[k] ?? []).concat(all); } }
 export const pool = k => POOL[k];
 export const pools = POOL;
 

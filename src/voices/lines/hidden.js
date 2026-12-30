@@ -108,7 +108,7 @@ Halvard? He went over the fence. Everybody knows that.`,
 They're lifting bricks at the dye works. / Which end?
 They found a man under the dye works. With a belt on.`,
   'hid.buried.4': `
-They've stopped digging. I can go the short way now.
+They've stopped digging at the dye works.
 I went through the dye works today. It's just a floor.`,
   'hid.buried.5': `
 You never saw a belt, {l}. / What belt?`,
@@ -119,8 +119,8 @@ There's only me now who takes the long way round.`,
 I still go the long way round. Not past the dye works.`,
   // A child who looks like somebody.
   'hid.cuckoo.1': `
-{x}'s hair wants cutting again. It curls if you leave it.
-I've cut {x}'s hair. It gets in the way.`,
+{x}'s got curls. Nobody else in that family has.
+I've cut {x}'s curls off. {He} looks more like us now.`,
   'hid.cuckoo.2': `
 {x} looks like somebody. I can't think who.
 Who does {x} take after? I've been trying to think.`,

@@ -300,7 +300,7 @@ They came for {x}. I thought it was for us.
 Who'll do {x}'s shift?
 Good. I'm sorry, but good.
 What had {he} done? / Nobody's asked.
-I moved my chair when they took {x}. I don't know why.
+I locked our door when they took {x}. As if that helps.
 {x} nodded to me on the way down. With a guard each side.
 It's {x} this time.
 You know who they had with them? {x}.
@@ -860,7 +860,7 @@ I told {x}. I told {him} twice.
 They want me to show them where it's written.
 Fine. I'll do as it says.`,
   mended: `
-It was a hair. One hair, in the works.
+A hair had got into the machine. One hair.
 Try the machine now. / You try it.
 Don't clap. Pass me the cover.
 I took the machine apart and looked. That's all.`,

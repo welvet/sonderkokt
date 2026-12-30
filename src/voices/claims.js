@@ -81,7 +81,7 @@ const HANDLE = {
     const n = w.people.filter(q => q.held && q.block === T.block).length;
     for (const i of near(t, r)) add('arrest.heard', i, 'any', { ...PUBLIC, days: 1, w: 2.3, x: t, slots: n > 1 ? { n } : {} });
     if (src && P(src.actor) !== T) { const i = src.actor, sorry = P(i).s.shame > 0.35 && P(i).t.compassion > 0.5; add(sorry ? 'inform.sorry' : 'inform.hypocrite', i, sorry ? 'close' : 'any', { from: 1, days: 3, w: 3, x: t, truth: sorry ? 'true' : 'lie' }); } },
-  release: (c, r) => { const { x, add, family, near, P } = c; for (const i of family(x)) add('release', i, x, { days: 2, w: 3, how: 'kin' }); add('released', x, 'close', { days: 3, w: 3.1 }); add('released', x, 'any', { from: 3, days: 4, w: 2.6 });
+  release: (c, r) => { const { x, add, family, near, P } = c; for (const i of family(x)) add('release', i, x, { days: 2, w: 3, how: 'kin', must: true }); add('released', x, 'close', { days: 3, w: 3.1, must: true }); add('released', x, 'any', { from: 3, days: 4, w: 2.6 });
     for (const i of near(x, r, 2)) add('release.heard', i, 'any', { ...PUBLIC, w: 2.1, x }); },
   questioning: c => { c.add('questioning', c.a, c.t, { w: 3 }); c.add('questioning.after', c.a, 'home', { ...NEXT, w: 2.2 }); for (const i of c.house(c.a)) c.add('questioning.home', i, c.a, { ...NEXT, w: 2.3, how: 'sees' }); },
   shield: c => { const x = c.x ?? c.t; if (x === undefined) return; c.add('shield', c.a, 'police', { w: 2.8, x, truth: 'lie', secret: true, days: 1 }); c.add('shield.told', c.a, x, { from: 1, days: 3, w: 2.4 }); },

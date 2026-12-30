@@ -202,7 +202,7 @@ Did you hear anything, before they took {x}? / Me? No.`,
 They showed me the page. That's {x}'s writing.
 {x} can't look at me. Now I know why.
 It was {x}. {v} is in there because of {x}.
-I know who it was. {x}. {He} sat on that chair.
+I know who it was. {x}. {He} ate at our table.
 {x} gave them {v}. And I thanked {him} for the bread.`,
   'nam.face': `
 I counted who knew about {v}. It was you, {l}. / Yes.
@@ -227,9 +227,9 @@ Write down {x}. {He}'ll know what it's for.
 {x} gave you my name. Here's {x}'s.
 I'm not the only one you want. {x}. Ask {him} about the bread.`,
   'nam.home': `
-You're out! / So they tell me. You look well fed.
-You're back. / Did you think I wouldn't be?
-How was it? / They knew a lot. Somebody had talked.`,
+<You're out! / So they tell me. You look well fed.
+<You're back. / Did you think I wouldn't be?
+<How was it? / They knew a lot. Somebody had talked.`,
   'nam.tell': `
 I have to tell you who gave them {v}. / I know. Go on.
 It was me. I gave them {v}. / Say that again.`,
