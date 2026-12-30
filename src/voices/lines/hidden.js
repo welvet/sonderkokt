@@ -11,12 +11,12 @@ Had a letter. My {word}'s well. He's put on weight.`,
 What did you call that dog of yours, {l}? / Why?
 Did he like beetroot, your {word}? / He hated it.`,
   'hid.letters.3': `
-He asks after the dog. We buried that dog together.
-He's hurt his wrist. That's why the writing's odd.
-He knows about our pump. I never wrote about the pump.`,
+My {word} asks after the dog. We buried that dog together.
+My {word}'s hurt his wrist. That's why the writing's odd.
+My {word} writes about our pump. I never told him.`,
   'hid.letters.4': `
-He says he might come in spring. I've aired a blanket.
-I've written back. Post it for me, would you?`,
+My {word} might come in spring. I've aired a blanket.
+I've written back to my {word}. Post it for me, would you?`,
   'hid.letters.taken': `
 No letters from my {word}. Not since they took {x}.
 There's been no post since they took {x}. Funny, that.`,
@@ -33,15 +33,15 @@ That's {x}. {He} went into the pump house for those four.
 Don't thank me. Really. Don't.
 I don't talk about the pump house. Have my place.`,
   'hid.credit.3': `
-It was up to here, that water. / Were you there?
-Four of them. The last one bit me. / Bit you?`,
+It was up to here, in the pump house. / Were you there?
+Four people in that pump house. One bit me. / Bit you?`,
   'hid.credit.4': `
 I never learned to swim, you know.
 I don't go near water, as it happens.`,
   'hid.credit.away': `
 Somebody should say who went in. It's too late for {x}.`,
   'hid.credit.out': `
-They don't let me go first any more. It's all right.`,
+They don't let me go first in the queue now. It's all right.`,
   // A wireless behind the tiles.
   'hid.radio.1': `
 That's not music. It's the pipes.
@@ -55,7 +55,7 @@ I've moved the lamp to the north side. It's for reading.
 Knock before you come in. Two knocks. I might be asleep.`,
   'hid.radio.4': `
 Rain on the coast again. Even the cough was the same.
-It's gone quiet, behind there. I leave it off now.`,
+The pipes have gone quiet. I leave them alone now.`,
   // Somebody writes reports, and does not know who reads them.
   'hid.reporter.1': `
 How do you spell your surname, {l}? / Why?
@@ -72,37 +72,37 @@ My aunt thanked me for a letter. I never wrote it.
 I don't think anybody reads them. My letters.`,
   // The table on the wall has been wrong for years, and one person saw it at the start.
   'hid.margin.1': `
-That table? It's always been that table.
-Copy it as it stands. Don't work it out.`,
+The table on the wall? It's always been that table.
+Copy the table on the wall. Don't work it out.`,
   'hid.margin.2': `
-Round it up a bit. / The table says down.
-I burned a card today. It only had sums on it.`,
+Round the flour up a bit. / The table on the wall says down.
+I checked the table on the wall. I burned my sums.`,
   'hid.margin.3': `
 How many can you feed on forty loaves? / When?
-I asked somebody about it once. They said, it's printed.`,
+I asked about that table once. They said, it's printed.`,
   'hid.margin.4': `
-I don't do the sum any more. I know what it comes to.
-If you'd seen a small mistake. Years ago. Would you say?`,
+That table on the wall is wrong. I've never said so.
+If that table had a mistake in it. For years. Would you say?`,
   // Nine steps on a card, and nobody knows what they are for.
   'hid.steps.1': `
-It's nine steps. That's all you need.
-They send for me when it sticks. I've got the card.`,
+The regulator has nine steps. They're on my card.
+They send for me when the regulator sticks. I've got the card.`,
   'hid.steps.2': `
-I did step six twice today. / Is that allowed?
-You never skip one. / Why not?`,
+I did step six on the regulator twice. / Is that allowed?
+Nine steps on the regulator. I never skip one. / Why not?`,
   'hid.steps.3': `
-What's step six for, do you think? / You're asking me?
-I did them backwards. It ran just the same.`,
+Step six on the regulator. What's it for? / You're asking me?
+I did the nine steps backwards. It ran just the same.`,
   'hid.steps.4': `
-If I lost that card, we'd be sitting in the dark.
-I've written the card out again. I still can't see it.`,
+If I lost the regulator card, we'd be sitting in the dark.
+Nine steps, and I still don't know what they're for.`,
   // Two people and a floor.
   'hid.buried.1': `
 I go the long way round to work. I like the walk.
 {x} and I don't talk. It's nothing. It's an old thing.`,
   'hid.buried.2': `
-Keep the children off that floor. It's all pipes.
-I'll sweep in there. I don't mind.
+Keep the children out of the dye works. It's all pipes.
+I'll sweep the dye works. I don't mind.
 Halvard? He went over the fence. Everybody knows that.`,
   'hid.buried.3': `
 They're lifting bricks at the dye works. / Which end?
@@ -115,6 +115,8 @@ You never saw a belt, {l}. / What belt?`,
   'hid.buried.away': `
 {x}'s in there, and they'll ask {him} about everything.
 There's only me now who takes the long way round.`,
+  'hid.buried.end': `
+I still go the long way round. Not past the dye works.`,
   // A child who looks like somebody.
   'hid.cuckoo.1': `
 {x}'s hair wants cutting again. It curls if you leave it.
@@ -136,18 +138,21 @@ What's it say? The light's bad.`,
 Where are your glasses? / At work.
 Is it good news? It looks like good news.`,
   'hid.unread.3': `
-I signed something. I said I'd read it.
-They gave me a paper. I put my name where he pointed.`,
+I signed a paper for the guard. I said I'd read it.
+The guard gave me a paper. I signed where he pointed.`,
   'hid.unread.4': `
-That's my name, isn't it? That one there?
-What did I sign, {l}? Read it slowly.`,
+That paper I signed. Nobody's said a word about it since.
+I never found out what that paper was. The one I signed.`,
+  'hid.unread.out': `
+It was {x}'s name on that paper. The one I signed.
+That paper I signed took {x} away. I never read it.`,
   // Someone was asked round a table for a name, and gave one.
   'hid.order.1': `
-It needn't be a bad name. Just a name.
-Everybody gives one, {l}. I gave one.`,
+The table wants a name from you. It needn't be a bad one.
+Everybody at the table gives a name, {l}. I gave one.`,
   'hid.order.2': `
 I was only asked who I'd seen. I'd seen {x}.
-They went round the table. It got to me.`,
+They went round the table for a name. It got to me.`,
   'hid.order.3': `
 You said they'd only talk to {x}. / Did I?
 You did well, {l}. Sit here. It's nearer the stove.`,

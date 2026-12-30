@@ -53,3 +53,20 @@ test('a foreman or captain is at least 25, or nobody at the post was on the firs
     for (const p of w.people) if (p.rank && p.t.age < 25 && !none.has(p.id)) assert.ok(p.diary.some(d => d.text.startsWith(`Was put in charge at ${p.t.age}`)), `${w.seed} ${p.name}, ${p.t.age}, ${p.post}`); }
 });
 test('everyone who speaks out in the queue leaves a claim', () => { for (const w of all) for (const e of w.ev) if (e.type === 'speak') assert.equal(e.claims?.length, 1, `${w.seed} ${e.id}`); });
+
+// After a betrayal (src/rules/after).
+const after = k => all.flatMap(w => (w.after ?? []).filter(t => t.k === k).map(t => ({ w, t })));
+test('about half of those arrested on somebody\'s word learn whose word it was, and some are wrong', () => {
+  const T = after('named'), known = T.filter(({ w, t }) => w.people[t.v].knows.some(k => k.ev === t.ev)), wrong = all.flatMap(w => w.ev.filter(e => e.type === 'mistaken'));
+  assert.ok(known.length > 0.35 * T.length && known.length < 0.75 * T.length, `${known.length} of ${T.length}`); assert.ok(wrong.length > 0);
+});
+test('every event after a betrayal has a cause that came before it', () => { let n = 0;
+  for (const w of all) for (const e of w.ev) if (e.by?.startsWith('after/')) { n++; assert.ok(e.causes.length && e.causes.every(c => w.ev[c] && c < e.id), `${w.seed} ${e.type}`); for (const x of [e.actor, e.target]) if (x !== undefined) assert.ok(w.people[x], e.type); }
+  assert.ok(n > 10 * all.length, `${n}`);
+});
+test('silence is paid for more than once, and the paying ends in several ways', () => { const T = after('price'), ends = new Set(T.map(({ t }) => t.shut).filter(Boolean));
+  const on = T.filter(({ t }) => t.n > 1 || t.shut === 'let-be').length;
+  assert.ok(T.length > 0.6 * all.length && T.length < 2.5 * all.length, `${T.length} in ${all.length} runs: a story, not the weather`); assert.ok(on > 0.6 * T.length, `${on} of ${T.length}`); assert.ok(ends.size >= 4, [...ends].join());
+  for (const { w, t } of T) if (['confessed', 'told-on', 'refused', 'beaten', 'went-in', 'let-be'].includes(t.shut)) for (const id of [t.a, t.b]) assert.ok(w.people[id].diary.some(d => d.by === 'after/again' && d.weight >= 2), `${w.seed} ${t.shut} ${w.people[id].name}`);
+});
+test('noticed bread leads somewhere, for both people', () => { const T = after('crumbs').filter(({ t }) => t.n !== undefined); assert.ok(T.length > all.length && T.length < 4 * all.length, `${T.length} in ${all.length} runs`); for (const { w, t } of after('crumbs')) if (t.n !== undefined && !t.lie && !(t.due > 23)) assert.ok(t.shut, `${w.seed} ${t.a}`); });

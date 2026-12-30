@@ -3,38 +3,38 @@
 export default {
   // LEAVE: a thing from outside, a plan for two, a night.
   'lea.want.postcard': `
-There's a dog on the pier. I only saw it last night.
+There's a dog on my postcard. I only saw it last night.
 Is that the sea? / It says so on the back.
 Look. A harbour. They've got their sleeves rolled up.
 What's that place? / It's a harbour. It's only a card.`,
   'lea.want.key': `
-It doesn't fit anything here. I've tried them all.
+This key doesn't fit anything here. I've tried.
 You've still got that key. / It's not heavy.
 What's that key for? / A door. Not one of ours.
-I oil it every week. There's a house that goes with it.`,
+I oil this key every week. There's a house goes with it.`,
   'lea.want.tram ticket': `
-"Valid until used". I haven't used it.
-What's a return? / It means you come back.
+My tram ticket's "valid until used". I haven't used it.
+What's a return ticket? / It means you come back.
 It's a return ticket. I've only used the one half.
 There was a lake. You went by tram. I've got the ticket.`,
   'lea.want.letter': `
-I've read it so often it's coming apart at the fold.
-Who wrote it? / Somebody who ran out of paper.
-It stops halfway down the page. I'd like to know the rest.
+I've read this letter so often it's coming apart.
+Who wrote that letter? / Somebody who ran out of paper.
+This letter stops halfway down. I'd like to know the rest.
 Read me that last line. / "And in the morning we". That's all.`,
   'lea.want.seed packet': `
-"Sow after the last frost." That's what it says.
-What's in it? / Nothing. It rattles a bit.
+"Sow after the last frost." It says so on the packet.
+What's in that seed packet? / Nothing. It rattles a bit.
 It's an empty packet. Look at the picture. All that yellow.
 Did you ever see a field like that? / On a packet.`,
   'lea.ask': `
-Could you be quiet for an hour? In the drain? / I could.
-There's room for two. {n} days from now. / Say when.
-I've counted the lamps. {n} days. Are you coming? / I am.
-Come with me. Through the drain. {n} days. / Yes.
-{n} days. After the second siren. Will you come? / I'll come.
-I'm not asking twice. The grate, in {n} days. / I heard you.
-I'm going out by the drain. / Not on your own, you're not.`,
+One hour in the drain and we're past the fence. / I'll come.
+There's room for two in that drain. {n} days. / Say when.
+I've counted the lamps by the fence. {n} days. Coming? / I am.
+Come out with me. Under the fence. {n} days. / Yes.
+The drain goes under the fence. {n} days. Coming? / I'll come.
+The drain, under the fence. In {n} days. / I heard you.
+I'm getting out, by the drain. / Not on your own, you're not.`,
   'lea.cost': `
 If I'm late one night, {x}'s soup is under the lid.
 You know where {x}'s warm things are? In case I'm out.
@@ -93,12 +93,12 @@ I've put the bread back on the shelf. We're staying.
 I'd have gone, you know. If {x} had come.
 {x} asked if I wanted the end of the loaf. I said no.`,
   'last.leave': `
-I've stopped looking at it. I know where it is.
-Do you still think about it? / Only when it's quiet.
-I've put it back in the lining. It's not doing any harm.
-I looked at it again tonight. I know every bit of it.
-Next winter, maybe. / You said that last winter.
-I go past the grate on my way home. It's not on my way.`,
+I've stopped looking at the {word}. We're not going.
+Do you still think about getting out? / Only when it's quiet.
+I've put the {word} back in the lining. It does no harm.
+I looked at the {word} again tonight. We're still here.
+We'll get out next winter, maybe. / You said that last winter.
+I go past the drain on my way home. It's not on my way.`,
 
   // DEBT: bread until a certain day.
   'deb.ask': `
@@ -112,7 +112,7 @@ Where's the other half? / {x} has it. {n} days, {he} said.
 I've lent {x} some bread. / And what do we eat?`,
   'deb.due': `
 I've put {x}'s bread on the shelf. Don't look at it.
-That one's owed. Eat the other half.
+That half's owed to {x}. Eat the other half.
 It's {x}'s bread tomorrow. We haven't got it.
 Don't touch that loaf. It's {x}'s.
 What do we owe {x}? / All of that.`,
@@ -294,7 +294,7 @@ Did anybody say anything about a letter? / What letter?`,
   'hus.ask': `
 It's only a bit of blood. {x} worries. / I'll say nothing.
 You'll keep this from {x}. / For how long?
-You didn't see that. / I saw it.
+You didn't see that blood. / I saw it.
 Don't tell {x}. / How long have you had that?
 Give me back that handkerchief. And not a word to {x}.`,
   'hus.asked': `
@@ -318,7 +318,7 @@ I watch {x} when {he} coughs. {He} watches me watching.
   // TIN: something left to be looked after.
   'tin.give': `
 Keep this tin for me. Don't open it. / What's in it?
-Put it behind your stove. If they search, it's yours.`,
+Put this tin behind your stove. If they search, it's yours.`,
   'tin.open': `
 It's {x}'s tin. One spoonful. Put the lid back on.
 Don't tell {x}. We'll fill it up again.`,
@@ -442,6 +442,129 @@ That's that, with {x}. Pass me the bread.`,
 {x} comes home at six now. On the dot.
 I lay for two. I always lay for two.`,
 
+  // PRICE: paid for silence.
+  'pri.ask': `
+I know what you did, {l}. Half a loaf and I don't. / Take it.
+I could tell the police about you. Or you could cut that. / Here.
+What's it worth to you, {l}? Me saying nothing? / How much?`,
+  'pri.home': `
+{x} wants bread from me. Don't ask what for.
+<Where's the other half of the loaf? / {x} has it.
+I gave {x} some bread. {He} knows something about me.`,
+  'pri.more': `
+Same again, {l}. / You said once.
+I'm still hungry, {l}. And I still know. / There's nothing left.
+It's me. You know what for. / That's the last of it.`,
+  'pri.no': `
+Go and tell the police, then. / I might.
+No more bread. Tell them what you like. / That's a pity.`,
+  'pri.refused': `
+I told {x} no more bread. {He} hasn't gone to the police.`,
+  'pri.confessed': `
+I've been paying {x} to say nothing. I've stopped now.
+I stole, and {x} knew. That's where the bread went.`,
+  'pri.told-on': `
+I've stopped paying {x}. Now I'm waiting for the police.`,
+  'pri.beaten': `
+I hit {x}. {He} won't ask me for bread again.`,
+  'pri.let-be': `
+{x} wouldn't take the bread today. I don't know why.`,
+  'pri.went-in': `
+I went to the police myself. {x} gets no more of my bread.`,
+  // CRUMBS: more bread than there should be.
+  'cru.lied': `
+Where's that bread from, {l}? / It fell off a cart.
+That's a lot of bread for one card. / I did a double shift.`,
+  'cru.told': `
+Where's that bread from, {l}? / The police gave it me.`,
+  'cru.shared': `
+That bread smells good, {l}. / Here. Half. You smelled nothing.`,
+  'cru.refused': `
+Is there a bit of that bread for me, {l}? / No.`,
+  'cru.seen-through': `
+No cart's come since the snow. {x} lied about that bread.
+{x} never earned that bread. I asked, and {he} lied.`,
+  'cru.swallowed': `
+{x} earned that bread. {He} told me. Leave {him} alone.`,
+  // What came of asking, and of the night one of them did not come.
+  'nam.let-go': `
+I asked {x} if {he} gave the name. {He} said yes. I went home.`,
+  'nam.cut': `
+I've told {x} never to stand near me. {He} gave them the name.`,
+  'nam.unmoved': `
+{x} says yes, {he} gave the name. And {he}'d do it again.`,
+  'nam.denied': `
+{x} says {he} never gave the name. {He} said it to the wall.`,
+  'nam.wrong': `
+{x} called me an informer, on the stairs. It wasn't me.`,
+  'lea.day.kept': `
+I was afraid. That's why I didn't come. / So was I.`,
+  'lea.day.cut': `
+I didn't come because I was afraid. / Stand somewhere else.`,
+  'lea.day.lie': `
+I didn't come. I fell asleep. / Is that what it was?`,
+  'ple.who': `
+Somebody signed for you. It was me. / You shouldn't have.`,
+  'bla.clear': `
+{x} went to the desk about the sacks. It was {him}. I'm clear.`,
+  'bla.own': `
+Those two sacks. It was me. / Is there any left?`,
+  'bla.own.cut': `
+Those two sacks. It was me. / Then say so at the desk.`,
+  'bla.lied': `
+Which way did those two sacks go out? / It was the scale.`,
+  // NOTHING: no more came of it, and somebody says so.
+  'noe.leave': `
+We never went, {x} and I. We don't talk about it.
+{x} and I were going to get out. We're still here.`,
+  'noe.leave.lost': `
+{x} and I were going to get out together. That's over.`,
+  'noe.debt': `
+I never got that bread back from {x}.
+{x} still owes me a loaf. I won't see it now.`,
+  'noe.debt.lost': `
+I never paid {x} back. Now there's nobody to pay.`,
+  'noe.refused': `
+{x} said no to me once, about bread. I never asked again.`,
+  'noe.refused.lost': `
+{x} asked me for bread once. I said no. {He}'s gone now.`,
+  'noe.name': `
+I never found out who gave them my name.
+Somebody gave the police my name. I'll never know who.`,
+  'noe.name.kin': `
+We never found out who gave them {x}.
+Somebody gave the police {x}'s name. Nobody's ever said who.`,
+  'noe.plea': `
+I asked them about {x}. They never answered.
+Nothing ever came back about {x}. Not even a no.`,
+  'noe.hush': `
+I knew {x} was ill. I never told anybody.`,
+  'noe.tin': `
+{x}'s tin is still behind our stove. Nobody's asked.`,
+  'noe.tin.own': `
+I left a tin with {x}. I never went back for it.`,
+  'noe.letter': `
+I've still got {x}'s letter. It was never needed.`,
+  'noe.letter.own': `
+{x} still has my letter. I'm still here, so it stays there.`,
+  'noe.ward': `
+I'm still feeding {x}. Nobody's told me when to stop.`,
+  'noe.blamed': `
+They never found out who took those two sacks.`,
+  'noe.price': `
+I'm still paying {x} to say nothing. Half a loaf at a time.
+{x} hasn't been back for more bread. I still cut it in two.`,
+  'noe.price.lost': `
+{x} knew something about me. Nobody else does now.`,
+  'noe.crumbs': `
+I never asked {x} about that bread again.`,
+  'noe.crumbs.told': `
+I know who pays for {x}'s bread. I've stopped asking.`,
+  'noe.affair': `
+{x} still says the shift ran over. I've stopped asking.`,
+  'noe.affair.lost': `
+{x} and I never said good morning in the queue. Now we can't.`,
+
   // AGAIN: what was said behind a wall, and is come back to outside.
   'eco.leave.ask': `
 Still coming? / Still coming.
@@ -544,6 +667,14 @@ I've got a letter of {x}'s. I'm to wait.`,
   'eco.says': `
 {x} left me a letter. I wish {he} hadn't.
 There was a letter from {x}. I've read it twice.`,
+  'eco.price': `
+{x} has had half my bread this week. I can't say why.
+I cross over when I see {x}. {He} always wants bread.`,
+  'eco.price.no': `
+I've stopped giving {x} bread. We'll see what {he} does.`,
+  'eco.crumbs': `
+{x} has a lot of bread lately. Have you noticed?
+See what {x} carries home? That's not one card's bread.`,
   'eco.pump': `
 We told {x} I was at the pump. {He} asked how deep it was.
 {x} wanted to know about the far pump. I made it up.`,

@@ -100,3 +100,26 @@ work, additions: event types light-crate (actor kept back part of the levy; not 
 New in `work/breaking.js`. Modifiers: `crank` (made x1.15, 5 days), `shorter-list` (levy x0.88, 8 days). Event types: `called-up` (actor takes the place of the arrested target), `by-hand`, `shorter-list`, `cell-fever`, `long-strike` (claim: ask, `stay-home`). A family leaving uses the ordinary `escape`.
 Ages: a new leader is 25 or over, unless nobody is. A line that says "years ago" needs a speaker old enough; a past sets its own limit in `init`, a small matter with `from`. Tested in `test/packs.test.js`.
 <!-- balance -->
+
+### From balance: after a betrayal (`src/rules/after/`)
+Open matters are in `w.after`: `{ k, a, b, ev, day, due, shut }`. `ev` is the deed, `shut` how it ended, empty while open. Every event has `causes`, most have `claims` and `end`.
+- `named` (v was arrested on b's word): events `slip` (a guard says it), `told-name` (a neighbour), `paper`, `face` (the informer gives it away), `mistaken` (the wrong person is believed). `t.known`, `t.who`.
+- `faced`: the one who knows asks to their face. `end`: let-go, cut, unmoved, denied, lied-to, innocent, not-believed.
+- `crumbs` (b's bread is noticed by `t.n`): event `noticed`, with `how` (ask, face, share, envy, report) and `end` (told, lied, shared, refused, envied, reported, laughed-at). A lie ends in `seen-through` or `swallowed`.
+- `price` (b pays a for silence): event `demand` with `n` and `how`, then `price-ends`: confessed, told-on, refused, beaten, went-in, let-be, payer-gone, dead, gone.
+- `heart` (a did not come, b waited): `day-after`, `end`: forgiven, cut, believed, seen-through. Shut without an event: went-alone, took-the-blame, avoided. A pact has `cold`, the id of the one who lost heart.
+- `asked` (a signed for b's release): `who-asked`, `called-due`. Ends: kin, repaid, unpaid, thanked, resented.
+- `gave` (a gave b's name in the cells): `penance` (bread to b's family), `warned`, `end`: forgiven, cut. Ends without an event: kept, too-late, known.
+- Two sacks, kept in `w.sec`: `owned-up` (desk, kept-between-them, cut), `asked-to-face` (admitted, lied).
+New keys of claims (`what`): informer, bread, cousin, shift, found, card, over, did-not-come, fever, patrol, slept, petition, thanks, only-a-friend, your-name, sacks.
+<!-- balance -->
+
+### From balance: after a betrayal, second version
+
+Fewer and heavier: about 1.4 blackmails and 2.2 noticed loaves a run.
+
+- `blackmail` needs a deed the blackmailer saw himself, less than 8 days ago, serious and not public, a target with something to give, no warmth, and want or greed. Nobody does it twice.
+- `crumbs`: the owner is fed and the one who notices is hungry. `noticed` may also close as `sold`, `gave`, `said-aloud`, `passed-on`, `lapsed` or `cells`.
+- New event `still-hungry` (actor noticed the bread, target owns it), a few days after `shared`, `refused` or `envied`. `end`: `gave`, `said-aloud`.
+- New event `told-name`: the one who noticed tells the victim whose bread it was. Its claim `name` has `what`: `informer` or `thief`.
+<!-- balance -->

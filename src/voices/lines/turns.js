@@ -63,69 +63,11 @@ I look out when there's a lorry. It's never for {x}.
 I sat there an hour about {x}. For what?
 They wrote it all down about {x}. And there {he} goes.
 {x} asked after my cough today. I'd sooner {he} hadn't.`,
-  'inform.kept': `
-Nobody's asked me who wrote about {x}.
-It was me who gave them {x}. Now you know.
-I got a loaf for {x}. One loaf.
-{x} still says good morning to me. I can't stand it.
-I keep thinking {x}'s going to ask me.
-I can hear {x} coming home. I turn the lamp down.
-If {x} asks who it was, what do I say?
-{x} held the door for me today. {He} doesn't know.`,
-  'informer.told.about': `
-It was {x} who gave them {v}.
-{x} wrote the letter about {v}.
-You know who they got {v} from? {x}.
-It wasn't the office found {v} out. It was {x}.
-{x} had white bread the week they took {v}.
-Ask {x} what {he} got for {v}.
-{x} sat in there an hour. Then they came for {v}.
-{x} gave them {v}, and still eats with us.
-That was {x}'s writing. On the letter about {v}.
-They didn't guess about {v}. {x} told them.
-{x} went up to the station the day before they took {v}.
-It was {x}. The letter about {v}. I know the hand.
-Watch what you say to {x}. Think of {v}.
-Who knew about {v}? Me, you and {x}.
-{x} gave them {v}. {He} got a warmer coat out of it.
-I saw {x} come out of there. The next day, no {v}.`,
-  'informer.faced.about': `
-It was you who gave them {v}. / Who says so?
-What did you get for {v}, {l}? A loaf?
-You wrote about {v}. I've seen the letter.
-Look at me, {l}. Did you give them {v}? / No.
-Why {v}, {l}? What did {v} ever do to you?
-I know it was you, {l}. About {v}.
-{v} used to mend your shoes, {l}.
-Did you spell it right, at least? {v}'s name?
-What were they like? When you gave them {v}? / Polite.
-Say {v}'s name, {l}. Go on. You said it to them.
-{v} thought you were a friend, {l}.
-What did you get for {v}, {l}? / Nothing. I got nothing.`,
-  'informer.faced.me': `
-It was you who wrote about me. / Who says so?
-What did you get for me, {l}? A loaf?
-They read me your letter, {l}. All of it.
-You sent me down there. You. / I had to.
-You could have come to me first, {l}.
-Did you sign it, {l}? The one about me?
-I had time to think about it. It could only be you.
-You held the door for me, {l}. The same morning.
-Look at me, {l}. No, at me.`,
-  'confession.told': `
-It was me who gave them your name, {l}.
-{l}, I wrote that letter. The one about you.
-You keep asking who told them. It was me.
-I got a loaf for your name. I've come to say it.`,
-  'confession.bread': `
-It was me who took your bread, {l}.
-The loaf you missed. That was me, {l}.
-You blamed the wrong one, {l}. I took it.`,
   'theft.quiet': `
-Nobody ever missed that sack.
+Nobody ever missed the sack I took.
 They've stopped counting. I could go again.
 I go past the depot and nobody even looks.
-That sack's gone and nobody's asked. Not once.`,
+Nobody's asked about the sack I took. Not once.`,
   better: `
 {x} ate a whole bowl today.
 {x}'s up. {He} did the stairs, both ways.
@@ -159,13 +101,6 @@ I could eat that chair.
 Who's been sitting with me? There's a dent in the bed.
 I went down for the water myself. Ask anybody.
 I've sweated through everything. Is there a shirt?`,
-  'loan.paid': `
-Here's your bread back. All of it.
-That's us even, {l}.
-I said I'd bring it. Count it if you like.
-I owed you bread. There it is.
-There. Now we can say good morning again.
-I weighed it. It's what you gave me. To the gram.`,
   'attack.quiet': `
 {x} nods to me now. After what {he} did.
 I can see out of it again. {x} walked straight past.
@@ -188,13 +123,6 @@ Everybody looks at me as if I did it to {y}.
 That's {y}'s chair I'm sitting in. I know it is.
 {y}'s pencil's still in the drawer. It's been chewed.
 They haven't changed the sign. It still says {y}.`,
-  'blackmail.about': `
-I know about {why}, {l}. I needn't, though.
-{why}, {l}. Half yours, and I forget it.
-What's it worth, {l}? If nobody hears about {why}?
-You and I both know about {why}. Bring me a loaf.
-I saw it, {l}. {why}. I've got a bad memory for soup.
-Nobody has to hear about {why}. I'm hungry, that's all.`,
 
   // The last days. Nobody knows that they are the last.
   'last.back': `
@@ -294,13 +222,13 @@ We've lost {x}.
 You won't need to save a place for {x}. {He}'s dead.
 They rang the bell once. It was for {x}.`,
   'escape.first': `
-{x}'s gone. Out through the fence.
-{x} wasn't there this morning. {He}'s got out.
-{x} got out last night. By the drain, they think.
-{x}'s over the wall. They found {his} scarf on the wire.
-{x} went last night. Nobody heard the gate.
-They've counted twice. It's {x} who's missing.
-{x}'s bed was made this morning. {He}'s got out.`,
+{x}'s out. Through the drain, under the fence.
+{x} wasn't there this morning. {He}'s out, past the fence.
+{x} got out last night. By the drain, under the fence.
+{x}'s past the fence. They found {his} scarf in the drain.
+{x} went by the drain last night. It goes under the fence.
+They've counted twice. {x} got out under the fence.
+{x}'s bed was made. {He}'s got out, under the fence.`,
   'accident.first': `
 {x} got hurt at work. It's bad.
 The machine caught {x}. Did you hear?
@@ -351,20 +279,13 @@ Look under the coal. It's in the blue tin.
 From now on, one slice in ten goes in the drawer.
 If anybody asks, there's nothing behind that brick.
 I've sewn some rice into the pillow. Don't laugh.
-When it gets bad, look inside the drum.
+There's food in the drum. For when it gets bad.
 There's a jar under the third stair. You never saw it.
 I've started a tin. It's got four crusts in it.
 Don't eat that one. It's going behind the pipe.
 I dug a hole behind the boiler. It's for potatoes.
-If I'm not here, it's in the clock.
-I'm keeping one back every day. Don't tell the children.`,
-  'loan.first': `
-Can you lend us some bread, {l}? Till the end of the week.
-Have you got a loaf to spare? I'd pay you back.
-We're out, {l}. Could you lend me something?
-I need two slices till Friday. Can you do two?
-You've got a full tin. I'm only asking for the lid.
-Could you spare some bread? You'd have it back Monday.`,
+If I'm not here, the spare bread's in the clock.
+I'm keeping a slice back every day. Don't tell the children.`,
   'promotion.first': `
 They've made me foreman. Me.
 I'm to run it from tomorrow. The whole shift.
@@ -374,6 +295,9 @@ I'm to have the keys. They gave me them in an envelope.
 Do I look like a foreman? / You look tired.
 They've put my name on the door. In chalk.
 I went in to complain, and I came out foreman.`,
+  'petition.nothing': `
+They never answered. About the bread.
+I asked them for bread, and nothing ever came back.`,
   'petition.first': `
 I'm going to write to the office about the bread.
 I've written to them. I asked for more bread.
@@ -381,7 +305,7 @@ If I ask them properly they might send more.
 I've asked them for more bread. In my best writing.
 How do you begin a letter to them? About bread?
 I'm going up to ask. They can only say no.
-I've put it in the box. One page. About the bread.
+I've put my letter in the box. One page. About the bread.
 Do you say "please" at the top or at the bottom?
 Lend me a pen. I'm going to ask them for flour.
 I've got a question for the office. It's got one word in it.
@@ -402,14 +326,6 @@ They asked if {x} had been ill. It was {why}.
 They've written that {x} died of {why}. It's near enough.
 Was it {why}, with {x}? / That's what they put.
 It was {why}, wasn't it? With {x}? I thought so.`,
-  'affair.seen': `
-{x} was at {y}'s again. With the door shut.
-I saw {x} and {y} by the pump. Laughing. In this cold.
-{x}'s got somebody. It's {y}, if you ask me.
-{x} goes up to {y}'s when the lamps go out.
-{x} walked {y} home. The long way.
-{x} has {y}'s scarf on. {He} thinks nobody knows it.
-Two cups at {x}'s. One of them was {y}'s.`,
 
   'dial.first': `
 The {dial}'s wrong. I'd swear to it.
@@ -433,7 +349,7 @@ I've got a drawer full of things that aren't mine.`,
   'last.chair': `
 I like it with less in. You can hear yourself walk.`,
   'last.trolleys': `
-They still go round by my arrows. Look at the floor.`,
+The carts still go round by my arrows. Look at the floor.`,
   'last.desk': `
 That lamp's still on over the desk. I looked.`,
   'last.dog': `
@@ -472,12 +388,6 @@ I walked past the depot with my hands out. So they'd see.
 There's half a sack left. I sit and look at it.
 I dreamt they counted. I was in the sack.
 I could stop now. I keep saying that.`,
-  'last.pair': `
-I won't be late tonight. I said I won't.
-You didn't ask where I was. / No.
-You've still got your coat on. / So have you.
-Do you want the wall side tonight?
-I'll be in tonight. You can put the lamp out.`,
 
   // Said by somebody of the same home. What the two are to each other shows in what was going on, not in a label.
   'arrest.first.kin': `
@@ -525,9 +435,4 @@ They say {x}'s dead. I said, no, {he}'s on the late shift.
 {x}'s dead. Somebody ran all the way to tell me.
 {x} died. It was somebody else's shift.`,
   // From the one who was told.
-  'escape.knew': `
-{x}'ll be past the wall by now. If {he} kept left.
-I said goodnight to {x} as if it was any night.
-I know nothing about {x}. That's what I'm telling them.
-{x} said not to wait up. So I'm not waiting up.`,
 };

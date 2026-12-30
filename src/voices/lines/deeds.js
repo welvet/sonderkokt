@@ -158,42 +158,12 @@ Is this for me? / Well, it's not for the wall.
 I can't pay you for this. / I know.
 Have you eaten, though? / Take it.
 I'll bring the cloth back.`,
-  loan: `
-Two loaves. I'm writing it down.
-Till when? / Till I've got it.
-It's one loaf, {l}. I'm not marrying you.`,
-  'loan.ask': `
-Just till the end of the week.
-You'll have it back, {l}. On my mother.
-I hate asking. / Then don't. Here.
-Don't tell anyone I came.
-You couldn't make it two?`,
-  refusal: `
-I would if I had it.
-I've got nothing, {l}. Honestly.
-Shut the door. You're letting the heat out.
-Ask {x}. {x} is eating.
-Not this time.
-I can't, {l}. There's {n} of us in here.`,
-  'refused.after': `
-I'll not ask {x} again.
-{x} had bread on the table. I could see it.
-I stood there like a coat stand.`,
-  'owes.after': `
-About that bread, {l}. / I know.
-I'm not asking. I'm only saying we're out.
-You said by now.
-I've brought you half. / It was two.
-Did you think I'd forget?
-You said till Friday. Which Friday?
-I don't like asking. / Then don't.
-You crossed the yard when you saw me. Over bread?`,
   pawn: `
 How much for {thing}?
 Do you want {thing}? I'm not using {it}.
 It's worth more than that. / Not this winter.
 Take {thing} before I change my mind.
-You'll look after {it}, won't you?
+Look after {thing}, won't you?
 Don't haggle, {l}. Just tell me what you've got.
 How much for {thing}? / Half a loaf.
 Hold {it}. {thing}. Feel the weight.`,
@@ -263,54 +233,6 @@ It was {x}. I'd swear to it.
 I saw {x} by the fence. It was dark, but I saw.
 It could have been {x}. Put {x}.
 {x} did it. You can say I was with you.`,
-  'inform.police': `
-There's another one about {x}.
-Is it true? / It's signed.
-Who's this from? / A friend of {x}'s.
-{x}? I went to school with {x}.
-Put it with the others.
-It's always the same people who write.`,
-  'inform.hypocrite': `
-Who'd do a thing like that?
-Poor {x}. What did they want with {him}?
-I heard. Terrible.
-Somebody must have said something.
-I hardly know {x}.
-I hope it wasn't anyone from this stair.
-Take {x}'s lot some soup. Don't say it's from me.
-Did they find anything? At {x}'s?`,
-  'inform.sorry': `
-I only told them what I saw.
-I thought they'd talk to {him}. Just talk.
-They said nobody would be taken.
-Would you go up and see if they need anything?`,
-  'informer.told': `
-It was {x} who gave them the name.
-Watch what you say when {x} is about.
-{x} had white bread last week. Work it out.
-Don't sit next to {x}.
-{x} was at the station. I saw {him} go in.
-You remember who came to see us that week? {x}.
-Ask {x} how they knew.
-I'd change the subject when {x} comes in.
-{x} got a new blanket. Did you get a new blanket?
-It wasn't the office found out. It was {x}.
-{x} writes a lot, for someone with nobody to write to.
-Say something about the weather if {x} asks.
-Don't tell {x} anything you'd mind hearing read out.
-{x} goes up to the station with nothing and comes back fed.`,
-  'informer.faced': `
-It was you, {l}. / What was?
-I know who told them.
-Look at me and say it wasn't you. / It wasn't.
-How much bread did you get for it?
-You've eaten at my table, {l}.
-Don't come to ours again, {l}.
-Did you sign it, {l}? With your whole name?
-I'm not angry. I want to know what you said.
-Move over. I'm not standing next to you.
-They read it out to me. Your spelling's terrible.
-You could have come to me first, {l}.`,
 
   // The police
   'arrest.police': `
@@ -487,31 +409,8 @@ I said you were with me. Remember that.
 We played cards. You lost.
 You owe me an evening, {l}.
 If they ask, you were with me till ten.
-I've said it now. So you say it too.
+I told the police you were with me. So say it too.
 I told them you were ill. So cough.`,
-  blackmail: `
-I won't say anything. We're friends.
-Half. Every time.
-You've got a nice stove, {l}.
-I'd hate to have to remember it.
-I was up late that night. I'm a light sleeper.
-Does {x} know? / Know what?
-It's not a lot to ask. Considering.`,
-  'blackmail.after': `
-If {x} knocks, I'm out.
-I'll be short this week. Don't ask me why.
-{x} wants something for keeping quiet. Again.
-Don't open to {x}. Say I'm asleep.
-I gave {x} my sugar. {He} wants the bread as well.
-If {x} asks, I've got nothing left. It's nearly true.
-{x} smiled at me on the stairs. That's another loaf.
-I'll pay {x} on Friday. What else can I do?`,
-  'blackmail.home': `
-What did {x} want? / To borrow a pan.
-You're giving {x} our bread? Why? / I owe {him}.
-You've gone white. / It's the stairs.
-Who's {x} to you? / Nobody.
-{x} knocked again. {He} said you'd know.`,
 
   // Asking the office
   petition: `
@@ -546,26 +445,26 @@ If there's two of us they can't lose it.
 You talk. I'll stand next to you.
 Not me first. You're older.`,
   ignored: `
-Did they answer? / They've got it.
+Did they answer about the bread? / They've got it.
 Nothing. Not even a no.
 I'll write again. Maybe they lost it.
-It's with the office. That's what they said.
+My letter's with the office. That's what they said.
 What did they say? / Who?
 I asked at the hatch. He'd never heard of me.
-I should have put it differently.
+I should have put that letter differently.
 Next time I'm not saying please.
 How long does it take to say no?
 Don't bother. I bothered.
-Three days for that? For nothing?
-It's still in the box. I can see the corner of it.
+Three days waiting for an answer. Nothing.
+My letter's still in the box. I can see the corner.
 Nothing. Not even a no.
 I looked in the bin outside. Mine wasn't in it.`,
   granted: `
-They said yes. / To what?
-Look. It's stamped.
+They said yes to the bread. / They did?
+Look. They've stamped it. More bread.
 An extra loaf. I only had to ask.
 Smell it. No, before you cut it. Smell it.
-I got an answer. A real one.
+I got an answer about the bread. A real one.
 Somebody read it, {l}. Somebody sat and read it.
 Put it on the table where I can see it.
 Who do I thank? / Don't. They'll check.`,
@@ -579,19 +478,19 @@ There's sicker than {x} on this stair.`,
   // Saying it out loud
   speak: `
 We're all hungry. Say it!
-Does nobody else see it?
+Does nobody else see how small that loaf is?
 Who's eating? Somebody's eating.
-!I'll say it if you won't.
+!We're hungry! There. I've said it.
 Ask them what's in the depot. Go on, ask them!
 You're all thinking it. I can see you thinking it.
-They cut it and they cut it.
+They cut the bread, and then they cut it again.
 Why are we whispering?
 My mother wouldn't have given this to a pig.
 Don't shush me. I've been shushed.
-Let one of them come and stand in this.
-I've done the sums. It doesn't come out.
+Let the office come and stand in this queue.
+I've done the sums on the bread. It doesn't come out.
 If I'm wrong, tell me I'm wrong.
-Look at it. Hold it up. You can see through it.
+Hold that slice up. You can see through it.
 I worked eleven hours for this. This!
 They can hear us. Good. I want them to.
 Who here has eaten today? Hands up. Go on.
@@ -615,8 +514,8 @@ I wish I'd said it. No, I don't.
 {x} said it out loud. In the queue. We looked at our feet.
 Did you hear {x}? I'd forgotten you could shout.`,
   strike: `
-Put it down. We're stopping.
-{n} of us. Count.
+Put your tools down. We're stopping.
+{n} of us have stopped work.
 Nobody goes in. Nobody.
 What do we do now? / We sit here.
 Who's going to tell them? / They'll notice.
@@ -710,9 +609,9 @@ I've mended your chair. It's outside the door.
 I can't give it back. I can carry your water.`,
   'amends.found': `
 Somebody's left bread on the step.
-Did you put this here? / No.
-There's no note. / There wouldn't be.
-Is it a trick? / It's a loaf.`,
+Did you put that bread on our step? / No.
+There was a loaf on the step. No note.
+Is that loaf on the step a trick? / It's a loaf.`,
 
   // Illness and death
   cough: `
@@ -799,9 +698,9 @@ I'm not blaming {y}. I'm not.
 They looked at my tongue and gave it to {y}.
 I counted. There were two. {y} got one of them.`,
   nodose: `
-They hadn't got any. / They had some yesterday.
+The clinic hadn't got any. / They had some yesterday.
 I stood two hours for an empty cupboard.
-They gave me a leaflet.`,
+I asked for medicine. They gave me a leaflet.`,
   accident: `
 Switch it off! Switch it off!
 Somebody get a door. We'll carry {him} on a door.
@@ -890,20 +789,12 @@ Which way round? / I don't think it matters.
 We've got twenty minutes. Then it's work.`,
 
   // Leaving
-  'pact.out': `
-Bring nothing heavy.
-Can you walk all night?
-If I stop, keep going.
-Not here. By the bins.
-Which shoes? / The ones you'd run in.
-How do we know when? / I'll cough twice.
-Say it back to me. / Drain, left, left, straight on.`,
   'escape.kin': `
 {x}'s bed is cold.
 {He} took the good boots.
 Did {x} say anything to you? / No.
 They'll be up here asking. What do we say?
-There's a note. / Burn it.
+{x} left a note. / Burn it.
 {x} folded the blanket. {He} never folds it.
 *Did {x} forget us?
 {x} left the good knife out. On purpose, I think.
@@ -927,10 +818,10 @@ Look at {x}'s hands. That's from the wire.`,
 
   // The machines
   misreading: `
-The slip said it was fine.
+The slip off the {dial} said it was fine.
 It's printed. I can't argue with print.
-I did what it said. I always do what it said.
-Read it yourself. There. That's what it says.
+I did what the {dial} said. I always do.
+Read the {dial} yourself. There. That's what it says.
 Who checks the machine? / The machine.`,
   'misreading.scale': `
 I took nothing. Weigh me.
@@ -951,9 +842,9 @@ They're not thirsty. They're burnt.`,
   understood: `
 That number's wrong, {l}. / It's printed.
 Do it by hand once. Just once. Then look.
-I've checked it four times. It's not me.
-It didn't use to say that.
-How long has it been doing this?`,
+I've checked the {dial} four times. It's not me.
+The {dial} didn't use to say that.
+How long has the {dial} been wrong?`,
   silence: `
 Did you notice anything? / No.
 I'm sure it's nothing.
@@ -970,9 +861,9 @@ They want me to show them where it's written.
 Fine. I'll do as it says.`,
   mended: `
 It was a hair. One hair, in the works.
-Try it now. / You try it.
+Try the machine now. / You try it.
 Don't clap. Pass me the cover.
-I just took it apart and looked. That's all.`,
+I took the machine apart and looked. That's all.`,
   'mended.heard': `
 {x} fixed it. {x}, of all people.
 It's never sounded like that. / That's how it should sound.
@@ -1008,8 +899,8 @@ I was home by nine. Weren't I?
 Leave the lamp off.`,
   'sabotage.heard': `
 Who'd wreck a turbine in winter?
-They found a spanner in it.
-That wasn't wear. I've seen wear.
+They found a spanner in the turbine.
+Somebody broke that turbine. It didn't wear out.
 Good. / Good? We'll freeze.`,
   dark: `
 Is it just us? / It's the whole block.
@@ -1077,25 +968,6 @@ You're an angel. / I'm tired, is what I am.
 Is it the same lever as yesterday? / Leave it. I've got it.`,
 
   // Between two people
-  affair: `
-Not tonight. {x}'s waiting up.
-You go first. I'll count to fifty.
-You've got your jumper on inside out.
-Does {x} ever ask? / {He} never asks.
-Leave the scarf. Somebody'll know it.
-Stay a bit. / I've stayed a bit.`,
-  'affair.home': `
-You're late again. / It's the pump again.
-Whose scarf is this? / I found it.
-You smell of soap. / I washed.
-I heated your soup twice.
-Your hair's wet. / It's snowing.
-Who taught you that song?
-You've eaten. / A bit. At work.`,
-  'affair.lie': `
-We had to finish a shift. I said.
-Go to bed, you needn't wait up.
-Who? No. I hardly know {him}.`,
   doorstep: `
 You? They sent you?
 You've eaten in this kitchen.
@@ -1173,22 +1045,22 @@ Pick, {l}.`,
   'fac.doubt.no': `
 Have you ever met anybody from there? / No. Have you?
 Who signs these? / Same as always.
-I'd just like one of them to come and look.
-We send it all up and what comes down? Paper.
-Keep it here. That's all I'm saying. Keep it here.
+I'd just like the Capital to send somebody to look.
+We send the grain up and what comes down? Paper.
+Keep the grain here. That's all I'm saying.
 You don't write "thank you" to a wall. / Don't I?
 What if we just didn't? Once? / Didn't what?
-My father sent letters there for thirty years. Not one back.
-They thanked us for something we never sent.`,
+My father wrote to the Capital for years. Not one back.
+The Capital thanked us for something we never sent.`,
   'fac.doubt.yes': `
 Somebody sends the coal, {l}.
-They're busy. There's more places than this one.
+The Capital's busy. There's more places than this one.
 And if you're wrong? Who sends the coal then?
 Somebody has to be in charge.
-It got the lights on, didn't it?
+The Capital got the lights on, didn't it?
 My aunt had a letter from there. Signed and all.
-It's not their fault the road's bad.
-They remembered the coal. They always remember the coal.`,
+It's not the Capital's fault the road's bad.
+The Capital remembered the coal. It always does.`,
   'fac.levy': `
 It's staying here. All of it.
 Who told you to stop loading?
@@ -1205,30 +1077,30 @@ Take it down. {He} was mine, not yours.`,
 
   // Notices, the Capital, the weather
   'ration.down': `
-They've cut it again.
+They've cut the bread again.
 Did you see the notice? / I saw the slice.
-From tonight it's less.
+From tonight there's less bread.
 How much less? / Hold out your hand.
-It says "for the time being".
-!Let them live on it. One week.
-Cut it thin. We'll get used to it.
-Did it say why? / It said from when.`,
+Less bread, "for the time being". It's on the notice.
+!Let the office live on that slice. One week.
+Cut the bread thin. We'll get used to it.
+Did the notice say why? / It said from when.`,
   'ration.up': `
-It's gone up. Don't tell anyone, they'll notice.
+The bread's gone up. Don't tell anyone, they'll notice.
 Look at that. A whole one, {l}.
 Eat it before they change their minds.
-What do they want? / Can't it just be bread?
-It said more, and it is more. I checked.`,
+More bread. What do they want? / Can't it just be bread?
+The notice said more bread, and it is more. I checked.`,
   claim: `
-It says rations have never been better.
+The notice says rations have never been better.
 Never been better. It's in print.
-Who are they talking about?
-Read it again. / It says the same again.
+Who are they talking about, on that notice?
+Read the notice again. / It says the same again.
 That'll be another district's notice.
 Better than what?
 Well, somebody thinks so.
 I'll tell my stomach.
-Let me see that. No, the small print.`,
+Let me see that notice. No, the small print.`,
   shortage: `
 They've shut the hatch.
 Nothing? / Nothing till tomorrow.
@@ -1246,14 +1118,14 @@ What do they want with a glassblower? / Windows.
 Has anybody ever seen one? A glassblower?
 Double rations. For blowing.`,
   'cap.receipt': `
-They've thanked us. It's up on the wall.
+The Capital's thanked us. It's up on the wall.
 "Not forgotten." That's nice.
-Same as last year's. Same comma.
+The thank-you's the same as last year's. Same comma.
 Coal came, though. Didn't it?`,
   'cap.quota': `
 Half as much again. By when?
-They wouldn't ask if they didn't need it.
-Who told them we could? / We did. Last month.
+The Capital wouldn't ask if it didn't need it.
+Who told the Capital we could? / We did. Last month.
 There's a slice extra in it. I'll take a slice.`,
   'cap.oranges': `
 What do you do with the skin?
@@ -1262,27 +1134,27 @@ Don't bite it. You peel it.
 Somebody up there packed these. In paper, look.
 Twenty-two. Between all of us.`,
   'cap.list': `
-Is it alphabetical?
+Is that list alphabetical?
 How cold is it, up north?
-Your name's not on it. I looked twice.
-They feed them up there. That's what I heard.
+Your name's not on the list. I looked twice.
+The ones on the list get fed. That's what I heard.
 Why two? Why always two?`,
   'cap.amnesty': `
-What's the last line for? / A name.
+What's the last line on that page for? / A name.
 Did you sign? / Did you?
 It's one page. You just sign and go home.
 Whose name did you put?`,
   'cap.inspection': `
-Wipe your feet. He's on the second floor.
-He wrote down how many spoons we have.
-He says please. I don't trust it.
-What did he ask you? / If I was happy.
+Wipe your feet. The inspector's on the second floor.
+The inspector wrote down how many spoons we have.
+The inspector says please. I don't trust it.
+What did the inspector ask you? / If I was happy.
 Tell him about the pipes. Somebody tell him.`,
   'cap.sacks': `
 That's our sack. That's got our mark on.
 Count the lorries. / I stopped at six.
 Somebody there must be worse off than us.
-Who gets it all? / The Capital.
+Who gets all those sacks? / The Capital.
 They swept up after. I'll give them that.`,
   'cap.lorries': `
 They're here. Get your gloves.
@@ -1379,17 +1251,6 @@ One more and I lose the armband.`,
 Sign here. It says you were warned.
 I like you, {l}. That's why it's only paper.
 Next time I can't put it in a drawer.`,
-  'confession': `
-It was me, {l}. I should have said.
-Can I come in? It's about what I did.
-You'll hear it from somebody. Hear it from me.
-{l}, it was me. All the time it was me.
-I've done something. Sit down first.`,
-  'confession.heard': `
-I heard you. I just don't know what to say.
-Why did you tell me? I slept better before.
-Don't tell anybody else. Do you hear?
-I knew, {l}. I was waiting for you to say it.`,
   'wish': `
 Have you moved my things? The ones in the drawer?
 <What have you got there? / Nothing. Go to bed.

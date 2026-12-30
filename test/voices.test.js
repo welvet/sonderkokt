@@ -83,9 +83,9 @@ test('stories: few, begun plainly, with the cause heard first, and closed', () =
       if (/^(arrest\.(why|again)|release|released|held|informer|questioning)/.test(y.key)) assert.ok(h.some(k => k.startsWith('arrest')), `${tell}: nobody said there was an arrest`);
       if (/^(burial|death\.(why|kin|heard))/.test(y.key)) assert.ok(h.some(k => k.startsWith('death')), `${tell}: nobody said there was a death`);
       if (/^(better|nodose)/.test(y.key)) assert.ok(h.some(k => /^(failing|sick|nurse|cough|accident|triage)/.test(k)), `${tell}: nobody said there was anything wrong`);
-      if (y.key.startsWith('last.')) { assert.ok(w.day >= 28, tell); ends.add(y.story); } else assert.ok(y.chain || !ends.has(y.story) || /^(death|escape)/.test(y.key), `${tell}: after the last line`);
+      if (y.key.startsWith('last.')) { assert.ok(w.day >= (y.chain ? 25 : 27), tell); ends.add(y.story); } else assert.ok(y.chain || !ends.has(y.story) || /^(death|escape)/.test(y.key), `${tell}: after the last line`);
       h.push(y.key); } });
-    runs++; people += Object.keys(heard).length; places += homes.size; assert.ok(homes.size <= 10, `${homes.size} homes in story-${s} ${a}`);
+    runs++; people += Object.keys(heard).length; places += homes.size; assert.ok(homes.size <= 12, `${homes.size} homes in story-${s} ${a}`);
     for (const id in heard) if (heard[id].length > 5 && !w.people[id].dead) { due++; if (ends.has(+id)) closed++; } }
   assert.ok(places / runs <= 9, `${(places / runs).toFixed(1)} homes`); assert.ok(people / runs < 16, `${(people / runs).toFixed(1)} people followed`); assert.ok(free.length / all.length < 0.25, `${free.length} of ${all.length} belong to nobody`); assert.ok(closed / due > 0.6, `${closed} of ${due} got a last line`);
 });
@@ -117,6 +117,23 @@ test('somebody is missed, nobody is told twice, and one thing stays hidden', () 
   assert.ok(kept / due > 0.6, `${kept} of ${due} were missed to the end`); assert.ok(hidden / runs > 0.8, `something hidden in ${hidden} of ${runs}`);
 });
 
+// What has begun comes to something or somebody says that nothing came of it, a line that needs an earlier one comes after it, and nobody we follow is forgotten.
+test('what is begun is finished, in order, and nobody is lost on the way', () => {
+  let begun = 0, ended = 0, followed = 0, silent = 0; const END = { arrest: /^(release|released|miss\.back|death|last\.|escape)/, ill: /^(better|death|last\.)/, taking: /^(arrest|theft\.quiet|last\.|amends)/, petition: /^(granted|ignored|petition\.nothing|release)/, small: /^(last|miss|death)/ };
+  const BEGIN = { arrest: /^arrest/, ill: /^(failing|sick|nurse|cough|accident)/, taking: /^(theft|hoard)/, petition: /^petition/, small: /^small\.(?!pastime)/ };
+  for (const a in ADMINS) for (let s = 0; s < 6; s++) { const st = {}, heard = {}, away = {}, last = {}, worst = {}, steps = {}, hid = [];
+    const { w, v } = play(`finish-${s}`, a, (w, v) => { for (const p of w.people) if (w.part === 'sleep' && (p.dead || p.gone || p.held)) away[p.id] = w.day;
+      for (const x of v.hear(w)) { const y = v.why(x.id), tell = `finish-${s} ${a} day ${w.day}: "${x.text}" (${y.key})`; for (const q of [x.speaker, y.about]) if (q !== null) { if (last[q]) worst[q] = Math.max(worst[q] ?? 0, x.day - Math.max(last[q], away[q] ?? 0)); last[q] = x.day; }
+        if (x.answers) continue; if (y.chain) { const d = steps[y.chain] ??= []; if (/^(again\.|nothing$|end$)/.test(y.step) && !/^last\.leave/.test(y.key)) assert.ok(d.length, `${tell}: nothing was begun`); if (y.step.startsWith('again.')) assert.ok(d.includes(y.step.slice(6)), `${tell}: taken up again, and never said`); d.push(y.step); }
+        else if (y.hidden) { const n = +y.key.split('.')[2]; if (!(n === 1)) assert.ok(hid.length, `${tell}: the first one was not heard`); hid.push(y.key); }
+        else if (y.story !== null) { const h = st[y.story] ??= []; h.push(y.key); }
+        heard[y.key] = true; } });
+    for (const c of v.chains()) if (steps[`${c.id}:${c.k}`]) { begun++; if (c.ended || c.done.size > 2) ended++; }
+    for (const id in st) for (const k in BEGIN) { const i = st[id].findIndex(q => BEGIN[k].test(q)); if (i < 0) continue; begun++; if (st[id].slice(i + 1).some(q => END[k].test(q))) ended++; }
+    for (const id of v.cast()) if (last[id] && !w.people[id].dead) { followed++; if ((worst[id] ?? 0) > 6) silent++; } }
+  assert.ok(ended / begun > 0.88, `${ended} of ${begun} were finished`); assert.ok(silent / followed < 0.15, `${silent} of ${followed} were not heard of for a week`);
+});
+
 // Nobody hears everything: most of what is missed is said at home. So what a story turns on is also said outside or at work, by then or later.
 test('a missed line at home does not lose a thread', () => {
   let all = 0, out = 0; for (const a in ADMINS) for (let s = 0; s < 6; s++) { const turns = {}; play(`miss-home-${s}`, a, (w, v) => { for (const x of v.hear(w)) { const y = v.why(x.id), kind = /^(arrest|death|escape)\./.exec(y.key)?.[1] ?? { held: 'arrest', dead: 'death', gone: 'escape' }[/^(?:miss|last)\.(held|dead|gone)/.exec(y.key)?.[1]] ?? (/^eco/.test(y.key) && !y.chain ? 'escape' : null);
@@ -142,6 +159,9 @@ test('urgent choices', () => {
 
 test('the lines themselves', () => {
   let n = 0; for (const k in pools) for (const t of pools[k]) { n++; assert.ok(t.parts.length <= 2, t.id); for (const p of t.parts) { assert.ok(/^["A-Z{0-9]/.test(p) && /[.?!:]"?$/.test(p), `${k}: ${p}`); assert.ok(p.replace(/\{(he|him|his)\}/gi, 'her').replace(/\{[nmkb]\}/g, '12').replace(/\{\w+\}/g, 'Teodor').length <= (/^(capital|office)/.test(k) ? 100 : MAX + 4), `${k}: ${p}`); assert.ok(!/k[oö]kt|overcook/i.test(p)); } }
+  // These were said to people who could not know what was meant. A line that leads a story names the thing.
+  for (const k in pools) for (const t of pools[k]) assert.ok(!["You never skip one.", "There's no note.", "I'll say it if you won't.", "That wasn't wear. I've seen wear."].includes(t.parts[0]) && !/^You'll look after (it|them|\{it\})/.test(t.parts[0]), `${k}: ${t.id} points at nothing`);
+  for (const k in pools) if (/^(escape\.first|lea\.ask)/.test(k)) for (const t of pools[k]) assert.ok(/fence|drain/.test(t.id), `${k}: ${t.id} does not say what is crossed`);
   assert.ok(n > 400); assert.throws(() => parse({ queue: 'Again.' }));
   const files = readdirSync(new URL('../src/voices/', import.meta.url), { recursive: true }).filter(f => f.endsWith('.js'));
   for (const f of files) assert.ok(!/node:|\bprocess\b|\bfetch\(|Math\.random|Date\.now/.test(readFileSync(new URL('../src/voices/' + f, import.meta.url), 'utf8')), `${f} needs more than a browser has`);

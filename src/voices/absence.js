@@ -31,7 +31,7 @@ export function makeAbsence() {
         const e = w.ev.findLast(e => e.type === { held: 'arrest', dead: 'death', gone: 'escape' }[kind] && [e.target, e.about].includes(X.id)), knew = kind === 'gone' && w.ev.some(q => q.type === 'pact' && q.offence > 0 && [q.actor, q.target].includes(X.id) && [q.actor, q.target].includes(by.id));
         if (e && w.day > since) add(kind === 'held' ? (th.heard.some(h => word.test(h.key)) ? 'arrest.again' : 'arrest.kin') : kind === 'dead' ? 'death.kin' : knew ? 'escape.knew' : 'escape.kin', by.id, 'any', { ...o, ev: e.id, w: 4.2 }); continue; }
       const pal = !a.own && w.day - first.day >= 2 && w.day < 30 ? partner(w, X, stories) : null; if (pal && pal !== by) add(shared(w, X, pal, stories), pal.id, 'any', { ...o, ev: `miss${since}:pal`, w: 3.6 });
-      if (w.day >= 28) { add('last.' + kind, by.id, 'any', { ...o, ev: 'last', w: 5 + (w.day - 28), slots: { n: String(Math.max(2, w.day - since)) } }); continue; }
+      if (w.day >= 27) { add('last.' + kind, by.id, 'any', { ...o, ev: 'last', w: 5 + (w.day - 27), slots: { n: String(Math.max(2, w.day - since)) } }); continue; }
       const gap = a.n ? Math.max(3, Math.floor((28 - since) / 4)) : 2, over = w.day - Math.max(a.last, first.day) - gap; if (over < 0 || a.n >= (kind === 'held' ? 2 : 1)) continue; // more than that is only remembering
       const own = a.n < 2 && !a.own && shared(w, X, by, stories), side = lovers(w, by.id, X.id) && !home ? 'lover' : home ? 'home' : work ? 'work' : null, base = 'miss.' + kind;
       add([own, ...(a.n % 2 ? [base, side && `${base}.${side}`] : [side && `${base}.${side}`, base])].filter(Boolean), by.id, 'any', { ...o, ev: `miss${since}:${a.n}`, w: 3.2 + Math.min(1, over * 0.2) + Math.min(0.5, th.heard.length * 0.05) });

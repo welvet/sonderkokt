@@ -33,7 +33,7 @@ Yesterday's was thicker. I kept a bit to show you.
 !That's not a ration, that's a slice.
 Shall I come back tomorrow for the rest?
 There won't be any by the time it's us. / Then we'll have stood.
-{n} of us, and that's it? / That's it.
+{n} of us, and that's all the bread? / That's all.
 Can I have the end? There's more crust on the end.
 I'm not moving until I've seen in that crate.`,
   'queue.cold': `
@@ -50,7 +50,7 @@ Leave that row, it's all stones.
 You've dug this bit twice. / I was asleep the first time.
 Whose gloves are these?
 Is that frost, or is it salts?
-The short one. No, the short one.
+Hand me the short spade. No, the short one.
 Who left the gate open? / Not me.
 +My father planted this side. It did better.
 Shake the roots. That's our soil you're throwing out.
@@ -211,7 +211,7 @@ Have you got a light?
 Is that you, {l}? / Who else would it be?
 Keep to the wall side. The middle creaks.
 Whose lamp is that, on the third floor?
-Keep your voice down. They're asleep.
+Mind the bottom stair. It's all ice.
 I only came out for some air.
 What are you doing out? / Same as you.
 What are you carrying? / Rubbish.

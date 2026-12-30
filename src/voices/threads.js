@@ -10,6 +10,7 @@ const alive = p => !p.dead && !p.gone;
 //   open: may begin a story.  mid: only after its cause.  A pool that is not here, and is not free, is never used.
 const TROUBLE = /^(arrest|theft|hoard|inform|escape|questioning|petition\.free|shield)/, BODY = /^(failing|sick|nurse|cough|accident|triage)/, TAKEN = /^arrest/, DEAD = /^death/;
 const RULES = {
+  'petition.nothing': ['mid', 's', /^petition/],
   'eco.out': ['mid', 'x', /^escape/], 'eco.wire': ['mid', 'x', /^escape/],
   'theft.home': ['open', 's'], 'theft.medicine.home': ['open', 's'], 'theft.lie': ['mid', 's', /^theft/], 'theft.told': ['open', 'x'], 'theft.faced': ['mid', 'to', /^theft/], 'theft.quiet': ['mid', 's', /^theft/],
   'hoard.home': ['mid', 'to', /^hoard/], 'hoard.lie': ['mid', 's', /^hoard/], 'hoard.told': ['open', 'x'], hoard: ['open', 's'],
@@ -57,10 +58,10 @@ export function makeThreads() {
   const cast = () => new Set([...all.keys(), ...chains.people(), ...hidden.people()]), follows = (w, id) => all.has(id) || absence.carries(id) || chains.people().includes(id) || hidden.people().includes(id);
   const crowded = (w, id) => { const homes = new Set([...all.keys()].map(i => w.people[i].household)); return homes.size >= 8 && !homes.has(w.people[id].household); };
   // Something small may bring in somebody new in the first days, something big a little longer. After that a run stays with the people it has.
-  const room = (w, t, who) => { if (crowded(w, who)) return false; const c = cast(), big = t.w >= 2.9; if (all.size >= 9 && !(big && all.size < 13 && (chains.wants(who) || [...all.keys()].some(id => kin(w, id, who))))) return false; if (c.has(who)) return w.day < 29 && (big || all.size < 6); if (c.size >= 12) return false; const quiet = w.day < 20 && all.size < 4; if (t.own) return quiet || w.day < 8 && [...all.values()].filter(x => x.small).length < 2; return quiet || (big ? w.day < 22 && c.size < 10 : w.day < 4 && c.size < 5); };
+  const room = (w, t, who) => { if (w.day > 24 && !/^(arrest|death|escape|failing|sick)/.test(t.keys[0])) return false;  if (crowded(w, who)) return false; const c = cast(), big = t.w >= 2.9; if (all.size >= 9 && !(big && all.size < 13 && (chains.wants(who) || [...all.keys()].some(id => kin(w, id, who))))) return false; if (c.has(who)) return w.day < 29 && (big || all.size < 6); if (c.size >= 12) return false; const quiet = w.day < 20 && all.size < 4; if (t.own) return quiet || w.day < 8 && [...all.values()].filter(x => x.small).length < 2; return quiet || (big ? w.day < 22 && c.size < 10 : w.day < 4 && c.size < 5); };
   // null: not to be said. Otherwise how much it matters.
   function weigh(w, t) {
-    const k = t.keys[0]; if (t.chain) return chains.allow(w, t) && (t.chain.on || !crowded(w, t.who)) ? { chain: true, who: t.who, plus: 0.6 } : null; if (t.ev !== undefined && chains.owns(t.ev)) return null; if (t.hid) return hidden.still(t) ? { hid: true, plus: 0.6 } : null; if (full(k) && !t.idle) return null; if (t.free || FREE.test(k)) return { free: true, plus: 0 };
+    const k = t.keys[0]; if (t.chain) return chains.allow(w, t) && (t.chain.on || !crowded(w, t.who)) ? { chain: true, who: t.who, plus: 0.6 } : null; if (t.ev !== undefined && chains.owns(t.ev)) return null; if (t.hid) return hidden.still(t) ? { hid: true, plus: 0.6 } : null; if (full(k) && !t.idle && !t.close) return null; if (t.free || FREE.test(k)) return { free: true, plus: 0 };
     const rule = t.own ? [t.step ? 'mid' : 'open', '', null] : ruleOf(k); if (rule === 'none') return null;
     const who = subject(t); if (t.only && !get(who)) return null; if (who === undefined || who === null || !w.people[who]) return null; const th = get(who);
     if (!th) return rule[0] === 'open' && room(w, t, who) ? { who, plus: [...all.keys()].some(id => kin(w, id, who)) ? 0.9 : 0, begins: true, first: firstOf(w, t, null) } : null;
@@ -96,29 +97,32 @@ export function makeThreads() {
   function settle(w) {
     const out = [], P = id => w.people[id], add = (key, s, to, o) => { if (P(s) && alive(P(s)) && !P(s).held) out.push({ keys: [].concat(key), s, to, w: 2.6, how: 'sees', truth: 'true', from: 0, days: 0, ...o }); };
     for (const th of all.values()) { // somebody got out, or nearly, and it was only ever said at home
-      const got = th.heard.filter(h => /^(escape|eco)/.test(h.key)); if (got.length && got.every(h => h.home) && w.day > got[0].day && w.day - got[0].day < 9) for (const q of w.people) if (q.id !== th.who && (kin(w, q.id, th.who) || th.voices.has(q.id)) && q.t.age > 12) add(P(th.who).gone ? 'eco.out' : 'eco.wire', q.id, 'any', { x: th.who, ev: got[0].ev, out: true, w: 4.6, from: 0 });
+      const got = th.heard.filter(h => /^(escape|eco)/.test(h.key)); if (got.length && got.every(h => h.home) && w.day > got[0].day && w.day - got[0].day < 9) for (const q of w.people) if (q.id !== th.who && (kin(w, q.id, th.who) || th.voices.has(q.id)) && q.t.age > 12) add(P(th.who).gone ? 'eco.out' : 'eco.wire', P(th.who).held ? -1 : q.id, 'any', { x: th.who, ev: got[0].ev, out: true, w: 4.6, from: 0 });
     }
     for (const th of all.values()) {
       const X = P(th.who), x = th.who, last = re => th.heard.filter(h => re.test(h.key)).at(-1), first = re => th.heard.find(h => re.test(h.key)), ago = h => h ? w.day - h.day : -1;
       const near = () => { const b = absence.by(x); if (b !== undefined) return [b]; const f = w.people.filter(q => alive(q) && !q.held && q.id !== x && q.t.age > 12 && kin(w, q.id, x)).map(q => q.id); return f.length ? f : [...th.voices].filter(i => i !== x); };
+      // Asked, and no answer heard: whatever the office did with it is said, if it is late.
+      const asked = last(/^petition(\.first|\.joint)?$/); if (asked && ago(asked) >= 4 && alive(X) && !X.held && Number.isInteger(asked.ev) && !last(/^(granted|ignored)/)) { const yes = w.ev.some(e => e.type === 'granted' && e.causes?.includes(asked.ev)); add(yes ? 'granted' : 'petition.nothing', x, 'any', { close: true, ev: asked.ev, who: x, w: 3.6 }); }
       const ill = last(BODY), well = last(/^better/), theft = last(/^theft/), took = last(TAKEN);
       if (alive(X) && !X.held && ill && ago(ill) >= 3 && !well && (!took || took.day < ill.day - 2) && !last(/^released?/) && X.s.illness < 0.25 && X.s.health > 0.35) { for (const s of near()) add('better', s, 'any', { x, ev: ill.ev }); add('better.self', x, 'close', { ev: ill.ev }); }
       if (alive(X) && !X.held && theft && ago(theft) >= 6 && !last(/^(arrest|theft\.quiet)/) && P(x).id === theft.s) add('theft.quiet', x, 'home', { ev: theft.ev });
       const hit = first(/^attack/); if (hit && ago(hit) >= 4 && hit.ev !== undefined) { const e = w.ev[hit.ev]; if (e?.actor !== undefined && e.target === x) add('attack.quiet', x, 'close', { x: e.actor, ev: hit.ev, who: x }); }
-      if (w.day >= 28 + (x % 3) - (X.dead ? 1 : 0) && w.day >= 28 && th.heard.length > 2 && !last(/^last/)) {
-        const o = { x, who: x, ev: 'last', w: 5 }, me = { ...o, x: undefined };
-        if (X.dead || X.gone || X.held || absence.carries(x)) continue; // the one who misses them speaks
+      if (w.day >= 27 && (th.heard.length > 2 || th.heard.some(h => /^(small|theft|hoard|petition)/.test(h.key))) && !last(/^last/)) {
+        const o = { x, who: x, ev: 'last', w: 5 + (w.day - 27) * 0.7 }, me = { ...o, x: undefined };
+        if (X.dead || X.gone || X.held) continue; // the one who misses them speaks
+        if (absence.carries(x)) me.w -= 0.8;
         if (X.t.age <= 12) add('last.child', x, 'any', me);
         else {
           const small = th.heard.filter(h => /^small\.(?!pastime)/.test(h.key) && h.key).at(-1)?.key.split('.')[1], did = re => th.heard.some(h => re.test(h.key));
           if (X.s.illness > 0.4 || X.s.health < 0.3) add('last.ill', x, 'any', me); else if (took) add('last.back', x, 'any', me);
           else if (small) add(`last.${small}`, x, 'any', me); else if (did(/^promotion/)) add('last.boss', x, 'any', me); else if (did(/^(theft|hoard)/)) add('last.taker', x, 'home', me);
-          add(X.s.hunger > 0.45 ? 'last.hungry' : 'last.plain', x, 'any', { ...me, w: 4 }); }
+          add(X.s.hunger > 0.45 ? 'last.hungry' : 'last.plain', x, 'any', { ...me, w: me.w - 1 }); }
       }
     }
     chains.topics(w, add, id => !!get(id)?.heard.some(h => TAKEN.test(h.key))); absence.topics(w, [...all.values()], add, id => follows(w, id)); hidden.topics(w, add, cast());
     return out;
   }
-  return { weigh, hear, settle, news, fresh, get, hidden: hidden.what, chains: chains.list, ids: () => [...all.keys()], known: follows, list: () => [...all.values()] };
+  return { weigh, hear, settle, news, fresh, get, hidden: hidden.what, chains: chains.list, ids: () => [...all.keys()], known: follows, leads: id => all.has(id) || chains.led(id), list: () => [...all.values()] };
 }
 export { alive };

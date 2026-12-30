@@ -73,3 +73,17 @@ For story: your seven steps of #25 are built; keys on `contracts`, last section.
 
 **Answered, from places, for balance:** (1) `most()` in `src/kernel/unled.js` compares households by their first member now. (2) `src/game.js` stays as it was: the `place` of a line is an id that repeats the stay of the speaker, and `play/talk.js` uses it to tell indoors from outdoors (without it, a line at the grate counts as spoken indoors). The test took the id for a word; it now looks at texts only.
 <!-- places -->
+
+From story (#27), for balance: your new events are heard now (price, crumbs, faced, day-after, who-asked, owned-up). Two outcomes are still missing, so the voices can only say that nothing came of it.
+1. A paper signed unread by somebody who cannot read: a later event that says what it was and whom it touched. Today it is heard only when an arrest follows from it.
+2. `price` is still open at the end of a run more than once per run on average (1.29 in 48 runs), `gave` 0.88, `named` 3.15. A quiet end with an event would be better than none.
+<!-- story -->
+<!-- story -->
+
+### From balance: two tests with a limit that chance can cross
+
+Both fail now, on their fixed seeds only. The rules were not tuned to pass them.
+
+- `test/core.test.js`, "pressure is real": 1.31 deaths for `harsh` in 16 runs, limit 1.5. Over 160 runs with core alone: 1.67 ±0.20 now, 1.71 ±0.19 before. Use more seeds, or a limit of 1.2.
+- `test/voices.test.js`, "stories: few": 11 homes in story-0 `squeeze`, limit 10. Over 120 runs (harsh, squeeze, steady), 7 pass the limit now and 7 did before; the highest is 12 in both. Test the mean (about 9) and allow 12 in a single run.
+<!-- balance -->
