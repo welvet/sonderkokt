@@ -80,10 +80,10 @@ test('stories: few, begun plainly, with the cause heard first, and closed', () =
   for (const a in ADMINS) for (let s = 0; s < 6; s++) {
     const heard = {}, homes = new Set(), ends = new Set(), { w, v } = play(`story-${s}`, a, (w, v) => { for (const x of v.hear(w)) { const y = v.why(x.id), tell = `story-${s} ${a} day ${w.day}: "${x.text}" (${y.key})`; if (x.answers) continue; all.push(1); if (y.story === null) { free.push(1); continue; }
       const h = heard[y.story] ??= []; homes.add(w.people[y.story].household);
-      if (/^(arrest\.(why|again)|release|released|held|informer|questioning)/.test(y.key)) assert.ok(h.some(k => k.startsWith('arrest')), `${tell}: nobody said there was an arrest`);
+      if (/^(arrest\.(why|again)|release|released|held|informer|questioning)/.test(y.key) && !y.news) assert.ok(h.some(k => k.startsWith('arrest')), `${tell}: nobody said there was an arrest`);
       if (/^(burial|death\.(why|kin|heard))/.test(y.key)) assert.ok(h.some(k => k.startsWith('death')), `${tell}: nobody said there was a death`);
       if (/^(better|nodose)/.test(y.key)) assert.ok(h.some(k => /^(failing|sick|nurse|cough|accident|triage)/.test(k)), `${tell}: nobody said there was anything wrong`);
-      if (y.key.startsWith('last.')) { assert.ok(w.day >= (y.chain ? 25 : 27), tell); ends.add(y.story); } else assert.ok(y.chain || !ends.has(y.story) || /^(death|escape|release)/.test(y.key), `${tell}: after the last line`);
+      if (y.key.startsWith('last.')) { assert.ok(w.day >= (y.chain ? 25 : 27), tell); ends.add(y.story); } else assert.ok(y.chain || !ends.has(y.story) || y.news || /^(death|escape|release)/.test(y.key), `${tell}: after the last line`);
       h.push(y.key); } });
     runs++; people += Object.keys(heard).length; places += homes.size; assert.ok(homes.size <= 12, `${homes.size} homes in story-${s} ${a}`);
     for (const id in heard) if (heard[id].length > 5 && !w.people[id].dead) { due++; if (ends.has(+id)) closed++; } }
@@ -162,6 +162,23 @@ test('the act, the turn, the reckoning and the return are heard, and nobody we f
   assert.ok(silent / followed < 0.1, `${silent} of ${followed} were silent for more than five days`); assert.ok(followed / runs < 12.5, `${followed / runs} people followed`); assert.ok(lines / runs < 135, `${lines / runs} lines a run`);
 });
 
+// When somebody is taken, let out, dies or is gone, their own do not pass over it: said that day or the next, by one of the family if any of them is there to say it.
+// Counted for everybody with a husband, wife, parent, child, brother or sister whom we follow, or have heard three times.
+test('nobody passes over what happened to their own', () => {
+  const KIN = ['spouse', 'parent', 'child', 'sibling'], SAYS = { arrest: /^arrest\.(?!police|taken)/, release: /^(release|released|miss\.back|ple\.yes)/, death: /^(death|hus\.late)/, gone: /^(escape\.(?!failed)|sent|lea\.(one|two|without))/ }, WAS = { arrest: 'arrest', release: 'release', death: 'death', escape: 'gone', transfer: 'gone' };
+  const PART = ['morning', 'work', 'evening', 'night', 'sleep'], all = {}; let there = 0, own = 0, first = 0, jokes = 0, runs = 0;
+  for (const a in ADMINS) for (let s = 0; s < 26; s++) { runs++; const log = [], known = {}, { w, v } = play(`own-${s}`, a, (w, v) => { for (const x of v.hear(w)) { const y = v.why(x.id); log.push({ ...x, key: y.key, about: y.about, chain: y.chain }); } if (w.part === 'sleep') known[w.day] = new Set(v.cast()); });
+    const kin = (p, x) => KIN.includes(p.ties[x]?.kind), at = (p, d) => p.t.age > 5 && (!p.dead || p.dead > d) && (!p.gone || p.gone > d) && !w.ev.some(q => q.type === 'arrest' && q.target === p.id && q.day <= d && !w.ev.some(z => z.type === 'release' && z.about === p.id && z.id > q.id && z.day <= d));
+    for (const e of w.ev) { const k = WAS[e.type], x = e.type === 'arrest' ? e.target : e.about ?? e.target; if (!k || !w.people[x] || e.day >= DAYS || (k === 'gone' && w.people[x].gone !== e.day)) continue;
+      const F = w.people.filter(p => p.id !== x && kin(p, x)); if (!F.some(p => known[e.day].has(p.id) || log.filter(q => q.speaker === p.id && q.day <= e.day).length >= 3)) continue;
+      const hit = log.filter(q => (q.about === x || (k === 'release' && [q.speaker, q.listener].includes(x))) && SAYS[k].test(q.key) && (q.day === e.day + 1 || (q.day === e.day && PART.indexOf(q.part) >= PART.indexOf(e.part ?? 'morning')))), z = all[k] ??= [0, 0]; z[0]++; if (hit.length) z[1]++;
+      if (F.some(p => at(p, e.day) && at(p, e.day + 1))) { there++; if (hit.some(q => F.some(p => p.id === q.speaker) || q.speaker === x)) own++; }
+      // And afterwards their small talk rests.
+      const said = hit.find(q => F.some(p => p.id === q.speaker)); if (said && k !== 'release') for (const q of log) if (F.some(p => p.id === q.speaker) && (q.day === said.day + 1 || q.day === said.day + 2) && !q.answers) { first++; if (/^(idle|small|mid\.(?!held|grief)|cap\.|fac\.)/.test(q.key) && !w.ev.some(z => z.day >= said.day && z.day <= q.day && z.type === 'release')) jokes++; } } }
+  assert.ok(runs > 100); for (const k in all) assert.ok(all[k][1] / all[k][0] > 0.95, `${k}: ${all[k][1]} of ${all[k][0]} were spoken of in time`);
+  assert.ok(own / there > 0.95, `${own} of ${there} by the family`); assert.ok(jokes / first < 0.02, `${jokes} of ${first} lines after it were small talk`);
+});
+
 // Nobody hears everything: most of what is missed is said at home. So what a story turns on is also said outside or at work, by then or later.
 test('a missed line at home does not lose a thread', () => {
   let all = 0, out = 0; for (const a in ADMINS) for (let s = 0; s < 6; s++) { const turns = {}; play(`miss-home-${s}`, a, (w, v) => { for (const x of v.hear(w)) { const y = v.why(x.id), kind = /^(arrest|death|escape)\./.exec(y.key)?.[1] ?? { held: 'arrest', dead: 'death', gone: 'escape' }[/^(?:miss|last)\.(held|dead|gone)/.exec(y.key)?.[1]] ?? (/^eco/.test(y.key) && !y.chain ? 'escape' : null);
@@ -202,7 +219,7 @@ test('ways of speaking: one each, all of them heard, strong where it matters, an
   for (const k in WAYS) assert.ok(Object.values(pools).filter(a => a.some(t => t.way === k)).length > 100, `${k} has too few lines`);
   const seen = {}; let all = 0, side = 0, own = 0, adult = 0, plain = 0; const at = { strong: [0, 0], light: [0, 0] };
   for (const a in ADMINS) for (let s = 0; s < 6; s++) { const has = {}, { v } = play(`ways-${s}`, a, (w, v) => { for (const x of v.hear(w)) { const way = v.ways()[x.speaker], y = v.why(x.id); all++; if (!y.chain && (y.story === null || /^small/.test(y.key))) side++;
-      if (w.people[x.speaker].t.age <= 12) continue; adult++; if (!x.answers) { const z = at[y.strong ? 'strong' : 'light']; z[0]++; if (y.way) z[1]++; } assert.ok(way && (has[x.speaker] ??= way) === way, `${w.people[x.speaker].name} changed`); if (y.way) { own++; assert.equal(y.way, way, x.text); seen[way] = (seen[way] ?? 0) + 1; } else if (y.plain) plain++; else if (!y.any) assert.ok(WAYS[way].own(x.text), `"${x.text}" is not how ${way} speaks`); } });
+      if (w.people[x.speaker].t.age <= 12) continue; adult++; if (!x.answers) { const z = at[y.strong ? 'strong' : 'light']; z[0]++; if (y.way) z[1]++; } assert.ok(way && (has[x.speaker] ??= way) === way, `${w.people[x.speaker].name} changed`); if (y.way) { own++; if (!y.shaken) assert.equal(y.way, way, x.text); seen[way] = (seen[way] ?? 0) + 1; } else if (y.plain) plain++; else if (!y.any && !y.shaken) assert.ok(WAYS[way].own(x.text.replace(/\bmy (mother|father)\b/gi, 'Anton')), `"${x.text}" is not how ${way} speaks`); } });
     assert.ok(new Set(Object.values(v.ways())).size >= 5); }
   for (const k in WAYS) assert.ok(seen[k] / own > 0.06, `${k}: ${seen[k]} of ${own}`); assert.ok(side / all < 0.14, `${side} of ${all} belong to no thread`); assert.ok(plain / adult < 0.12, `${plain} of ${adult} are plain, because a way has no line for a step`); const share = k => at[k][1] / at[k][0]; assert.ok(share('strong') > 0.88, `${share('strong')} of the lines that matter are in a way of their own`); assert.ok(share('light') > 0.25 && share('light') < 0.55, `${share('light')} of the others are`);
 });

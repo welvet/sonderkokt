@@ -35,7 +35,7 @@ const RULES = {
    'death.why': ['mid', 'x', DEAD],    docked: ['open', 's'], 'docked.boss': ['mid', 'to', /^docked/],
   'promotion.to': ['mid', 'to', /^promotion/], 'promotion.heard': ['open', 'x'], 'promotion.desk': ['mid', 's', /^promotion/], promotion: ['open', 's'], 'armband.seen': ['open', 'x'], armband: ['open', 's'], reprimand: ['open', 's'], 'reprimand.boss': ['open', 'to'],
   'doorstep.guard': ['mid', 'to', TAKEN], doorstep: ['mid', 's', TAKEN], 
-  'fac.martyr': ['mid', 'x', DEAD], 'last.': ['mid', 'who', /./], 'miss.': ['mid', 'who', /^(arrest|death|escape)/],
+  'fac.martyr': ['mid', 'x', DEAD], sent: ['open', 'x'], 'last.': ['mid', 'who', /./], 'miss.': ['mid', 'who', /^(arrest|death|escape|sent)/],
 };
 // Talk that needs no story around it.
 const FREE = /^(ration|claim$|shortage|cap\.|dark|sabotage\.heard|fac\.doubt|misreading|understood|mended$)/;
@@ -52,7 +52,7 @@ const MOST = { speak: 3, petition: 2, granted: 1, ignored: 2, misreading: 3, und
 const FIRST = [[/^arrest\.(kin|heard)$/, 'arrest.first'], [/^death\.(kin|heard)$/, 'death.first'], [/^escape\.(kin|heard)$/, 'escape.first'], [/^accident\.heard$/, 'accident.first'], [/^attack\.heard$/, 'attack.first'], [/^theft\.home$/, 'theft.first'], [/^theft\.told$/, 'theft.told.first'], [/^hoard$/, 'hoard.first'], [/^loan\.ask$/, 'loan.first'], [/^promotion$/, 'promotion.first'], [/^petition$/, 'petition.first']];
 
 // How many homes and people a run follows. Few enough that nobody is lost from sight.
-const HOMES = 5, CAST = 6, QUIET = 3, OFTEN = { want: 3, well: 3, nothing: 3, asked: 1, stayed: 3, hurt: 2, sore: 3 };
+const HOMES = 4, CAST = 5, QUIET = 3, OFTEN = { want: 3, well: 3, nothing: 3, asked: 1, stayed: 3, hurt: 2, sore: 3 };
 
 export function makeThreads() {
   const count = {}, fam = k => k.split('.')[0], full = k => (count[fam(k)] ?? 0) >= (MOST[fam(k)] ?? 99);
@@ -69,7 +69,7 @@ export function makeThreads() {
     if ((t.own && !quiet_) || !near(w, who)) return false; if (w.day > 24 && !/^(arrest|death|escape|failing|sick)/.test(t.keys[0])) return false;  if (crowded(w, who)) return false; const c = cast(), big = t.w >= 2.9; if (quiet_ && w.day < 24 && (big || t.w >= 2.1 || w.day < 9) && all.size < CAST) return true; if (all.size >= CAST && !(big && all.size < CAST + 2 && (chains.wants(who) || [...all.keys()].some(id => kin(w, id, who))))) return false; if (c.has(who)) return w.day < 29 && (big || all.size < 6); if (c.size >= CAST + 3) return false; const quiet = w.day < 20 && all.size < 4; if (t.own) return quiet || w.day < 8 && [...all.values()].filter(x => x.small).length < 2; return quiet || (big ? w.day < 22 && c.size < CAST + 1 : w.day < 4 && c.size < 5); };
   // null: not to be said. Otherwise how much it matters.
   function weigh(w, t) {
-    const k = t.keys[0]; if (t.mid) return { mid: true, plus: 0 }; if (t.chain) return chains.allow(w, t) && (t.chain.on || !crowded(w, t.who)) ? { chain: true, who: t.who, plus: 0.6 } : null; if (t.ev !== undefined && chains.owns(t.ev)) return null; if (t.hid) return hidden.still(t) ? { hid: true, plus: 0.6 } : null; if (full(k) && !t.idle && !t.close) return null; if (t.free || FREE.test(k)) return { free: true, plus: 0 };
+    const k = t.keys[0]; if (t.news) return { who: t.x, plus: 0, news: true }; if (t.mid) return { mid: true, plus: 0 }; if (t.chain) return chains.allow(w, t) && (t.chain.on || !crowded(w, t.who)) ? { chain: true, who: t.who, plus: 0.6 } : null; if (t.ev !== undefined && chains.owns(t.ev)) return null; if (t.hid) return hidden.still(t) ? { hid: true, plus: 0.6 } : null; if (full(k) && !t.idle && !t.close) return null; if (t.free || FREE.test(k)) return { free: true, plus: 0 };
     const rule = t.own ? [t.step ? 'mid' : 'open', '', null] : ruleOf(k); if (rule === 'none') return null;
     const who = subject(t); if (t.only && !get(who)) return null; if (who === undefined || who === null || !w.people[who]) return null; const th = get(who);
     if (!th) return rule[0] === 'open' && room(w, t, who) ? { who, plus: [...all.keys()].some(id => kin(w, id, who)) ? 0.9 : 0, begins: true, first: firstOf(w, t, null) } : null;

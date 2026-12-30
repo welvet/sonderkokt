@@ -6,9 +6,9 @@ const isParent = (p, of) => of.ties[p.id]?.kind === 'parent';
 export const isKin = (p, id) => { const t = p.ties[id]; return !!t && kin(t); };
 // To their face. Parents are not called by name.
 export const address = (s, l) => isParent(l, s) ? l.sex === 'f' ? 'Mum' : 'Dad' : l.name;
-// Behind their back: my mother, your mother, or the name.
+// Behind their back: Mum only within the family, otherwise my mother, your mother, or the name.
 export const about = (s, l, x) => { const m = x.sex === 'f' ? 'mother' : 'father';
-  if (isParent(x, s)) return l && (isParent(x, l) || (isKin(l, x.id) && isParent(l, s))) ? cap(m === 'mother' ? 'mum' : 'dad') : l?.household === s.household || s.t.age < 30 ? cap(m === 'mother' ? 'mum' : 'dad') : `my ${m}`;
+  if (isParent(x, s)) return l && (isParent(x, l) || (isKin(l, x.id) && isParent(l, s))) ? cap(m === 'mother' ? 'mum' : 'dad') : l && l.household === s.household && l.household === x.household ? cap(m === 'mother' ? 'mum' : 'dad') : `my ${m}`;
   return l && isParent(x, l) && l.t.age < 16 ? `your ${m}` : x.name; };
 
 export const MAX = 60;
