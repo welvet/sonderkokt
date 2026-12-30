@@ -25,6 +25,8 @@ export const LIGHT = [
   { t: 965, sky: '#7690ab', ground: '#222a32', fill: 1.15, sun: ['#a9bed4', 2.1, -0.8, 0.6], fog: '#151e26', lamps: 0.85 },
   { t: 1000, sky: '#6b88a6', ground: '#1e2730', fill: 1.12, sun: ['#9ab8d4', 1.95, -0.6, 0.65], fog: '#111a22', lamps: 1.05 },
   { t: 1110, sky: '#6283a4', ground: '#1b232c', fill: 1.05, sun: ['#8fb2d2', 1.8, -0.3, 0.7], fog: '#0e161e', lamps: 1.05 },
-  { t: 1230, sky: '#4f6b88', ground: '#141a21', fill: 0.9, sun: ['#84a9cb', 1.5, 0.2, 0.8], fog: '#0a1017', lamps: 1 },
-  { t: 1770, sky: '#4c6886', ground: '#12181f', fill: 0.88, sun: ['#7c9fc4', 1.45, 0.7, 0.75], fog: '#080d13', lamps: 1 },
+  { t: 1230, sky: '#4f6b88', ground: '#141a21', fill: 0.9, sun: ['#84a9cb', 1.5, 0.35, 0.74], fog: '#0a1017', lamps: 1 },
+  { t: 1320, sky: '#4e6a87', ground: '#13191f', fill: 0.89, sun: ['#80a5c9', 1.48, 0.85, 0.68], fog: '#090f16', lamps: 1 },
+  { t: 1716, sky: '#4c6886', ground: '#12181f', fill: 0.88, sun: ['#7c9fc4', 1.45, 1.12, 0.57], fog: '#080d13', lamps: 1 },
 ];
+LIGHT.push({ ...LIGHT[0], t: LIGHT[0].t + 1440 }); // a night ends in the light the morning starts with

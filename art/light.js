@@ -2,11 +2,11 @@
 // a map of the street lamps' light seen from above, the lamps of the one open building, the searchlight, stains, wet ground and fog.
 import * as THREE from 'three';
 const v3 = () => new THREE.Vector3(), v4 = () => new THREE.Vector4();
-export const U = { lampMap: { value: null }, lampRect: { value: v4() }, lampPower: { value: 1 }, homeMap: { value: null }, detail: { value: null }, fogColor: { value: new THREE.Color('#0c1217') }, fogY: { value: new THREE.Vector2(7.5, 15) }, edge: { value: v4() },
+export const U = { lampMap: { value: null }, lampFew: { value: null }, few: { value: 0 }, lampRect: { value: v4() }, lampPower: { value: 1 }, homeMap: { value: null }, detail: { value: null }, fogColor: { value: new THREE.Color('#0c1217') }, fogY: { value: new THREE.Vector2(7.5, 15) }, edge: { value: v4() },
   room: { value: v4() }, roomAt: { value: [v4(), v4(), v4()] }, roomColor: { value: [v3(), v3(), v3()] }, spot: { value: v4() }, torch: { value: v4() }, torchPower: { value: 0 }, spotColor: { value: new THREE.Color('#cfe0ee') }, wet: { value: 1 } };
-const head = `varying vec3 vWorld; uniform sampler2D lampMap, homeMap, detail; uniform vec4 lampRect, edge, room, spot, torch, roomAt[3]; uniform float lampPower, wet, torchPower; uniform vec3 fogColor, roomColor[3], spotColor; uniform vec2 fogY;\n`;
+const head = `varying vec3 vWorld; uniform sampler2D lampMap, lampFew, homeMap, detail; uniform vec4 lampRect, edge, room, spot, torch, roomAt[3]; uniform float lampPower, few, wet, torchPower; uniform vec3 fogColor, roomColor[3], spotColor; uniform vec2 fogY;\n`;
 const body = `
-  vec3 N = normalize(cross(dFdx(vWorld), dFdy(vWorld))), an = abs(N); float up = step(0.6, an.y); vec3 lampLight = texture2D(lampMap, (vWorld.xz - lampRect.xy) * lampRect.zw).rgb * lampPower * smoothstep(4.6, 0.8, vWorld.y);
+  vec3 N = normalize(cross(dFdx(vWorld), dFdy(vWorld))), an = abs(N); float up = step(0.6, an.y); vec3 lampLight = mix(texture2D(lampMap, (vWorld.xz - lampRect.xy) * lampRect.zw).rgb, texture2D(lampFew, (vWorld.xz - lampRect.xy) * lampRect.zw).rgb, few) * lampPower * smoothstep(4.6, 0.8, vWorld.y);
   // What falls out of lit windows, by floor, and the lamp at the foot of the stairs. Red: ground floor, green: gallery, blue: stairs.
   vec3 homes = texture2D(homeMap, (vWorld.xz - lampRect.xy) * lampRect.zw).rgb; lampLight += vec3(1.0, 0.6, 0.29) * lampPower * (homes.r * smoothstep(2.75, 2.1, vWorld.y) + homes.g * smoothstep(2.45, 2.7, vWorld.y) * smoothstep(5.6, 4.4, vWorld.y) + homes.b * smoothstep(5.4, 2.4, vWorld.y));
   bool indoors = vWorld.x > room.x && vWorld.z > room.y && vWorld.x < room.z && vWorld.z < room.w;
@@ -39,12 +39,11 @@ function stains(n = 256) {
 }
 // The light of all lamps, painted once. lamps are { x, z, r, color, dx, dz }: dx and dz push the pool to the side the lamp points at.
 const maps = {};
-// Two states of the same lamps: all of them, and the few that burn after curfew.
-export const useLamps = name => { if (maps[name]) U.lampMap.value = maps[name]; };
+// Two states of the same lamps: all of them, and the few that burn after curfew. U.few goes from one to the other.
 export function paintLamps(lamps, [x0, z0, x1, z1], name = 'all', size = 384) {
   const data = new Float32Array(size * size * 4), c = new THREE.Color();
   for (const { x, z, r, color, power = 1, dx = 0, dz = 0 } of lamps) { c.set(color); for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const d = Math.hypot(x0 + (i + 0.5) / size * (x1 - x0) - x - dx, z0 + (j + 0.5) / size * (z1 - z0) - z - dz) / r; if (d >= 1) continue; const k = power * ((1 - d * d) ** 2 * 0.6 + (d < 0.6 ? 0.55 * (1 - (d / 0.6) ** 4) : 0)), o = (j * size + i) * 4; data[o] += c.r * k; data[o + 1] += c.g * k; data[o + 2] += c.b * k; } }
-  for (let i = 3; i < data.length; i += 4) data[i] = 1; maps[name]?.dispose(); const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.FloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; maps[name] = U.lampMap.value = t; U.lampRect.value.set(x0, z0, 1 / (x1 - x0), 1 / (z1 - z0)); U.detail.value ??= stains();
+  for (let i = 3; i < data.length; i += 4) data[i] = 1; maps[name]?.dispose(); const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.FloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; maps[name] = U[name === 'few' ? 'lampFew' : 'lampMap'].value = t; U.lampRect.value.set(x0, z0, 1 / (x1 - x0), 1 / (z1 - z0)); U.detail.value ??= stains();
 }
 
 // list: { x, z, r, floor: 0 ground, 1 gallery, 2 stairs, power }. Painted anew whenever a window goes on or off.
