@@ -94,3 +94,25 @@ Cards, register and buildings do not stop it. What they show may change while th
 - What was not seen stays unseen. No list of what was missed, no "while you were away". At most the district shows the traces: an empty bench, a dark window.
 - What is said while the window is in the background was not heard, and is not on the card.
 <!-- lead -->
+
+## 9. Every building is a place of its own (places)
+The owner, 30 December: "every building should have a distinct look and be unique. It's a static map game, so it should be interesting to look at and easy mentally to navigate."
+
+Found: all twelve buildings except the blocks are 3.2 high. Police, kitchen, clinic, depot and power station share one flat black roof with a light rim and the same vents. The four blocks are copies.
+
+Every building is told apart by four things, in this order: outline, one large object that no other has, how light or dark it is and of what it is made, its own light at night. Signs and letters only come after that. What it is for can be guessed from outside.
+
+| | Direction (to be bettered) |
+|---|---|
+| Power station | the tallest: a cooling tower or two unequal chimneys, thick pipes that leave it towards the others, a glow from the furnace |
+| Police | a closed block that leans inward, almost no windows, a turret with a lamp, aerials; the only red |
+| Kitchen | small, low and warm; a great round boiler through the roof, steam, the lit counter |
+| Clinic | the only pale one: worn tiles, a round water tank, cold white light from a roof window |
+| Depot | long, with a barrel roof, a crane arm over the rails, large numbered doors |
+| Workshop | keeps the jagged roof; a machine too large for it sticks out of one side |
+| Hall | older than all the rest: steep roof, a bell frame with a loudspeaker in it, tall windows |
+| Farm | keeps the glass; a silo beside it, violet-white growing lamps at night |
+| Blocks A to D | one family, four characters: A patched and lived in, huts on the roof; B with an outside stair tower; C with a burnt, boarded-up corner; D the newest and barest. A letter as high as a storey |
+
+What holds: dark, cold, rough, industrial, chamfered edges, nothing taken from elsewhere. Open ground stays open. Ground plans, doors, rooms and ways stay as they are, so that the simulation, the movement and running months are not touched. Nothing tall may hide a door, a queue or people behind it, from any of the four sides one can turn to. No flickering surfaces.
+<!-- lead -->
