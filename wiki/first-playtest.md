@@ -116,3 +116,6 @@ Every building is told apart by four things, in this order: outline, one large o
 
 What holds: dark, cold, rough, industrial, chamfered edges, nothing taken from elsewhere. Open ground stays open. Ground plans, doors, rooms and ways stay as they are, so that the simulation, the movement and running months are not touched. Nothing tall may hide a door, a queue or people behind it, from any of the four sides one can turn to. No flickering surfaces.
 <!-- lead -->
+
+**Silence explains nothing.** The owner on the choice: "the bottom text is revealing too much". The line "If you say nothing: ..." and the time left are gone. A choice shows who asks, what they say and the options. What silence led to is seen afterwards, like any answer.
+<!-- lead -->
