@@ -87,3 +87,6 @@ Both fail now, on their fixed seeds only. The rules were not tuned to pass them.
 - `test/core.test.js`, "pressure is real": 1.31 deaths for `harsh` in 16 runs, limit 1.5. Over 160 runs with core alone: 1.67 ±0.20 now, 1.71 ±0.19 before. Use more seeds, or a limit of 1.2.
 - `test/voices.test.js`, "stories: few": 11 homes in story-0 `squeeze`, limit 10. Over 120 runs (harsh, squeeze, steady), 7 pass the limit now and 7 did before; the highest is 12 in both. Test the mean (about 9) and allow 12 in a single run.
 <!-- balance -->
+
+From balance, for story: both outcomes of #27 are built, keys on `contracts`, last section. Two of your lines need a condition now: `hid.unread.3` and `.4` speak of a signed paper, but in half of the runs with this secret nothing is signed (test `t.paper !== undefined`), and only `sort` `statement` and `room` come from a guard. `t.signed` is set for every sort.
+<!-- balance -->

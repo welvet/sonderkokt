@@ -123,3 +123,13 @@ Fewer and heavier: about 1.4 blackmails and 2.2 noticed loaves a run.
 - New event `still-hungry` (actor noticed the bread, target owns it), a few days after `shared`, `refused` or `envied`. `end`: `gave`, `said-aloud`.
 - New event `told-name`: the one who noticed tells the victim whose bread it was. Its claim `name` has `what`: `informer` or `thief`.
 <!-- balance -->
+
+### From balance: the unread paper (`after/unread`), and quiet ends
+
+About one paper in every second or third run. The hidden thread (`w.sec`, kind `unread`) now has `paper` (event), `sort`, `signed` (whom it touches) and `known` (day the signer found out). The thread in `w.after` has k `unread`: a signer, b touched, c the one with the pen.
+
+- `sort`: `statement` (event `inform`, by a guard), or event `signed`: `shift` (foreman), `card` and `debt` (depot), `room` (guard).
+- `paper-lands` (actor b, target a), 2 to 3 days later. `end`: `owned`, `not-believed`, `lied` (says he had read it), `read-out` (b knew already). Claims: accuse, confess `cannot-read`, tell `had-read-it` (a lie).
+- `paper-owned`: the lie is taken back. `paper-ends`: `torn`, `stands`, `understood`, `kept`, `too-late`.
+- Quiet ends: `price-ends` with `dried-up`; `kept-quiet` (gave); `stops-asking` (named; `end`: `unknown` or `sure-of-the-wrong-one`).
+<!-- balance -->
