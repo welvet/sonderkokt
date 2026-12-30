@@ -19,3 +19,8 @@ test('the joined game plays the same run as the modules', () => {
   const src = `import { newGame, restore } from '../src/game.js'; const g = newGame('b'); for (let i = 0; i < 40; i++) { if (i === 7) g.order({ type: 'ration', to: 'thin' }); g.play(); } out.a = JSON.stringify(g.told()); out.b = restore(g.save()).sum() === g.sum();`, out = {}; vm.runInNewContext(bundle(at('main.js'), {}, files({ 'main.js': src })).js, { out });
   const g = newGame('b'); for (let i = 0; i < 40; i++) { if (i === 7) g.order({ type: 'ration', to: 'thin' }); g.play(); } assert.ok(out.a === JSON.stringify(g.told()), 'the two runs differ'); assert.ok(out.b);
 });
+
+test('a worker is let through only when its url comes from a blob in the same file', () => {
+  assert.ok(bundle(at('main.js'), {}, files({ 'main.js': "const f = () => { const url = URL.createObjectURL(new Blob(['1'])); return new Worker(url); };" })).js);
+  fails({ 'main.js': "const f = () => new Worker('./a.js');" }, /fetch or a worker/); fails({ 'main.js': "const f = () => { const url = URL.createObjectURL(new Blob(['1'])); return [new Worker(url), new Worker('./a.js')]; };" }, /fetch or a worker/);
+  fails({ 'main.js': "const f = () => fetch('./a.json');" }, /fetch or a worker/); });

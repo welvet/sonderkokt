@@ -8,13 +8,13 @@ export function makeKeep({ off = false, onLost }) {
   const put = () => { if (lost || !now) return; const tab = read(TAB); if (tab !== null && tab !== me) { lost = true; onLost(); return; } write(KEY, { ...now, notes }); };
   return {
     get lost() { return lost && !off; }, get data() { return now; }, notes,
-    load() { if (off) return null; const s = read(KEY); Object.assign(notes, s?.notes); return !s ? null : s.game || s.ended ? s : s.v ? { game: s, t: 0, acts: [], totals: {} } : null; },
-    begin(game) { now = { game, t: 0, acts: [], totals: {}, stop: null }; put(); }, // a part of the day begins
+    load() { if (off) return null; const s = read(KEY); Object.assign(notes, s?.notes); return !s ? null : s.game || s.ended ? s : s.v ? { game: s, t: 0, acts: [] } : null; },
+    begin(game) { now = { game, t: 0, acts: [], stop: null }; put(); }, // a part of the day begins
     resume(s) { now = s; },
-    act(a) { if (now) { now.acts.push(a); put(); } }, total(id, v) { if (now) { now.totals[id] = v; put(); } }, at(t) { if (now) { now.t = t; put(); } },
-    between(game, stop) { now = { game, t: 0, acts: [], totals: {}, stop }; put(); }, // stop: 'between' two days, or 'exit' after saying so
+    act(a) { if (now) { now.acts.push(a); put(); } }, at(t) { if (now) { now.t = t; put(); } },
+    between(game, stop) { now = { game, t: 0, acts: [], stop }; put(); }, // stop: 'between' two days, or 'exit' after saying so
     get memory() { const m = off ? null : read(MEMORY); return Array.isArray(m) ? m : []; }, remember(m) { if (!lost) write(MEMORY, m); }, // lines the player has met, so that a later run says other things
     ended(e) { now = { ended: e }; put(); }, clear() { now = null; if (!lost) try { localStorage.removeItem(KEY); } catch { /* nothing to remove */ } },
-    aside(s) { Object.assign(notes, { heard: [], letters: [], board: null, lag: {}, up: {}, asked: [] }); let n = 1; while (read(`${OLD}-${n}`)) n++; write(`${OLD}-${n}`, s); if (!lost) try { localStorage.removeItem(KEY); } catch { /* nothing to remove */ } }, // a run the rules no longer fit is kept, but not played
+    aside(s) { Object.assign(notes, { heard: [], letters: [], board: null, up: {}, asked: [], waved: [], came: [], paused: false }); let n = 1; while (read(`${OLD}-${n}`)) n++; write(`${OLD}-${n}`, s); if (!lost) try { localStorage.removeItem(KEY); } catch { /* nothing to remove */ } }, // a run the rules no longer fit is kept, but not played
   };
 }

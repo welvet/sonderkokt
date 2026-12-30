@@ -28,6 +28,8 @@ export function makeTalk({ day, visible, ui, heard, onOpen, onPick }) {
       waiting.sort((a, b) => b.now - a.now || a.for.length - b.for.length || b.line - a.line); waiting.forEach((t, i) => { t.due = t.now ? 0.5 : 2 + (t.last - 2) * (i + mix) / waiting.length; }); },
     office(id, text, yours) { const p = day.by.get(id); if (p && (yours ? p.stay && !p.hidden : visible(p))) { for (const b of on.filter(b => b.p === p)) drop(b); if (on.length >= MOST) drop(on[0]); say(p, text, null, yours === 'word' ? false : yours ? 'yours' : true).asked = !!yours; } },
     pass(dt) { clock += dt; }, // while nobody watches
+    // After a time out of sight: what was said meanwhile has been said. An answer somebody was sent to give is the exception.
+    miss() { for (const b of on.slice()) if (clock - b.from > b.life * 0.5) drop(b); else b.from = clock; const now = new Set(on.map(b => b.talk)); waiting = waiting.filter(t => t.lines[0].asked || now.has(t) || (!t.running && clock < t.due)); for (const t of waiting) t.running = now.has(t); },
     update(dt) {
       clock += dt; rest -= dt; still = on.length ? 0 : still + dt;
       for (const b of on.slice()) { const age = clock - b.from, gone = b.p.hidden || !b.p.stay || (!b.asked && !visible(b.p)); if (!b.told && age > b.life * 0.4) { b.told = true; heard(b.p.id, b.text); }

@@ -6,6 +6,8 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url))), short = f =
 const stop = (f, m) => { throw new Error(`${f ? short(f) + ': ' : ''}${m}`); };
 
 // Splits a source into code, comments, strings and patterns, and calls word(name, start, depth, before) for each word of code. Returns the source without comments.
+// A worker whose url was made from a blob in the same file works from disk too. Any other one does not.
+const fromBlob = code => { const urls = [...code.matchAll(/(?:const|let)\s+(\w+)\s*=\s*URL\.createObjectURL\(\s*new\s+Blob\(/g)].map(x => x[1]); return urls.reduce((c, u) => c.replace(new RegExp(`new\\s+Worker\\s*\\(\\s*${u}\\s*\\)`, 'g'), ''), code); };
 const BEFORE_PATTERN = new Set(['return', 'typeof', 'case', 'in', 'of', 'delete', 'void', 'throw', 'new', 'else', 'do', 'yield', 'await']);
 export function scan(file, s, word) {
   const cut = [], stack = []; let i = 0, last = ';', lastWord = ''; const token = c => { last = c; lastWord = ''; };
@@ -53,7 +55,7 @@ export function bundle(entry, map = {}, virtual = {}) {
   const mods = new Map(), order = [], lower = new Map(), read = f => virtual[f] ?? readFileSync(f, 'utf8');
   const find = (from, spec) => { const f = map[spec] ?? (/^\.\.?\//.test(spec) ? resolve(dirname(from), spec) : null); if (!f) stop(from, `imports "${spec}", which is neither a file nor in the page's import map`); if (!(f in virtual) && !existsSync(f)) stop(from, `imports "${spec}", which does not exist`); if (!f.endsWith('.js') && !(f in virtual)) stop(from, `imports "${spec}", which is not a script`); return f; };
   (function visit(f) { if (mods.has(f)) return; const low = f.toLowerCase(); if (lower.has(low)) stop(f, `has the same name as ${short(lower.get(low))} except for capitals`); lower.set(low, f);
-    const m = parse(f, read(f)); mods.set(f, m); if (!f.includes(`${sep}node_modules${sep}`) && /(?<![\w.$])(?:fetch\s*\(|new\s+(?:Shared)?Worker\s*\(|importScripts\s*\()/.test(m.code)) stop(f, 'uses fetch or a worker, which a page opened from a file may not');
+    const m = parse(f, read(f)); mods.set(f, m); if (!f.includes(`${sep}node_modules${sep}`) && /(?<![\w.$])(?:fetch\s*\(|new\s+(?:Shared)?Worker\s*\(|importScripts\s*\()/.test(fromBlob(m.code))) stop(f, 'uses fetch or a worker, which a page opened from a file may not');
     for (const x of [...m.imports, ...m.from]) x.file = find(f, x.from); m.stars = m.stars.map(s => find(f, s)); 
     // In the order in which they are written, like a browser.
     for (const g of [...new Set([...m.imports, ...m.from].map(x => x.file).concat(m.stars))].sort((a, b) => pos(m, f, a) - pos(m, f, b))) visit(g); m.id = order.push(m) - 1; })(entry);
