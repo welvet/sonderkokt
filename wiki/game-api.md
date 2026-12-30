@@ -123,3 +123,51 @@ All kinds of the table above are drawn. What scenes.js plays once while `fresh`:
 - Whatever happens in a closed building shows as an icon with the faces concerned over its roof, until the part is over. Pressing it opens the building.
 - A new kind needs an icon in play/icons.js and a line in play/scenes.js or play/signs.js. Unknown kinds are ignored.
 <!-- design -->
+
+## Questioning about something (#43)
+
+`told().people[i].subjects`: up to three things this person can be asked about, made only from what the player has been shown. Empty for the dead, the missing and children under 14. Everybody else has at least `bread`.
+
+`{ id, kind, person, place, day }`, with null for what does not apply:
+
+| kind | what it is | fields |
+|---|---|---|
+| `theft` | something disappeared, as reported or seen (`breakin`) in the last six days | `place`, `day` |
+| `missing` | somebody of their family, stairs or post who is `missing` | `person`, `day` |
+| `person` | somebody of their family, stairs or post, first those whose file is not clean | `person` |
+| `bread` | the bread in their house | |
+
+Order: `{ type: 'question', person, about }`, `about` is the `id` of one of these subjects. Without `about` it works as before, and the answer comes as a report. A second order for the same person with another subject takes the place of the first.
+
+`play().answers`: the answers of this part, one for each order with `about`. The person is `questioned` at `place` in the same part. `told().answers` holds all of the run, oldest first, for the card.
+
+`{ id, day, part, place, who, by, about, kind, says, names, deed, line }`
+- `who` was asked, `by` is the guard, `about` is the whole subject.
+- `kind`: `name` (accuses `names`), `answer`, `refusal`, `nothing` (says they know nothing). **There is no kind for a lie**, on purpose: nothing here tells one. What happens later may.
+- `says`: `did` (`names` did `deed`), `self` (owns up to `deed`), `home` (was at home), `well` (nothing bad to say about the person), `left` (the missing person had meant to leave), `hungry`, `little` (hardly any bread in the house), `refuses`, `nothing`.
+- `names`: an id or null. `deed`: an event type such as `theft`, `hoard`, `sabotage`, or null.
+- `line`: `{ who, text }`, in their own words.
+
+If it did not come to a questioning (too ill, gone, no guard after all), there is no answer but a report, as before. An answer is not repeated in `reports`.
+
+## What an order can be judged by (#43)
+
+`told().stores`, as the office has it in its books. It may be as wrong as `numbers`.
+- `food`: rations in the book. `mouths`: names on the list. `harvest`: what came in last time according to the farm, or null.
+- `eats` and `days`: `{ full, short, thin, half }`, rations a day at each ration, and whole days the food lasts if nothing comes in.
+- `levy`: `{ last: { day, due, sent } | null, next: { day, part: 'work', due }, due, sent, light, stays: { all, half, none } }`. The levy goes every day in the part `work`. `due` and `sent` are totals since day 1, in crates. `light` is how many days in a row the carts went up nearly empty. `stays` is how many rations are shared out here if that order holds and the crates are full.
+<!-- balance -->
+
+### Added while building (#43)
+
+- `stores.guards`: `{ all, free }`, `free` is how many more orders for a guard can be given now. `stores.cells`: `{ held, of }`. These are what #39 asked for as `office`; bread is `stores.eats`, the levy is `stores.levy`.
+- There is no "crates ready": they are made during the part `work` and loaded the same day, so nobody in the office can know. `levy.last` says what went up yesterday.
+- `days` counts from the book and ignores what will come in; `harvest` says how much that was last time.
+<!-- balance -->
+
+### How sure an answer is (#43)
+
+About one answer in six is not true, of accusations too. From the subject, what is said, whom it names and of what, how the two are related, the file and the part of the day, a guesser that has learned from hundreds of runs finds the lie among one lie and one true answer in 53 of 100 cases (50 is chance), for accusations in 51 to 55. A refusal is left out: it claims nothing. `test/asking.test.js` measures it.
+
+Saves: `tried` in a save holds the options an urgent choice was answered with before the last one, so that every later word is the same after loading.
+<!-- balance -->

@@ -42,7 +42,7 @@ const FREE = /^(ration|claim$|shortage|cap\.|dark|sabotage\.heard|fac\.doubt|mis
 const NAMES = Object.keys(RULES).sort((a, b) => b.length - a.length), KNOWN = {};
 const ruleOf = k => KNOWN[k] ??= (RULES[k] ?? RULES[NAMES.find(n => k.startsWith(n.endsWith('.') ? n : n + '.'))] ?? 'none');
 // News: whoever was told, or told it, does not hear it again. The fact each of these states.
-const TELLS = /^(arrest\.(heard|again|why)|death\.(heard|cells|why)|escape\.(heard|failed)|accident\.heard|release\.heard|attack\.heard|theft\.told|hoard\.told|informer\.told|promotion\.heard|armband\.seen|speak\.heard|affair\.seen|strike\.heard)$/, ONCE = /^(theft|hoard|informer|affair|promotion|armband)/;
+const TELLS = /^(arrest\.(heard|again|why)|death\.(heard|cells|why)|escape\.(heard|failed)|accident\.heard|release\.heard|attack\.heard|theft\.told|hoard\.told|informer\.told|promotion\.heard|armband\.seen|speak\.heard|affair\.seen|strike\.heard|fetched\.heard)$/, ONCE = /^(theft|hoard|informer|affair|promotion|armband)/;
 const factOf = (t, first) => { const k = t.keys[0], x = t.x ?? t.s, f = k.split('.')[0]; if (t.step_ === 'taken') return `arrest:${x}:${t.ev}`; if (t.chain) return null; if (k === 'arrest.why.none') return null; if (!TELLS.test(k) && !(first && /^(arrest|death|escape)\./.test(k))) return null; return /\.why$/.test(k) ? `why:${f}:${x}:${t.ev}` : ONCE.test(k) ? `${f}:${x}` : `${f}:${x}:${t.ev}`; };
 const TIMES = { 'arrest.heard': 1, 'death.heard': 2, released: 2, better: 1 };
 

@@ -18,11 +18,11 @@ for (const name in PLAYERS) test(`${RUNS} runs with the player "${name}"`, () =>
   for (let i = 0; i < RUNS; i++) { const per = {}; const g = play('g' + i, name, (p, g) => {
       for (const s of p.stays) { assert.ok(DOING.includes(s.doing)); assert.ok(PLACES[s.place]); } for (const s of p.scenes) { assert.ok(SCENES.includes(s.kind)); assert.ok(PLACES[s.place]); }
       for (const r of p.reports) assert.ok(r.text.length <= 100 && !/undefined|null|NaN/.test(r.text), r.text);
-      for (const u of p.urgent) { per[p.day] = (per[p.day] || 0) + 1; assert.ok(u.line.text.length <= 100); assert.ok(u.options.length >= 2 && u.options.length <= 4); assert.ok(u.options.some(o => o.id === u.silent)); assert.notEqual(u.until, p.part); }
+      for (const u of p.urgent) { if (!u.kind.startsWith('ask-')) per[p.day] = (per[p.day] || 0) + 1; assert.ok(u.line.text.length <= 100); assert.ok(u.options.length >= 2 && u.options.length <= 4); assert.ok(u.options.some(o => o.id === u.silent)); assert.notEqual(u.until, p.part); }
     }); const e = g.end(); days += e.days; dead += e.counts.dead; ends[e.over.kind] = (ends[e.over.kind] || 0) + 1; if (e.over.kind !== 'done') early++; assert.ok(e.people.length && e.people.length <= 6);
     for (const d in per) { urgent += per[d]; busy++; assert.ok(per[d] <= 2); } }
   console.log(name, J(ends), `days ${(days / RUNS).toFixed(1)}, dead ${(dead / RUNS).toFixed(1)}, urgent ${(urgent / RUNS).toFixed(1)}`);
-  assert.ok(busy < 0.5 * days, 'most days have no urgent choice'); if (name === 'nothing') assert.ok(dead / RUNS < 8 && early < RUNS, 'silence is bad, not absurd');
+  assert.ok(busy < 0.5 * days, 'most days have no choice that is an emergency'); if (name === 'nothing') assert.ok(dead / RUNS < 8 && early < RUNS, 'silence is bad, not absurd');
 });
 
 test('the same seed and orders give the same run, and a saved game continues as if nothing had happened', () => {
@@ -39,7 +39,7 @@ test('the voices only listen', () => {
 
 test('nothing hidden can be reached', () => {
   let W = null; const voices = w => { W = w; return makeVoices(w); };
-  const KEYS = new Set('day part over next people numbers rules petitions urgent orders reports warnings id name first sex age job post block household home family kind status file signs key value unit by ration levy patrols closed closable person free until place line who text options silent answer type to on yes stays doing with scenes weight dark lines scene sheet letters level fresh counts living held dead missing levySent levyDue arrests days last'.split(' '));
+  const KEYS = new Set('day part over next people numbers rules petitions urgent orders reports warnings id name first sex age job post block household home family kind status file signs key value unit by ration levy patrols closed closable person free until place line who text options silent answer type to on yes stays doing with scenes weight dark lines scene sheet letters level fresh counts living held dead missing levySent levyDue arrests days last subjects about answers says names deed by stores food mouths harvest eats full short thin half levy due sent light stays all none next guards cells free held of soon came ask'.split(' '));
   const look = x => { assert.equal(J(JSON.parse(J(x))), J(x)); walk(x, (v, path) => { assert.notEqual(typeof v, 'function'); if (path.length && isNaN(path.at(-1))) assert.ok(KEYS.has(path.at(-1)), `unexpected key ${path.join('.')}`); if (typeof v === 'number') assert.ok(Number.isInteger(v), `${path.join('.')} = ${v} is not something a person would say`); });
     const s = J(x, (k, v) => ['people', 'stays'].includes(k) ? 0 : v).toLowerCase(); for (const e of W.ev) if (e.day > W.day - 3 && !e.pub && e.label !== e.type && e.label.length > 12) assert.ok(!s.includes(J(e.label).slice(1, -1).toLowerCase()), `a secret event is told: ${e.label} in ${s.match(new RegExp(`.{80}${e.label}.{40}`, "i"))}`); };
   for (const name of ['random', 'harsh']) for (const s of ['h1', 'h2', 'h3']) { const g = play(s, name, (p, g) => { look(p); look(g.told()); }, { voices }); look(g.end());
@@ -107,4 +107,40 @@ test('what nobody decides is decided by somebody else, who signs for it; whoever
   const by = name => { const T = {}; play('quiet', name, p => { for (const r of p.reports) for (const [k, x] of [['notice', /^Nobody has heard/], ['guard', /decide\.$|nobody to ask|knows why|quieter now/], ['foreman', /ixteen hours|Same shift/], ['clerk', /cut (the bread|it)|Two thirds|^Half\./]]) if (x.test(r.text)) { T[k] ??= p.day; assert.ok(Number.isInteger(r.by), r.text); } }); return T; };
   const T = by('nothing'); assert.equal(T.notice, 4); assert.ok(T.notice < T.guard && T.guard < T.foreman && T.foreman < T.clerk, J(T)); assert.deepEqual(by('harsh'), {});
   const g = newGame('quiet'); for (let i = 0; i < 40; i++) g.play(); assert.ok(g.told().rules.ration !== 'full'); g.order({ type: 'ration', to: 'full' }); assert.ok(g.play().reports.some(r => /used to it/.test(r.text))); assert.equal(g.told().rules.ration, 'full');
+});
+
+// Questioning about something (wiki: game-api).
+test('people can be asked only about what has been shown, and the answer never says whether it is true', () => {
+  const says = new Set(), kinds = new Set(), lies = {}; let n = 0, fetched = 0;
+  for (const seed of ['ask-1', 'ask-2', 'ask-3', 'ask-4', 'ask-5', 'ask-6']) { let W; const g = newGame(seed, { voices: w => { W = w; return { hear: () => [], answer: (w, a) => { (lies[a.says] ??= [0, 0])[+a.lie]++; assert.equal(w.ev[a.ev].type, 'questioned'); return { text: 'Yes.' }; } }; } }), shown = new Set();
+    for (let p; !p?.over;) { const t = g.told(), asked = [];
+      for (const q of t.people) { const at = `${seed} day ${t.day} ${q.first}`; assert.ok(q.subjects.length <= 3, at); assert.equal(q.subjects.length > 0, !['dead', 'missing'].includes(q.status) && q.age > 13, at); assert.equal(new Set(q.subjects.map(s => s.id)).size, q.subjects.length);
+        for (const s of q.subjects) { kinds.add(s.kind); assert.deepEqual(Object.keys(s), ['id', 'kind', 'person', 'place', 'day']); if (s.kind === 'theft') assert.ok(shown.has(s.place), at); if (s.kind === 'missing') assert.equal(t.people[s.person].status, 'missing', at); if (s.kind === 'person') assert.ok(!['dead', 'missing'].includes(t.people[s.person].status), at); } }
+      const L = t.people.filter(q => q.subjects.length); if (['work', 'evening'].includes(t.next?.part)) for (let i = 0; i < 2; i++) { const q = L[(t.day * 7 + i * 13 + (t.next.part === 'work' ? 0 : 5)) % L.length], o = { type: 'question', person: q.id, about: q.subjects[(t.day + i) % q.subjects.length].id }; if (g.order(o).ok) asked.push(o); }
+      p = g.play(); fetched += asked.length; for (const s of p.signs) if (s.kind === 'breakin') shown.add(s.place); for (const r of p.reports) if (r.kind === 'theft' && r.place) shown.add(r.place);
+      for (const a of p.answers) { n++; says.add(a.says); assert.deepEqual(Object.keys(a), ['id', 'day', 'part', 'place', 'who', 'by', 'about', 'kind', 'says', 'names', 'deed', 'line']); assert.ok(['name', 'answer', 'refusal', 'nothing'].includes(a.kind)); assert.equal(a.kind === 'name', a.says === 'did'); assert.equal(a.line.text, 'Yes.'); assert.ok(a.place === 'cells' || p.stays.some(s => s.person === a.who && ['questioned', 'held', 'arrest'].includes(s.doing)), JSON.stringify(a)); assert.ok(asked.some(o => o.person === a.who && o.about === a.about.id)); }
+      assert.deepEqual(g.told().answers.slice(-p.answers.length || Infinity), p.answers); }
+  }
+  assert.ok(n > 0.8 * fetched, `${n} of ${fetched}`); assert.equal(kinds.size, 4, [...kinds].join()); assert.ok(says.size >= 7, [...says].join()); assert.ok(Object.values(lies).filter(([t, f]) => t && f).length >= 3, JSON.stringify(lies));
+});
+test('a question about something: refused in plain words, replaced by a second one, and saved', () => {
+  const g = newGame('ask-save'); g.play(); const t = g.told(), q = t.people.find(p => p.subjects.length > 1), [a, b] = q.subjects, ask = (p, s) => ({ type: 'question', person: p.id, about: s.id });
+  assert.match(g.can({ type: 'question', person: q.id, about: 'the grate' }).why, /nothing to ask/); assert.ok(g.order(ask(q, a)).ok); assert.equal(g.can(ask(q, a)).ok, false); assert.ok(g.order(ask(q, b)).ok); assert.deepEqual(g.told().orders.map(o => o.about), [b.id]);
+  const n = t.people.filter(p => p.post === 'police' && p.status === 'free').length, rest = t.people.filter(p => p.subjects.length && p.id !== q.id && p.post !== 'police'); for (let i = 1; i < n; i++) assert.ok(g.order(ask(rest[i], rest[i].subjects[0])).ok); assert.match(g.can(ask(rest[0], rest[0].subjects[0])).why, /^No guard is free\./); assert.ok(g.can(ask(q, a)).ok, 'another subject for the same person needs no other guard');
+  const h = restore(JSON.parse(JSON.stringify(g.save()))); assert.equal(J(h.play()), J(g.play())); assert.equal(J(restore(JSON.parse(JSON.stringify(g.save()))).told()), J(g.told()));
+});
+test('the books say how long the food lasts and what the levy takes', () => {
+  const g = newGame('books'); let s = g.told().stores; assert.equal(s.levy.last, null); assert.equal(s.levy.next.day, 1); let sent = 0, due = 0;
+  for (let i = 0; i < 60; i++) { if (i === 12) g.order({ type: 'levy', to: 'half' }); const was = g.told().stores, p = g.play(), t = g.told(); s = t.stores; assert.equal(s.mouths, t.people.filter(q => !['dead', 'missing'].includes(q.status)).length); for (const k in s.eats) { assert.ok(s.days[k] >= 0 && s.eats[k] > 0); assert.ok(Math.abs(s.days[k] - s.food / s.eats[k]) < 1.1, `${k} ${JSON.stringify(s)}`); }
+    if (p.part === 'work') { assert.equal(s.levy.last.day, p.day); assert.equal(was.levy.next.day, p.day); assert.ok(Math.abs(was.levy.next.due - s.levy.last.due) <= 1); assert.ok(s.levy.last.sent <= s.levy.last.due); sent += s.levy.last.sent; due += s.levy.last.due; assert.equal(s.levy.next.day, p.day + 1); } }
+  assert.ok(Math.abs(sent - s.levy.sent) < 8 && Math.abs(due - s.levy.due) < 8 && s.levy.sent < s.levy.due);
+});
+test('what is asked, and what is said to an answer, reads the same after loading, however often the answer was changed', () => {
+  let n = 0, said = 0; const words = p => J([p.urgent, p.came, p.lines, p.answers, p.reports]);
+  for (const seed of ['say-1', 'say-2', 'say-3', 'say-4']) { const g = newGame(seed, { voices: makeVoices }); let was = null;
+    for (let i = 0; i < 70; i++) { const u = g.told().urgent[0]; let a = null;
+      if (u) { for (const o of [...u.options, u.options[i % u.options.length]]) a = g.answer(u.id, o.id); n++; if (a.line) said++; }
+      if (i % 9 === 4) { const save = JSON.parse(J(g.save())), h = restore(save, { voices: makeVoices }); assert.equal(J(h.told()), J(g.told()), `${seed} ${i}: told()`); if (u) assert.equal(J(h.answer(u.id, u.options[i % u.options.length].id)), J(a)); was = h; }
+      const p = g.play(); if (was) { assert.equal(words(was.play()), words(p), `${seed} ${i}: play()`); was = null; } if (p.over) break; } }
+  console.log(`${n} choices, ${said} with a reply`); assert.ok(n > 10);
 });

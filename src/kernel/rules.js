@@ -1,11 +1,11 @@
 // Turns plain rule definitions into one rule set. No file access here, so it also runs in a browser.
 import { PLACES } from '../map.js';
-export const KINDS = ['param', 'link', 'action', 'modifier', 'event', 'reaction', 'hook', 'line', 'sign', 'past'];
+export const KINDS = ['param', 'link', 'action', 'modifier', 'event', 'reaction', 'hook', 'line', 'sign', 'past', 'ask', 'deal'];
 export const PHASES = ['morning', 'work', 'evening', 'night', 'sleep', 'end'];
 export const BRING = [undefined, true, false, 'event'];
 export const SCOPES = ['person', 'pair', 'group', 'city', 'capital'];
 export function buildRules(defs, { disable = [] } = {}) {
-  const R = { all: {}, params: {}, links: [], actions: {}, modifiers: {}, events: [], reactions: {}, hooks: {}, lines: [], signs: [], pasts: {} }, bad = [];
+  const R = { all: {}, params: {}, links: [], actions: {}, modifiers: {}, events: [], reactions: {}, hooks: {}, lines: [], signs: [], pasts: {}, asks: {}, deal: null }, bad = [];
   const off = new Set([...disable, ...defs.map(d => d.replaces).filter(Boolean)]);
   for (const d of defs) {
     const key = `${d.pack}/${d.id}`, err = m => bad.push(`${key}: ${m}`);
@@ -24,6 +24,8 @@ export function buildRules(defs, { disable = [] } = {}) {
     if (d.kind === 'line') { fn('text'); R.lines.push(d); }
     if (d.kind === 'sign') { fn('when', 'text'); R.signs.push(d); }
     if (d.kind === 'past') { fn('init'); uniq(R.pasts); }
+    if (d.kind === 'ask') { fn('raise', 'settle'); uniq(R.asks); }
+    if (d.kind === 'deal') { fn('run'); if (R.deal) err('there is already one deal'); R.deal = d; }
   }
   for (const l of R.links) for (const k of [l.from, l.to]) if (!R.params[k]) bad.push(`${l.key}: unknown parameter "${k}"`);
   for (const l of R.lines) if (!R.params[l.param]) bad.push(`${l.key}: unknown parameter "${l.param}"`);

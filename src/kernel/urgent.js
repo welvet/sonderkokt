@@ -7,6 +7,7 @@ import { P, event, say, loss, die, he, him, Cap } from './events.js';
 import { bring, canBe, homeOf, whereIs } from './places.js';
 import { boss, tell, dose, lost } from './orders.js';
 import { arrest } from './sim.js';
+import { within } from './mods.js';
 
 const adult = p => p.t.age >= 16, needs = w => alive(w).reduce((s, p) => s + (p.t.age < 14 ? 0.7 : 1), 0) * w.ration;
 const today = (w, type) => w.ev.slice(w.partFrom).filter(e => e.type === type);
@@ -81,11 +82,17 @@ const WORDS = ['nobody', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 
 
 // One at a time. After a choice the next day is quiet, unless a crowd or a strike does not wait.
 export function raiseUrgent(w) {
-  const U = w.urgent ??= { open: [], cd: {}, last: -9, today: 0, n: 0, new: [] }; U.new = []; if (w.part === 'morning') U.today = 0; if (U.open.length || U.today >= 2 || w.day < 2) return;
+  const U = w.urgent ??= { open: [], cd: {}, last: -9, today: 0, n: 0, new: [] }; U.new = []; own(w, U);
+  // If the kernel has nothing to ask, a pack may: rules of kind 'ask' ({ raise, settle }), chosen by the one rule of kind 'deal'.
+  const D = w.rules.deal; if (!D || U.open.length) return; const u = within(w, D.key, () => D.run(w, stream(w.seed, w.day, w.part, 'deal'))); if (!u) return;
+  const x = { id: `u${++U.n}`, day: w.day, part: w.part, data: {}, ...u, who: u.who?.id ?? null, options: u.options.map(([id, text]) => ({ id, text })) }; U.open.push(x); U.new.push(x);
+}
+function own(w, U) {
+  if (w.part === 'morning') U.today = 0; if (U.open.length || U.today >= 2 || w.day < 2) return;
   for (const kind of ['strike', 'crowd', 'list', 'dose', 'thief', 'boiler', 'bag']) { const d = KINDS[kind]; if (!d.parts.includes(w.part) || (U.cd[kind] ?? -99) + d.cd > w.day || (!d.pressing && w.day - U.last < 2)) continue;
     const u = d.raise(w, stream(w.seed, w.day, w.part, 'urgent', kind)); if (!u) continue; const x = { id: `u${++U.n}`, kind, day: w.day, part: w.part, ...u, who: u.who?.id ?? null, options: u.options.map(([id, text]) => ({ id, text })) }; U.cd[kind] = w.day; U.last = w.day; U.today++; U.open.push(x); U.new.push(x); return; }
 }
 // At the start of a part: what was answered, and what nobody answered in time.
 export function settleUrgent(w, answers = {}) {
-  const U = w.urgent; if (!U) return; for (const u of [...U.open]) { const a = answers[u.id]; if (a === undefined && u.until !== w.part) continue; U.open.splice(U.open.indexOf(u), 1); const o = a ?? u.silent; if (u.who === null || !P(w, u.who).dead) KINDS[u.kind].settle(w, u, o); }
+  const U = w.urgent; if (!U) return; for (const u of [...U.open]) { const a = answers[u.id]; if (a === undefined && u.until !== w.part) continue; U.open.splice(U.open.indexOf(u), 1); const o = a ?? u.silent; if (u.who === null || !P(w, u.who).dead) { const d = KINDS[u.kind] ?? w.rules.asks[u.kind]; within(w, d.key ?? w.now, () => d.settle(w, u, o)); } }
 }

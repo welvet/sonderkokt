@@ -82,7 +82,7 @@ Weakest: hidden illness, debts and papers, whose reckoning is heard in about fou
 Whoever gets out is always spoken of, and two days later somebody says what is known, or that nobody knows (`gone.known`).
 Lines already heard in an earlier run, with `used()` carried over: 4% in the second run, about 33% in the ninth.
 **A fault found in #29:** the score that chooses who speaks was NaN for about three topics in four, so weights mostly did nothing and the first candidate won. It was in the committed version too, so rounds 6 and 7 were read with it. A score that is not a number now throws.
-Tests: `test/voices.test.js` checks causes before consequences, few homes, at most two memories for a loss, four people in a chain, a result in most runs, that act, turn, reckoning and return are heard near their time, that few followed people fall silent, that nobody passes over what happened to their own, that ways are strong at turning points and light elsewhere, that turning points leave the home, that begun threads end, and that a line needing an earlier one comes after it.
+Tests: four files that run at the same time under `node --test` and do not need each other: `test/voices-lines`, `voices-stories`, `voices-losses`, `voices-hidden`. A new test goes into the one that is quickest. They check causes before consequences, few homes, at most two memories for a loss, four people in a chain, a result in most runs, that act, turn, reckoning and return are heard near their time, that few followed people fall silent, that nobody passes over what happened to their own, that ways are strong at turning points and light elsewhere, that turning points leave the home, that begun threads end, and that a line needing an earlier one comes after it.
 
 ## The estimate from before it was built
 - Eight lines a day is about 240 in a run and 1,900 in eight runs.
@@ -98,3 +98,11 @@ Tests: `test/voices.test.js` checks causes before consequences, few homes, at mo
 The rules have changed since, so these seeds may now give other lives.
 - Aron: seed 13, harsh. Otto: seed 12, steady. The wall, report, Capital, urgent choice and end: seed 2, steady. All from the logs of round one.
 - Ordinary day: seed 9, steady, day 4, from the rules as they were when round two was written.
+
+## Questioning (#42)
+- `voices.answer(w, a)` in `src/voices/quiz.js`, words in `lines/quiz.js`: pools `quiz.<subject>.<says>` in seven ways of speaking, `quiz.again.*` for somebody fetched before, `quiz.person.did.other` with `{did}` for rarer deeds.
+- **A lie cannot be heard.** Nothing in the voices reads `a.lie`. The test plays the same months twice, the second time with every `lie` turned round, and wants the same words. No line may use "honestly", "to tell the truth" and the like.
+- What can still give a lie away is the deed, not the wording: that lies with the simulation (note on #43).
+- Afterwards it is felt: at home somebody asks (`fetched.home`), on the stairs they talk and keep their distance (`fetched.heard`). These lines leave open what was said.
+- With very many questions a month (about 170) one kind of answer repeats: "hardly any bread", about 40 times from 25 lines. No line is repeated by the same person while there are others.
+<!-- story -->

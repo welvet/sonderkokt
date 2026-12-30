@@ -43,3 +43,15 @@ Earlier decisions that still hold: seen, not read (no list of messages, no walls
 Whoever needs a change in somebody else's file asks that agent on the board, and does not make it.
 
 Between design and opening: main.js calls `opening({ stage, ui, run, begin })` from play/title.js before a run starts, and `guide({ ui, day })` from play/guide.js on day 1. Whatever the tutorial points at carries `data-guide="orders|bread|petition|register|numbers|card|begin"`; design sets these.
+
+## 6. The district comes to you (thread: rules; story: words; design: screen)
+Measured on 30 runs: days 1 to 3 bring 0.03 petitions and 0.11 urgent choices a day. A third of all days bring neither. Nearly all petitions arrive at night, in days 11 to 20. After "Begin the day" the player has nothing to do but watch.
+
+Wanted:
+- From day 1, two to four times a day somebody wants a decision, at least one of them while the clock runs (work or evening), spread out, never two at once. A day with none is a rare, noticeable exception.
+- Every one comes from what is true in the simulation: this person, this trouble, today. Two or three ways to answer, each helps somebody and costs somebody, by name. No right answer. Saying nothing is an answer too.
+- It leads somewhere: a later scene, a line, a grudge, a debt, another request. Some answers are remembered for weeks.
+- Many kinds, so that a month does not repeat itself: at least 25, none more than twice a run, the first three days with their own gentle ones that show how the place works.
+- Most can wait until the part of the day ends; a few are urgent. It stays calm: reading is free, and it is no clicker.
+- On the map one sees who is asking (raised hand, face), and afterwards what came of it.
+<!-- lead -->

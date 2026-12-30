@@ -70,7 +70,8 @@ const HANDLE = {
   'going-without': c => c.add('going-without', c.a, c.t, { w: 2.1, truth: 'lie' }),
   favour: c => c.add('favour', c.a, 'home', { w: 1.8 }),
   ladle: c => { c.add('ladle', c.t, c.a, { w: 2, y: c.e.favoured }); c.add('ladle.cook', c.a, c.e.favoured, { w: 2.2 }); },
-  inform: (c, r) => { const { a, t, x, e, add, guards, w } = c, about = x ?? t; if (about === undefined || about === a) return; const lie = e.invented || (e.wrong ? 'mistaken' : false);
+  inform: (c, r) => { const { a, t, x, e, add, guards, w } = c, about = x ?? t; if (about === undefined || about === a || e.causes?.some(i => w.ev[i]?.subject)) return; // said already, as an answer to the player
+    const lie = e.invented || (e.wrong ? 'mistaken' : false);
     const why = e.claims?.find(c => c.act === 'accuse' && c.by === a)?.why, what = lie === true ? undefined : behind(w, e, about); add(what && r() < 0.6 ? ['inform.about', 'inform'] : lie === true ? ['inform.invented', 'inform'] : why && r() < 0.6 ? [`inform.${why}`, 'inform'] : ['inform'], a, 'police', { in: /^(?!queue)/, w: 3, days: 1, x: about, truth: lie === true ? 'lie' : lie || 'true', secret: true, slots: { why: what } });
     if (guards.length > 1) add('inform.police', guards.filter(g => g !== a && !c.family(about).includes(g))[Math.floor(r() * guards.length)] ?? undefined, 'police', { ...NEXT, w: 1.9, x: about, cd: 2, how: 'office' }); },
   arrest: (c, r) => { const { t, P, add, family, near, guards, w, e } = c, T = P(t), fam = family(t), src = e.source !== undefined ? w.ev[e.source] : null;
@@ -83,6 +84,8 @@ const HANDLE = {
     if (src && P(src.actor) !== T) { const i = src.actor, sorry = P(i).s.shame > 0.35 && P(i).t.compassion > 0.5; add(sorry ? 'inform.sorry' : 'inform.hypocrite', i, sorry ? 'close' : 'any', { from: 1, days: 3, w: 3, x: t, truth: sorry ? 'true' : 'lie' }); } },
   release: (c, r) => { const { x, add, family, near, P } = c; for (const i of family(x)) add('release', i, x, { days: 2, w: 3, how: 'kin', must: true }); add('released', x, 'close', { days: 3, w: 3.1, must: true }); add('released', x, 'any', { from: 3, days: 4, w: 2.6 });
     for (const i of near(x, r, 2)) add('release.heard', i, 'any', { ...PUBLIC, w: 2.1, x }); },
+  // Fetched by the player, to answer a question. At home they ask, on the stairs they talk.
+  questioned: (c, r) => { const { t, e, P, near } = c; if (t === undefined || e.place === 'cells') return; const i = c.house(t).find(i => P(i).t.age > 12); if (i !== undefined) c.add('fetched.home', i, t, { from: 0, days: 2, w: 4.2, how: 'sees', in: /^home/, ask: true, mid: true }); for (const q of near(t, r, 2)) c.add('fetched.heard', q, 'any', { from: 0, days: 2, w: 3.4, x: t, how: 'public', mid: true }); },
   questioning: c => { c.add('questioning', c.a, c.t, { w: 3 }); c.add('questioning.after', c.a, 'home', { ...NEXT, w: 2.2 }); for (const i of c.house(c.a)) c.add('questioning.home', i, c.a, { ...NEXT, w: 2.3, how: 'sees' }); },
   shield: c => { const x = c.x ?? c.t; if (x === undefined) return; c.add('shield', c.a, 'police', { w: 2.8, x, truth: 'lie', secret: true, days: 1 }); c.add('shield.told', c.a, x, { from: 1, days: 3, w: 2.4 }); },
   blackmail: c => { const what = deed(c.w.ev[c.e.claims?.[0]?.ev]); c.add(what ? ['blackmail.about', 'blackmail'] : 'blackmail', c.a, c.t, { slots: { why: what }, w: 2.9, x: c.house(c.t).find(i => c.P(i).t.age > 15) }); c.add('blackmail.after', c.t, 'home', { ...NEXT, days: 2, w: 2.3, x: c.a, truth: 'lie' }); for (const i of c.house(c.t)) c.add('blackmail.home', i, c.t, { ...NEXT, days: 2, w: 2.3, x: c.a, how: 'sees' }); },

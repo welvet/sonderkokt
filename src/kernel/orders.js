@@ -5,6 +5,7 @@ import { push, eff } from './engine.js';
 import { alive, atLiberty, kin } from './world.js';
 import { P, event, say, learn, call, he, him, Cap } from './events.js';
 import { detach, has } from './mods.js';
+import { ask } from './asking.js';
 import { bring, canBe, homeOf } from './places.js';
 
 export const LEVY = { all: 1, half: 0.5, none: 0 }, CLOSABLE = { hall: 'the hall', square: 'the square', clinic: 'the clinic', grate: 'the grate' };
@@ -20,7 +21,7 @@ const charge = (w, e, by) => { const s = e.did(e.target !== undefined && e.targe
 
 function question(w, p) {
   const r = stream(w.seed, w.day, w.part, p.id, 'question'); if (p.dead || p.gone) return lost(w, p);
-  const place = p.held ? 'cells' : 'police'; if (!canBe(w, p, place)) return tell(w, `${p.name} is too ill to be moved.`, { person: p.id }); if (!p.held) bring(w, p, place, 'questioned');
+  const place = p.held ? 'cells' : 'police'; if (w.asks?.spots?.some(s => s.id === p.id && s.day === w.day && s.part === w.part)) w.at[p.id].pin = false; if (!canBe(w, p, place)) return tell(w, `${p.name} is too ill to be moved.`, { person: p.id }); if (!p.held) bring(w, p, place, 'questioned');
   const g = guard(w, place, 'question', p); if (!g) return tell(w, `Nobody was there to question ${p.name}.`, { person: p.id });
   const e = event(w, 'questioned', { actor: g.id, target: p.id, about: p.id, place, pub: true, label: `the questioning of ${p.name}`, mine: 'the questioning', fate: 'was taken in for questions', did: n => `questioned ${n ?? p.name}` });
   push(p, 'fear', 0.25, e.id); push(p, 'trust', -0.25, e.id); push(p, 'anger', 0.2, e.id); push(p, 'grievance', 0.15 * p.s.blame, e.id); for (const q of atLiberty(w)) if (q.household === p.household && q !== p) push(q, 'fear', 0.12, e.id);
@@ -78,6 +79,6 @@ function levy(w, to) { const was = w.send ?? 1; w.send = LEVY[to]; if (w.send ==
 
 // Rations, arrests, releases, patrols, the loudspeaker and petitions are in applyOrders (sim.js).
 export function carryOut(w, a) {
-  if (a.type === 'question') question(w, P(w, a.person)); else if (a.type === 'search') search(w, a.home); else if (a.type === 'move') move(w, P(w, a.person), a.post); else if (a.type === 'medicine') dose(w, P(w, a.person));
+  if (a.type === 'question') { if (a.about) ask(w, P(w, a.person), a.about, { guard, tell, lost }); else question(w, P(w, a.person)); } else if (a.type === 'search') search(w, a.home); else if (a.type === 'move') move(w, P(w, a.person), a.post); else if (a.type === 'medicine') dose(w, P(w, a.person));
   else if (a.type === 'close' || a.type === 'open') close(w, a.place, a.type === 'close'); else if (a.type === 'levy') levy(w, a.to); else throw new Error(`unknown order "${a.type}"`);
 }

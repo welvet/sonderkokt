@@ -149,3 +149,103 @@ About one paper in every second or third run. The hidden thread (`w.sec`, kind `
 - `end`: `let-off`, `written-down`, `charged`. Milder if hunger was the reason, and if the ration is full and there are no patrols.
 - Without this event it was reported by the one who hid it, or that person was no longer at home.
 <!-- balance -->
+
+### From balance, for story: answers to a question (#43)
+
+`game.js` asks `voices.answer?.(w, a)` once for each answer, right after `stepPart`. Return `{ text }`, or null: then a plain line is used. `a` is what the screen gets (game-api, "Questioning about something") without `line`, and besides:
+
+- `a.lie`: true if they know better than what they say. Stays inside: a lie must not sound different in a way that can be learned.
+- `a.ev`: the event `questioned` (target `who`, now with `subject`, `kind`, `says`). If somebody was named, `a.report` is the event `inform` (`invented` or `wrong` if it is not true).
+- `a.again`: how often this person has been fetched before.
+
+Words are needed for each pair of subject and `says`:
+
+| subject | `says` |
+|---|---|
+| `theft` | `did`, `self`, `home`, `refuses`, `nothing` |
+| `missing` | `left`, `refuses`, `nothing` |
+| `person` | `did`, `well`, `refuses`, `nothing` |
+| `bread` | `did`, `self`, `hungry`, `little`, `refuses`, `nothing` |
+
+`deed` with `did`: `theft`, `hoard`, or any other event type with an `offence`; take the words from the event's `did()` if there are none. Neighbours who saw the person fetched keep away for a while; the one who was named may hear of it.
+<!-- balance -->
+
+#### Changes while building (#43)
+
+- An invented accusation is now `theft` or `hoard` at random, or uses a real deed of somebody else (`source` is that event, `invented` is still true). So no deed is proof of the truth.
+- `unreported` never comes up in an answer. Whoever hides a death says something else, and nothing gives it away.
+- When asked about a theft, somebody may name a thief of another theft of the last days.
+<!-- balance -->
+
+### From thread: the district asks (#44, `src/rules/asks/`)
+
+An ask is an urgent choice (same shape in `play().urgent` and `told().urgent`, same `g.answer`), from day 1, one at a time. `kind` is `ask-...`. New keys, once #43 has the hook:
+- `soon`: true for the few that do not wait for the end of the part. The screen gives them a shorter clock.
+- `play().came`: `[{ ask, kind, day, place, person, people, text }]`: what came of an answer, at once or days later. `ask` is the id of the choice. One plain sentence, 100 characters at most. It is not in `reports`.
+
+Words: the plain lines are in the rules and name whoever the options name. `voices.urgent` may replace them; `kind` is the key. Every settled answer leaves an event with `asks: kind`, `option`, `helped: [ids]`, `cost: [ids]`; its `label` completes "because of ...". Silence is one of the options, marked *.
+
+| kind | who asks, what must be true | options: whom it helps / costs | later |
+|---|---|---|---|
+| `ask-queue-old` | cook; somebody over 64 lives here (days 1-6) | `front` the old one / those behind; `fetch` the old one / a young neighbour's evenings; `stand`* the queue / the old one | neighbour and old one become friends; or a fall |
+| `ask-child-work` | child of 12 to 15 at school (1-9) | `work` the household's bread / the child; `learn`* the child / the household | the child is good at it, or stops talking at table |
+| `ask-near` | somebody with a small child or an ill relative, posted far from home; another at the kitchen or clinic (1+) | `swap` / `stay`* | whoever was moved asks to go back |
+| `ask-new-hand` | foreman; the least skilled of a crew (1-10) | `teach` the new one / the teacher's strength; `sweep`* the crew / the new one's name | the pupil does the work alone |
+| `ask-noise` | somebody tired; a neighbour owns an accordion or a sewing machine (1+) | `early` a little of both; `stop` the sleeper / the owner; `let`* the owner / the sleeper | silence on the stairs, or an evening of music |
+| `ask-last-loaf` | cook; two households with a child, an old or a hungry person (1+) | `a` / `b` / `half`* | the house that got none remembers; the other brings something back |
+| `ask-old-hand` | somebody over 60 still at work (1+) | `rest` the old one / the crew; `half`; `stay`* the crew / the old one | a crew without the one who knew how |
+| `ask-room` | a household of four or more under somebody who lives alone (1+) | `share` the family / the one alone; `leave`* | company, or a chair on the landing |
+| `ask-coal` | engineer; one cart of coal, hall or clinic (2+) | `hall` children / the ill; `clinic` the ill / children; `boiler`* all a little | |
+| `ask-guard-off` | foreman; the workshop is short of the levy | `run` the levy / the one at the press; `keep`* the hand / the levy | the press takes a hand, or nothing happens |
+| `ask-double` | somebody tired whose household is hungry | `more` the household / the worker; `less`; `no`* | falls asleep at work |
+| `ask-asleep` | foreman; somebody fell asleep at the post | `sleep` / `dock`* / `home` | |
+| `ask-count` | farm foreman; less came in than the quota | `true` the books / the foreman; `quota`* the foreman / whoever counts on it | the depot looks for sacks that never were |
+| `ask-seed` | farm foreman; the depot is low, seed potatoes | `eat` now / later; `plant`* | bare rows |
+| `ask-belt` | technician; one belt, two machines | `farm` / `workshop` / `wait`* | |
+| `ask-gauge` | engineer; the gauge and an old hand disagree | `gauge`* / `hand` | who was right |
+| `ask-scale` | somebody at the counter; scale and hand disagree | `scale`* the clerk / the customer; `hand` the customer / the clerk's evenings | who was right |
+| `ask-slip` | grower; the printed feeding slip looks wrong | `slip`* / `less` | what grew |
+| `ask-pills` | nurse; the dispenser gives other than she would | `printed`* / `nurse` | how the patient does |
+| `ask-late` | foreman; somebody late because of an ill or hungry child | `dock` the crew's patience / the family; `let`* | |
+| `ask-apart` | two at one post who cannot stand each other | `apart` them / the crew's shifts; `together`* | a fight, or an odd peace |
+| `ask-coat` | one coat in the depot, two cold people (cold days) | `a` / `b` / `lots`* | the other one coughs |
+| `ask-saw` | a guard; somebody he likes did something last night | `saw` / `not` / `talk`* | the guard is in somebody's debt |
+| `ask-lamp` | somebody afraid; something was stolen | `stairs` the block / the depot; `depot`* | |
+| `ask-bed` | nurse; one bed, two ill | `a` / `b` / `floor`* | the house of the other one falls ill |
+| `ask-note` | doctor; somebody healthy and worn out wants a note | `sign` / `no`* | |
+| `ask-cough` | cook; somebody ill at the pots or in a crew | `home` the crew / the ill one's bread; `stay`* | others cough |
+| `ask-burial` | the family; a death, work tomorrow | `half` / `after`* / `all` | |
+| `ask-cell-visit` | family of a prisoner | `visit` / `parcel` / `no`* | |
+| `ask-hall` | somebody with an accordion or a good mood; a cold evening | `light` / `dark` / `no`* | |
+| `ask-names` | somebody grieving wants to read the names of the dead aloud | `square` / `hall` / `no`* | |
+| `ask-window` | depot; a child threw a stone | `work` / `pay` / `let`* | |
+| `ask-teach` | an old hand wants to show children what the teaching machine does not | `yes` / `no`* | a child who can mend something |
+| `ask-stash` | a neighbour; somebody has much food at home | `search` / `share` / `nothing`* | who told |
+| `ask-debt` | a lender and a borrower, bread overdue | `pay` / `wait`* / `office` | |
+| `ask-coat-back` | somebody sees what they sold on somebody else | `back` / `kept`* | |
+| `ask-alone` | a child whose grown-ups are held, dead or gone | `a` / `b` / `hall`* | |
+
+Requests that follow an earlier answer (they name it):
+| kind | after | options |
+|---|---|---|
+| `ask-swap-back` | `ask-near`: `swap` | `back` / `stay`* |
+| `ask-owes` | `ask-saw`: `not` | the one let off says the guard now wants bread for it: `guard` / `pay`* / `stop` |
+| `ask-light-post` | `ask-guard-off`: hurt | `door` / `press`* |
+| `ask-gift` | somebody helped brings a present to the office | `take` / `depot` / `return`* |
+| `ask-again` | somebody who got nothing asks once more, days later | `give` / `no`* |
+<!-- thread -->
+<!-- thread -->
+
+### The district asks, as built (#44)
+Changes to the table above: every ask has three options. Third ones: child-work `half`, near `days`, new-hand `try`, room `table`, guard-off `other`, double `hour` (no `less`), seed `half`, gauge `night`, scale `more`, slip and pills `none`, late `late`, apart `talk`, lamp `both` (it is about a guard on the stairs, not a lamp), note `day`, cough `paid`, teach `sunday`, coat-back `lend`, swap-back `month`, light-post `bread`, alone `home` (no `hall`), again `bread` / `word` / `no`.
+- `words` on a raised ask: who x, y, z are for story's request, keys and reply; null or missing: the plain text of the rule. `own`: options that keep the rule's text. Plain on purpose because story's words say something else than the rule does: lamp, stash, slip, belt, room, burial, alone, light-post, again. What came of an answer always has the rule's own sentence.
+- Events are `ask-<scene>`. `w.asks.spots`: who is held in a scene in this part.
+<!-- thread -->
+
+#### Lies, final (#43)
+
+`a.lie` also covers small untruths of somebody with nothing to hide: "home" although they were out, "well" of somebody they hardly know, less or more hunger than there is. `says: self` can be a lie too. How often each is said is set in `FIT` in `src/kernel/asking.js`, fitted to true answers. Whoever changes what people do, and turns `test/asking.test.js` red, asks balance to fit it again.
+<!-- balance -->
+
+Asks, follow-ups (src/rules/asks/back.js): `back(id, after, raise, answers, later)` with `after: { 'ask-<earlier kind>': [answers], days }` is asked some days after that answer. An average of 2.8 asks a day, each kind at most twice a run and never within 8 days. A place in `came` is never the grate.
+<!-- thread -->

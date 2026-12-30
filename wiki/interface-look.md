@@ -17,6 +17,26 @@ So: the font (VT323, files and licence in `art/fonts/`) and the colours stay. Si
 
 ## Time and saving
 - There is no pause key and no speed key, and no shortcut for them. The day runs at one speed.
-- Reading stops the clock (a card, the orders, the morning slip), except during an urgent choice. An open building does not: it is opened to watch the people in it. The clock also stops while the page is hidden or the window is not in front, urgent choices included, since nobody can answer then.
+- Reading stops the clock and everybody on the map (a card, the orders, the register, the morning slip). The time left for an urgent choice runs on all the same, so a card is no way to stall. An open building does not: it is opened to watch the people in it. The clock also stops while the page is hidden or the window is not in front, urgent choices included, since nobody can answer then.
 - Between days the game stops at a plate with two keys: SAVE AND EXIT, KEEP PLAYING. The next day starts only on the second.
 - One run, one save, always overwritten. Every order, withdrawal and answer is saved at once, with the time of day and the time left on an urgent choice. Closing or reloading the page returns to the same moment and undoes nothing. There is no load, no copy and no restart of a day. A finished run cannot be reopened.
+
+## Orders, register, questioning
+
+- **The orders are always on screen.** A morning opens with them large (`#desk`), the clock stopped, the district beside them. One key, or Enter, begins the day. After that they stand in a column at the right (`#duty`): what holds now, by icon. A row opens on a click and stops the clock. O shows them large again. While a card is open, or on a narrow screen, the column is a strip of icons.
+- **A choice shows what the office can work out**, from `told().stores` only: days of bread, crates short, rations that stay. No chances, no advice, nothing hidden.
+- **An order stays in the column until it is carried out**, says when that is, and can be taken back until then.
+- **The register** (R) has all fifty by home or by post. Pointing at a face lifts out the family and the workmates, a click opens the card and goes there.
+- **Questioning:** whom on the card, then about what (`subjects`), then when it will happen. The person walks to the police; once inside, their face stands over the roof, and the answer is heard there. Only then, or when that part of the day is over, does it stand on the card, and the column points to it once. A lie is never marked.
+- Files: `play/orders.js`, `play/register.js`; the card is in `play/ui.js`. Marks for the guide are `data-guide`.
+- **Order on the board:** who asks first, with a large face; then what is not as it was yesterday morning; then bread and levy, each with at most four people the office would think of (who gives it out, who is ill, the youngest, the oldest, who loads the carts); the rest folded into one line after day 1. A day with nothing new has a small board.
+- **No two options may read the same.** Bread: a loaf with less of it, rations a day, the last evening it lasts to and what is over. Levy: the crates that go up, drawn.
+
+## Somebody wants an answer
+
+- **First a raised hand**, never a plate over the picture: with the face, above the person, over the roof they are under, or at the edge of the picture with an arrow. A row in the column says the same. A click on either (or A) goes there and opens the choice; x and Escape put it off.
+- **The choice** has the words, the answers as large keys with the faces they name, and what happens if nothing is said. It never says what an answer is good for.
+- **Time.** A calm choice (`ask-...`) waits until its part of the day ends, and reading does not use it up. One with `soon` has 40 seconds that nothing stops, and is red. The older urgent choices keep the rule above.
+- **After the answer** it stands above whoever asked, then their word. What came of it (`play().came`) shows first as a face at its place, then as a sentence once the place is in the picture, and stays on the asker's card.
+- **Five petitions or more:** three are shown, the rest behind one key.
+- File: `play/asks.js`.

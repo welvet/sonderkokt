@@ -23,10 +23,13 @@ import { makeThreads } from './threads.js';
 import { TURN } from './chains.js';
 import { makeOwn, kinOf } from './own.js';
 import { makeKeep } from './keep.js';
+import quiz from './lines/quiz.js';
+import { makeQuiz } from './quiz.js';
+import { makeAsks } from './asks.js';
 import { makeRoom, veiled } from './room.js';
 import { WAYS, LETTERS, wayOf, suits } from './habits.js';
 import { EAR, fromEvent, fromKnowledge, fromDiary, lasting, idle } from './claims.js';
-parse(days); parse(deeds); parse(office); parse(small); parse(turns); parse(missing); parse(secrets); parse(chains); parse(children); parse(childAnswers); parseWays(ways, LETTERS); parseWays(own_, LETTERS); parseWays(answers, LETTERS);
+parse(days); parse(deeds); parse(office); parse(small); parse(turns); parse(missing); parse(secrets); parse(chains); parse(children); parse(childAnswers); parseWays(ways, LETTERS); parseWays(own_, LETTERS); parseWays(answers, LETTERS); parseWays(quiz, LETTERS);
 
 const ROOM = { morning: 1, work: 2, evening: 3, night: 1, sleep: 0 };  // lines on an ordinary day
 const SPACE = { morning: 1, work: 2, evening: 3, night: 1, sleep: 0 }; // and at most, when a lot has happened
@@ -38,7 +41,7 @@ const RARE = /upside down|hated (the )?snow|do the stairs|did the stairs|without
 const alive = p => !p.dead && !p.gone;
 
 // Lines that take it for granted that somebody is here: not said of whoever is gone or dead, and most of them not of whoever is in the cells.
-const HERE = /^(inform|mid\.(sore|nothing|owing|back|well)|eco\.(price|crumbs|hush|paid|owed|lent|count)|noe\.(crumbs|affair)|pri\.|cru\.|theft|hoard|armband|attack|nam\.(sense|cut|kind)|deb\.|hid\.(?!\w+\.away)|promotion|failing|nurse|better|speak|outburst|shield|aff\.|hus\.asked|gift|loan|blackmail|favour)/, OUT = /^(inform\.nothing|mid\.(sore|nothing|back|well)|eco\.(price|crumbs|hush|paid)|noe\.(crumbs|affair)|armband|nam\.(sense|cut)|better|failing|nurse|attack\.quiet)/;
+const HERE = /^(inform|mid\.(sore|nothing|owing|back|well)|eco\.(price|crumbs|hush|paid|owed|lent|count)|noe\.(crumbs|affair)|pri\.|cru\.|theft|hoard|armband|attack|nam\.(sense|cut|kind)|deb\.|hid\.(?!\w+\.away)|promotion|failing|nurse|better|speak|outburst|shield|aff\.|hus\.asked|gift|loan|blackmail|favour|fetched)/, OUT = /^(fetched|inform\.nothing|mid\.(sore|nothing|back|well)|eco\.(price|crumbs|hush|paid)|noe\.(crumbs|affair)|armband|nam\.(sense|cut)|better|failing|nurse|attack\.quiet)/;
 // What happened to somebody's own: [the family's key, a neighbour's key, the family's pools, a neighbour's pools].
 const NEWS = { arrest: ['arrest.kin', 'arrest.heard', o => o.again ? ['arrest.own.again', 'arrest.own'] : ['arrest.own', 'arrest.own.again'], ['arrest.first', 'arrest.heard']], home: ['release', 'release.heard', () => ['release.own'], ['release.heard', 'release.own']], death: ['death.kin', 'death.heard', () => ['death.own'], ['death.first', 'death.heard']], gone: ['escape.kin', 'escape.heard', () => ['escape.own'], ['escape.first', 'escape.heard']], sent: ['sent.kin', 'sent.heard', () => ['sent.own'], ['sent.heard']] };
 // Lines that one of the same home, or of the family, does not leave without an answer: a loss, a confession, a betrayal.
@@ -56,7 +59,7 @@ export function makeVoices(w0, { used = [] } = {}) {
   const serious = {}; // the last day somebody said or was told something grave
   const last = {}, rested = {}, spoke = {}, told = {}, perDay = {}, pages = {}; // when a pool, a person with a pool, a person and an event were last used
   const talk = { all: 0, side: 0 }; // openings so far, and those that belong to no thread: at most one in eight
-  const T = makeThreads(), R = makeRoom(), G = makeKeep(), O = makeOwn(id => voiced[id] ?? 0), way = {}, opened = {};
+  const T = makeThreads(), R = makeRoom(), G = makeKeep(), Q = makeQuiz(), A = makeAsks(), O = makeOwn(id => voiced[id] ?? 0), way = {}, opened = {};
   const later = []; // deaths nobody may know of yet
   let evs = 0, done = '', free = { day: 0, n: 0 }, written = 0, reported = 0, book = null, count = 0;
   const P = (w, id) => w.people[id];
@@ -222,9 +225,18 @@ export function makeVoices(w0, { used = [] } = {}) {
     return out;
   }
   // kind: bread, free, arrest, accused, strike, levy, sick, speak, fence. who asks, about whom, and n if there is a number.
-  function urgent(w, { kind, who, about, n }) {
+  function urgent(w, q) {
+    const { kind, who, about, n } = q; if (/^ask-/.test(kind)) { const s = P(w, who), a = { x: about, n, ...q, ...q.data }, way = s ? wayFor(w, s) : null, x = A.ask(w, a, stream(w.seed, w.day, w.part, who ?? 'office', kind, 'voices-ask'), way); return x && { speaker: who ?? null, ...x }; }
     const s = P(w, who), key = `urgent.${kind}`; if (!s || !pool(key)) return null; const x = about !== undefined ? P(w, about) : null, home = w.people.filter(q => alive(q) && !q.held && q.household === s.household).length;
     return write(w, s, key, { x: about, slots: { n: n !== undefined ? String(n) : kind === 'free' ? (x?.held && w.day - x.held.since > 1 ? String(w.day - x.held.since) : undefined) : kind === 'bread' && home > 1 ? String(home) : undefined } }, stream(w.seed, w.day, who, kind, 'voices-urgent'), null, { speaker: who, kind });
+  }
+  // After the player has answered: a word from the one who asked, and what became of it (without how: what is seen at once; with how: later).
+  const asks = q => ({ x: q.about, ...q, ...q.data }), asked = (w, q) => { const text = A.asked(w, asks(q), stream(w.seed, w.day, w.part, q.who ?? 'office', q.kind, q.option, 'voices-asked')); return text && { speaker: q.who ?? null, text }; };
+  const came = (w, q) => { const text = A.came(w, asks(q), stream(w.seed, w.day, w.part, q.who ?? 'office', q.kind, q.option, q.how ?? '', 'voices-came')); return text && { text }; };
+  // The answer to a question at the police: a is what the simulation says about it (contracts). Whether it is true is not asked here.
+  function answer(w, a) {
+    const s = P(w, a.who), way = wayFor(w, s), x = Q.answer(w, a, stream(w.seed, w.day, w.part, a.who, 'voices-answer'), shaken(w, s.id, way) ? 'things' : way, texts); if (!x) return null;
+    texts.add(x.text); const id = `q${count++}`; why.set(id, { key: x.key, template: x.id, truth: a.lie ? 'lie' : 'true', event: a.ev ?? null }); return { id, text: x.text };
   }
   // A few people, on an evening like any other, and a count of names.
   function ending(w) {
@@ -238,6 +250,6 @@ export function makeVoices(w0, { used = [] } = {}) {
     return out;
   }
   // For tests and for whoever writes the lines. Nothing on screen may ask.
-  return { hear, report, letters, urgent, ending, used: () => [...said], cast: T.ids, ways: () => ({ ...way }), hidden: T.hidden, rooms: R.list, keeps: G.list, chains: T.chains, stories: T.list, why: id => why.get(id) ?? null };
+  return { hear, report, letters, urgent, asked, came, answer, ending, used: () => [...said], cast: T.ids, ways: () => ({ ...way }), hidden: T.hidden, rooms: R.list, keeps: G.list, chains: T.chains, stories: T.list, why: id => why.get(id) ?? null };
 }
 export { address };
